@@ -308,8 +308,11 @@ description: Days between dates, an age calculator, and a saved date of birth
                 <div class="panel-head">
                     <h2><i class="fas fa-calendar-alt"></i> Time & Date Calculator</h2>
                     <p class="muted small">Days between dates and an age calculator. Type a date and Tab (or just keep
-                        typing) to move from day to month to year. Press T in a date field for today, and use the up and
-                        down arrows to step values.</p>
+                        typing) to move from day to month to year. Press T in a date field for today. Step values with
+                        the
+                        up/down arrows or the mouse wheel (click a segment first). Years can be typed as 1 or 2 digits:
+                        93 becomes 1993 and
+                        10 becomes 2010.</p>
                 </div>
 
                 <div class="tdc-dob">
@@ -417,7 +420,6 @@ description: Days between dates, an age calculator, and a saved date of birth
 </main>
 
 <script>
-
     (function () {
         'use strict';
         const $ = id => document.getElementById(id);
@@ -443,7 +445,14 @@ description: Days between dates, an age calculator, and a saved date of birth
         }
         const weekdays = (a, b) => { let c = 0; for (let t = a; t < b; t += DAY) { const w = new Date(t).getUTCDay(); if (w && w < 6) c++; } return c; };
 
-        function DP(el, onChange) {
+        const fullYear = (str, past) => {
+            if (str.length === 4) return +str;
+            if (!str || str.length === 3) return NaN;
+            const yr = new Date().getFullYear(), cur = yr % 100, v = +str;
+            return v <= (past ? cur : cur + 10) ? yr - cur + v : yr - cur - 100 + v;
+        };
+
+        function DP(el, onChange, opts = {}) {
             const label = el.dataset.label, names = { d: 'day', m: 'month', y: 'year' };
             el.classList.add('dp');
             el.innerHTML = [['d', 'DD', 2], ['m', 'MM', 2], ['y', 'YYYY', 4]].map(([k, ph, n], i) =>
@@ -455,8 +464,8 @@ description: Days between dates, an age calculator, and a saved date of birth
 
             const api = {
                 get() {
-                    const d = +S[0].value, m = +S[1].value, y = +S[2].value;
-                    return (S[2].value.length === 4 && y >= 1000 && m >= 1 && m <= 12 && d >= 1 && d <= dim(y, m)) ? { y, m, d } : null;
+                    const d = +S[0].value, m = +S[1].value, y = fullYear(S[2].value, opts.past);
+                    return (y >= 1000 && m >= 1 && m <= 12 && d >= 1 && d <= dim(y, m)) ? { y, m, d } : null;
                 },
                 set(v) { S[0].value = v ? pad(v.d) : ''; S[1].value = v ? pad(v.m) : ''; S[2].value = v ? v.y : ''; changed(); },
                 raw: () => S.map(s => s.value),
@@ -468,22 +477,39 @@ description: Days between dates, an age calculator, and a saved date of birth
             function changed() {
                 const v = api.get();
                 nat.value = v ? `${v.y}-${pad(v.m)}-${pad(v.d)}` : '';
-                el.classList.toggle('bad', S.every(s => s.value) && S[2].value.length === 4 && !v);
+                el.classList.toggle('bad', S.every(s => s.value) && S[2].value.length !== 3 && !v);
                 onChange && onChange(api);
             }
             const go = (i, end) => { const s = S[i]; if (s) { s.focus(); s.select(); if (end) s.setSelectionRange(s.value.length, s.value.length); } };
             function step(i, dir) {
                 const k = S[i].dataset.k, now = new Date();
-                let v = +S[i].value;
+                let v = k === 'y' ? fullYear(S[i].value, opts.past) : +S[i].value;
                 if (!v) v = k === 'y' ? now.getFullYear() : k === 'm' ? now.getMonth() + 1 : now.getDate(); else v += dir;
-                const lo = k === 'y' ? 1000 : 1, hi = k === 'y' ? 9999 : k === 'm' ? 12 : 31;
+                const mo = +S[1].value, yr = S[2].value.length === 4 ? +S[2].value : 2000;
+                const lo = k === 'y' ? 1000 : 1, hi = k === 'y' ? 9999 : k === 'm' ? 12 : (mo >= 1 && mo <= 12 ? dim(yr, mo) : 31);
                 if (v > hi) v = lo; if (v < lo) v = hi;
                 S[i].value = k === 'y' ? v : pad(v);
                 changed(); S[i].select();
             }
 
+            function commitYear() {
+                const v = S[2].value;
+                if (v && v.length < 3) { const y = fullYear(v, opts.past); if (y) { S[2].value = y; changed(); } }
+            }
+            let acc = 0, last = 0;
+
             S.forEach((s, i) => {
                 const k = s.dataset.k;
+                if (i === 2) s.addEventListener('blur', commitYear);
+                s.addEventListener('wheel', e => {
+                    if (locked || document.activeElement !== s) return;
+                    e.preventDefault();
+                    const now = Date.now();
+                    if (now - last < 50) return;
+                    acc += e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+                    if (Math.abs(acc) < 30) return;
+                    step(i, acc < 0 ? 1 : -1); acc = 0; last = now;
+                }, { passive: false });
                 s.addEventListener('focus', () => setTimeout(() => s.select(), 0));
                 s.addEventListener('input', () => {
                     let v = s.value.replace(/\D/g, '');
@@ -505,14 +531,16 @@ description: Days between dates, an age calculator, and a saved date of birth
                         e.preventDefault(); go(i - 1, true);
                     } else if (e.key === 'Backspace' && !s.value && i > 0 && !locked) {
                         e.preventDefault(); go(i - 1, true);
+                    } else if (e.key === 'Enter' && i === 2) {
+                        commitYear();
                     } else if ((e.key === 't' || e.key === 'T') && !locked) {
                         e.preventDefault(); api.set(today());
                     }
                 });
                 s.addEventListener('paste', e => {
                     const t = (e.clipboardData.getData('text') || '').trim();
-                    const a = t.match(/^(\d{1,2})[\/.\-\s](\d{1,2})[\/.\-\s](\d{4})$/), b = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-                    if (a) { e.preventDefault(); api.set({ d: +a[1], m: +a[2], y: +a[3] }); }
+                    const a = t.match(/^(\d{1,2})[\/.\-\s](\d{1,2})[\/.\-\s](\d{4}|\d{2})$/), b = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+                    if (a) { e.preventDefault(); api.set({ d: +a[1], m: +a[2], y: fullYear(a[3], opts.past) }); }
                     else if (b) { e.preventDefault(); api.set({ y: +b[1], m: +b[2], d: +b[3] }); }
                 });
             });
@@ -525,8 +553,8 @@ description: Days between dates, an age calculator, and a saved date of birth
         try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (_) { }
         const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (_) { } };
 
-        const dpD = DP($('dpDob')), dpS = DP($('dpStart'), calcDiff), dpE = DP($('dpEnd'), calcDiff),
-            dpB = DP($('dpBorn'), calcAge), dpA = DP($('dpAsOf'), calcAge);
+        const dpD = DP($('dpDob'), null, { past: true }), dpS = DP($('dpStart'), calcDiff), dpE = DP($('dpEnd'), calcDiff),
+            dpB = DP($('dpBorn'), calcAge, { past: true }), dpA = DP($('dpAsOf'), calcAge);
         const dps = { dpStart: dpS, dpEnd: dpE, dpBorn: dpB, dpAsOf: dpA };
 
         function out(box, o) {
