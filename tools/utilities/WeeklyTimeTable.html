@@ -1,0 +1,1174 @@
+---
+layout: tool
+title: "Weekly Timetable"
+heading: "Weekly Timetable"
+description: "Create a live, editable weekly timetable with current class highlighting."
+permalink: /tools/utilities/WeeklyTimetable.html
+---
+
+<!-- Copyright (c) 2024-2026. Jericho Crosby (Chalwk). All Rights Reserved. -->
+
+<style>
+    :root {
+        color-scheme: light;
+        --rail: #e6eaee;
+        --paper: #fbfcfd;
+        --field: #fff;
+        --ink: #16202a;
+        --muted: #55616d;
+        --line: #cfd6dd;
+        --accent: #0d6b72;
+        --on-accent: #fff;
+        --tab: #3a55c4;
+        --on-tab: #fff;
+        --code: #eef1f5;
+        --glass: rgba(251, 252, 253, .92);
+        --warn: #b45309;
+        --on-warn: #fff;
+        --bad: #b91c1c;
+        --on-bad: #fff;
+        --success: #10b981;
+        --radius: 8px;
+        --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+        --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+        --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, Menlo, monospace;
+    }
+
+    :root[data-theme=dark] {
+        color-scheme: dark;
+        --rail: #131a21;
+        --paper: #161d25;
+        --field: #1b232c;
+        --ink: #e6ebf0;
+        --muted: #9aa6b2;
+        --line: #2a3541;
+        --accent: #5cc3cb;
+        --on-accent: #0b1418;
+        --tab: #7f9bff;
+        --on-tab: #0b1418;
+        --code: #1a222b;
+        --glass: rgba(22, 29, 37, .92);
+        --warn: #f2a93b;
+        --on-warn: #1a1204;
+        --bad: #f58b8b;
+        --on-bad: #1c0a0a;
+        --success: #34d399;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root:not([data-theme=light]) {
+            color-scheme: dark;
+            --rail: #131a21;
+            --paper: #161d25;
+            --field: #1b232c;
+            --ink: #e6ebf0;
+            --muted: #9aa6b2;
+            --line: #2a3541;
+            --accent: #5cc3cb;
+            --on-accent: #0b1418;
+            --tab: #7f9bff;
+            --on-tab: #0b1418;
+            --code: #1a222b;
+            --glass: rgba(22, 29, 37, .92);
+            --warn: #f2a93b;
+            --on-warn: #1a1204;
+            --bad: #f58b8b;
+            --on-bad: #1c0a0a;
+            --success: #34d399;
+        }
+    }
+
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    a {
+        color: var(--accent);
+        text-underline-offset: .18em;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+    }
+
+    body {
+        margin: 0;
+        font-family: var(--sans);
+        background: var(--rail);
+        color: var(--ink);
+        line-height: 1.5;
+    }
+
+    .timetable-page {
+        display: grid;
+        gap: 1.5rem;
+        margin: 1rem 0;
+    }
+
+    .config-section {
+        display: grid;
+        gap: 1.5rem;
+    }
+
+    .panel {
+        background: var(--field);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 1.5rem;
+        box-shadow: var(--shadow);
+    }
+
+    .panel-head {
+        margin-bottom: 1rem;
+    }
+
+    .panel-head h2,
+    .panel-head h3 {
+        margin: 0 0 6px;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--ink);
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+
+    .panel-head h3 {
+        font-size: 1.1rem;
+    }
+
+    .panel-head p {
+        margin: 0;
+        color: var(--muted);
+        font-size: .9rem;
+    }
+
+    .muted {
+        color: var(--muted);
+    }
+
+    .small {
+        font-size: .875rem;
+    }
+
+    .sample-banner {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        background: var(--code);
+        border-left: 5px solid var(--warn);
+        padding: .9rem 1.2rem;
+        border-radius: var(--radius);
+        margin: 0 0 1.2rem 0;
+        color: var(--ink);
+        font-size: .9rem;
+        font-weight: 500;
+    }
+
+    .sample-banner i {
+        font-size: 1.2rem;
+        color: var(--warn);
+    }
+
+    .sample-banner strong {
+        color: var(--warn);
+    }
+
+    .current-subject-container {
+        background: var(--code);
+        border-left: 5px solid var(--accent);
+        border-radius: var(--radius);
+        padding: 1.2rem 1.5rem;
+        margin: 1rem 0;
+    }
+
+    .current-subject-label {
+        font-weight: 600;
+        font-size: .9rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--accent);
+        display: block;
+        margin-bottom: .5rem;
+    }
+
+    .current-subject-value {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--accent);
+        line-height: 1.2;
+    }
+
+    .current-time-info {
+        font-size: .85rem;
+        color: var(--muted);
+        margin-top: .5rem;
+        font-family: var(--mono);
+    }
+
+    .timetable-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin: .5rem 0 1rem;
+        padding: .5rem 0;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .toolbar-group {
+        display: flex;
+        gap: .5rem;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .timetable-wrapper {
+        overflow-x: auto;
+        margin: 0 0 1rem;
+        border-radius: var(--radius);
+        border: 1px solid var(--line);
+    }
+
+    .timetable-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: var(--field);
+        font-size: .9rem;
+    }
+
+    .timetable-table td,
+    .timetable-table th {
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .timetable-table th,
+    .timetable-table td {
+        padding: .85rem .5rem;
+        text-align: center;
+        border: 1px solid var(--line);
+        vertical-align: middle;
+        transition: background .15s ease;
+    }
+
+    .timetable-table th {
+        background: var(--accent);
+        color: var(--on-accent);
+        font-weight: 600;
+        position: relative;
+    }
+
+    .timetable-table td {
+        cursor: pointer;
+        background-color: var(--field);
+        color: var(--ink);
+    }
+
+    .timetable-table td:hover {
+        background-color: var(--code);
+        box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .timetable-table td.current-period-col {
+        background-color: var(--code);
+        box-shadow: inset 0 0 0 2px var(--warn);
+    }
+
+    .timetable-table th.current-period-col {
+        background: var(--warn);
+        color: var(--on-warn);
+        box-shadow: none;
+    }
+
+    .day-header {
+        position: relative;
+    }
+
+    .remove-day-icon,
+    .remove-period-icon {
+        margin-left: .5rem;
+        color: rgba(255, 255, 255, 0.75);
+        font-size: .8rem;
+        cursor: pointer;
+        transition: color .2s;
+    }
+
+    .remove-day-icon:hover {
+        color: var(--on-warn);
+    }
+
+    .period-cell {
+        position: relative;
+        text-align: left !important;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    .period-cell .remove-period-icon {
+        float: right;
+        color: var(--muted);
+        margin-top: .2rem;
+    }
+
+    .period-cell .remove-period-icon:hover {
+        color: var(--bad);
+    }
+
+    .time-label {
+        font-family: var(--mono);
+        font-size: .8rem;
+        color: var(--muted);
+    }
+
+    .button-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .75rem;
+        align-items: center;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: .5rem;
+        padding: .55rem 1.1rem;
+        border: 1px solid var(--accent);
+        border-radius: var(--radius);
+        background: var(--accent);
+        color: var(--on-accent);
+        font: inherit;
+        font-size: .9rem;
+        font-weight: 600;
+        line-height: 1.2;
+        text-decoration: none;
+        cursor: pointer;
+        transition: opacity .2s;
+    }
+
+    .btn:hover {
+        opacity: .88;
+    }
+
+    .btn:active {
+        transform: translateY(1px);
+    }
+
+    .btn-primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--on-accent);
+    }
+
+    .btn-secondary {
+        background: transparent;
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+
+    .btn-secondary:hover {
+        background: var(--accent);
+        color: var(--on-accent);
+        opacity: 1;
+    }
+
+    .btn-sm {
+        padding: .4rem .85rem;
+        font-size: .85rem;
+    }
+
+    label.btn {
+        cursor: pointer;
+        margin: 0;
+    }
+
+    .tools-note {
+        margin-top: 1rem;
+        color: var(--muted);
+    }
+
+    .modal {
+        position: fixed;
+        z-index: 1000;
+        inset: 0;
+        overflow: auto;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(3px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-content {
+        background: var(--field);
+        padding: 1.8rem;
+        border-radius: var(--radius);
+        width: 90%;
+        max-width: 450px;
+        box-shadow: var(--shadow-lg);
+        border: 1px solid var(--line);
+        animation: fadeInUp 0.2s ease;
+        position: relative;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .modal-content h3 {
+        margin: 0 0 1.2rem;
+        color: var(--accent);
+        font-size: 1.2rem;
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+
+    .modal-field {
+        margin-bottom: 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: .4rem;
+    }
+
+    .modal-field label {
+        font-weight: 600;
+        font-size: .85rem;
+        color: var(--ink);
+    }
+
+    .modal-field input {
+        padding: .7rem;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        font-size: .9rem;
+        background: var(--field);
+        color: var(--ink);
+        font-family: inherit;
+        transition: border-color .2s;
+    }
+
+    .modal-field input:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+        border-color: transparent;
+    }
+
+    .modal-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1.5rem;
+        justify-content: flex-end;
+    }
+
+    .modal-close {
+        position: absolute;
+        top: 12px;
+        right: 16px;
+        font-size: 1.6rem;
+        font-weight: bold;
+        cursor: pointer;
+        color: var(--muted);
+        transition: color .2s;
+        line-height: 1;
+    }
+
+    .modal-close:hover {
+        color: var(--ink);
+    }
+
+    @media (max-width: 640px) {
+        .current-subject-value {
+            font-size: 1.4rem;
+        }
+
+        .timetable-table th,
+        .timetable-table td {
+            padding: .5rem .25rem;
+            font-size: .8rem;
+        }
+
+        .period-cell .remove-period-icon {
+            float: none;
+            display: inline-block;
+            margin-left: .5rem;
+        }
+
+        .modal-content {
+            padding: 1.2rem;
+            width: 95%;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        * {
+            transition: none !important;
+            animation: none !important;
+        }
+    }
+</style>
+
+<div class="timetable-page">
+    <section class="panel timetable-panel">
+        <div class="panel-head">
+            <p class="muted small">Click/tap any subject, period, or day header to edit. Use the icons to remove
+                rows/columns. All changes save automatically.</p>
+        </div>
+
+        <div class="sample-banner" id="sampleBanner">
+            <i class="fas fa-info-circle"></i>
+            <strong>SAMPLE DATA - This is an example timetable.</strong>
+            Click/tap any cell (subject, period name, or day header) to customize and create your own schedule.
+            All changes save automatically.
+        </div>
+
+        <div class="current-subject-container" id="currentSubjectContainer">
+            <span class="current-subject-label"><i class="fas fa-chalkboard-user"></i> CURRENT ACTIVITY</span>
+            <div class="current-subject-value" id="currentSubjectDisplay">Loading...</div>
+            <div class="current-time-info" id="currentTimeInfo"></div>
+        </div>
+
+        <div class="timetable-toolbar">
+            <div class="toolbar-group">
+                <button class="btn btn-secondary btn-sm" id="addDayBtn" type="button"><i class="fas fa-plus-circle"></i>
+                    Add Day
+                </button>
+                <button class="btn btn-secondary btn-sm" id="resetDaysBtn" type="button"><i class="fas fa-undo-alt"></i>
+                    Reset Days
+                </button>
+            </div>
+            <div class="toolbar-group">
+                <button class="btn btn-secondary btn-sm" id="addPeriodBtn" type="button"><i
+                        class="fas fa-plus-circle"></i> Add Period
+                </button>
+                <button class="btn btn-secondary btn-sm" id="resetPeriodsBtn" type="button"><i
+                        class="fas fa-undo-alt"></i> Reset Periods
+                </button>
+            </div>
+        </div>
+
+        <div class="timetable-wrapper">
+            <table class="timetable-table" id="timetableTable">
+                <thead id="tableHead"></thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="config-section">
+        <section class="panel config-panel tools-panel">
+            <div class="panel-head">
+                <h3><i class="fas fa-tools"></i> Tools</h3>
+            </div>
+            <div class="button-group">
+                <button class="btn btn-primary" id="resetFullBtn" type="button"><i class="fas fa-arrow-rotate-left"></i>
+                    Reset All
+                </button>
+                <button class="btn btn-secondary" id="exportDataBtn" type="button"><i class="fas fa-download"></i>
+                    Export JSON
+                </button>
+                <label class="btn btn-secondary" for="importFileInput"><i class="fas fa-upload"></i> Import
+                    JSON</label>
+                <input accept=".json" hidden id="importFileInput" type="file">
+            </div>
+            <p class="muted small tools-note"><i class="fas fa-save"></i> Changes are saved automatically in your
+                browser.</p>
+        </section>
+    </section>
+</div>
+
+<div class="modal" id="periodModal" style="display: none;">
+    <div class="modal-content">
+        <span class="modal-close">&times;</span>
+        <h3><i class="fas fa-clock"></i> Edit Period Details</h3>
+        <div class="modal-field">
+            <label for="periodNameInput">Period Name:</label>
+            <input id="periodNameInput" placeholder="e.g., Math, Break, Lecture" type="text">
+        </div>
+        <div class="modal-field">
+            <label for="periodStartInput">Start Time (HH:MM):</label>
+            <input id="periodStartInput" pattern="\d{2}:\d{2}" placeholder="09:00" type="text">
+        </div>
+        <div class="modal-field">
+            <label for="periodEndInput">End Time (HH:MM):</label>
+            <input id="periodEndInput" pattern="\d{2}:\d{2}" placeholder="10:00" type="text">
+        </div>
+        <div class="modal-buttons">
+            <button class="btn btn-primary" id="savePeriodBtn" type="button">Save Changes</button>
+            <button class="btn btn-secondary" id="cancelPeriodBtn" type="button">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const STORAGE_KEY = 'TimetableApp';
+        const MAX_DAYS = 7;
+        const DEFAULT_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+        const DEFAULT_PERIODS = [
+            { name: 'Period 1', start: '09:00', end: '10:00' },
+            { name: 'Period 2', start: '10:00', end: '11:00' },
+            { name: 'Break', start: '11:00', end: '11:20' },
+            { name: 'Period 3', start: '11:20', end: '12:20' },
+            { name: 'Lunch', start: '12:20', end: '13:00' },
+            { name: 'Period 4', start: '13:00', end: '14:00' },
+            { name: 'Period 5', start: '14:00', end: '15:00' }
+        ];
+        const DEFAULT_STATE = createDefaultState();
+        const LEGACY_DEFAULT_STATE = createLegacyDefaultState();
+
+        const els = {
+            tableHead: document.getElementById('tableHead'),
+            tableBody: document.getElementById('tableBody'),
+            currentSubjectDisplay: document.getElementById('currentSubjectDisplay'),
+            currentTimeInfo: document.getElementById('currentTimeInfo'),
+            sampleBanner: document.getElementById('sampleBanner'),
+            addDayBtn: document.getElementById('addDayBtn'),
+            addPeriodBtn: document.getElementById('addPeriodBtn'),
+            resetDaysBtn: document.getElementById('resetDaysBtn'),
+            resetPeriodsBtn: document.getElementById('resetPeriodsBtn'),
+            resetFullBtn: document.getElementById('resetFullBtn'),
+            exportDataBtn: document.getElementById('exportDataBtn'),
+            importFileInput: document.getElementById('importFileInput'),
+            timetableTable: document.getElementById('timetableTable'),
+            periodModal: document.getElementById('periodModal'),
+            periodNameInput: document.getElementById('periodNameInput'),
+            periodStartInput: document.getElementById('periodStartInput'),
+            periodEndInput: document.getElementById('periodEndInput'),
+            savePeriodBtn: document.getElementById('savePeriodBtn'),
+            cancelPeriodBtn: document.getElementById('cancelPeriodBtn'),
+            modalClose: document.querySelector('.modal-close')
+        };
+
+        const state = {
+            days: [],
+            periods: [],
+            schedule: [],
+            customized: false
+        };
+
+        let activePeriodIndex = null;
+
+        function createDefaultState() {
+            const days = [...DEFAULT_DAYS];
+            const periods = DEFAULT_PERIODS.map(period => ({ ...period }));
+            const schedule = periods.map((_, periodIndex) =>
+                days.map((_, dayIndex) => getDefaultSubject(periodIndex, dayIndex))
+            );
+            return { days, periods, schedule, customized: false };
+        }
+
+        function createLegacyDefaultState() {
+            const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+            const periods = DEFAULT_PERIODS.map(period => ({ ...period }));
+            const schedule = [
+                ['Math', 'English', 'Science', 'History', 'Art'],
+                ['Physics', 'Literature', 'Biology', 'Geography', 'Music'],
+                ['Break', 'Break', 'Break', 'Break', 'Break'],
+                ['Programming', 'French', 'Chemistry', 'PE', 'Drama'],
+                ['Lunch', 'Lunch', 'Lunch', 'Lunch', 'Lunch'],
+                ['Workshop', 'Study', 'Sports', 'Debate', 'Drawing'],
+                ['Review', 'Tutorial', 'Lab', 'Seminar', 'Free']
+            ];
+            return { days, periods, schedule, customized: false };
+        }
+
+        function getDefaultSubject(periodIndex, dayIndex) {
+            const template = [
+                ['Assembly', 'Math', 'English', 'Science', 'History', 'Art', 'PE'],
+                ['Advisor', 'Physics', 'Literature', 'Biology', 'Geography', 'Music', 'Study'],
+                ['Break', 'Break', 'Break', 'Break', 'Break', 'Break', 'Break'],
+                ['Programming', 'French', 'Chemistry', 'PE', 'Drama', 'Economics', 'Library'],
+                ['Lunch', 'Lunch', 'Lunch', 'Lunch', 'Lunch', 'Lunch', 'Lunch'],
+                ['Workshop', 'Study', 'Sports', 'Debate', 'Drawing', 'Lab', 'Free'],
+                ['Review', 'Tutorial', 'Lab', 'Seminar', 'Free', 'Catch-up', 'Planning']
+            ];
+            return template[periodIndex]?.[dayIndex] ?? 'New Subject';
+        }
+
+        function cloneDefaultDays() {
+            return [...DEFAULT_DAYS];
+        }
+
+        function cloneDefaultPeriods() {
+            return DEFAULT_PERIODS.map(p => ({ ...p }));
+        }
+
+        function normalizeState(input) {
+            let days = Array.isArray(input?.days) && input.days.length ? input.days.map(normalizeText) : cloneDefaultDays();
+            let periods = Array.isArray(input?.periods) && input.periods.length ? input.periods.map(normalizePeriod) : cloneDefaultPeriods();
+            let schedule = normalizeSchedule(input?.schedule, periods.length, days.length);
+
+            if (days.length > MAX_DAYS) {
+                days = days.slice(0, MAX_DAYS);
+                schedule = schedule.map(row => row.slice(0, MAX_DAYS));
+            }
+            const customized = Boolean(input?.customized);
+            return { days, periods, schedule, customized };
+        }
+
+        function normalizeText(value) {
+            return String(value ?? '').trim();
+        }
+
+        function normalizePeriod(period) {
+            return {
+                name: normalizeText(period?.name) || 'New Period',
+                start: normalizeTime(period?.start, '12:00'),
+                end: normalizeTime(period?.end, '13:00')
+            };
+        }
+
+        function normalizeTime(value, fallback) {
+            const text = normalizeText(value);
+            return /^\d{2}:\d{2}$/.test(text) ? text : fallback;
+        }
+
+        function normalizeSchedule(schedule, periodCount, dayCount) {
+            return Array.from({ length: periodCount }, (_, periodIndex) => {
+                const sourceRow = Array.isArray(schedule?.[periodIndex]) ? schedule[periodIndex] : [];
+                return Array.from({ length: dayCount }, (_, dayIndex) => {
+                    const cell = sourceRow[dayIndex];
+                    return normalizeText(cell) || (periodIndex < DEFAULT_PERIODS.length && dayIndex < DEFAULT_DAYS.length
+                        ? getDefaultSubject(periodIndex, dayIndex)
+                        : 'New Subject');
+                });
+            });
+        }
+
+        function matchesState(current, baseline) {
+            return JSON.stringify({
+                days: current.days,
+                periods: current.periods,
+                schedule: current.schedule
+            }) === JSON.stringify({
+                days: baseline.days,
+                periods: baseline.periods,
+                schedule: baseline.schedule
+            });
+        }
+
+        function isDefaultState(current) {
+            return matchesState(current, DEFAULT_STATE) || matchesState(current, LEGACY_DEFAULT_STATE);
+        }
+
+        function loadState() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) {
+                applyState(DEFAULT_STATE, false);
+                return false;
+            }
+            try {
+                const parsed = JSON.parse(raw);
+                const normalized = normalizeState(parsed);
+                normalized.customized = typeof parsed.customized === 'boolean' ? parsed.customized : !isDefaultState(normalized);
+                applyState(normalized, false);
+                return true;
+            } catch {
+                applyState(DEFAULT_STATE, false);
+                return false;
+            }
+        }
+
+        function applyState(nextState, persist = true) {
+            state.days = nextState.days.map(normalizeText);
+            state.periods = nextState.periods.map(period => ({ ...period }));
+            state.schedule = normalizeSchedule(nextState.schedule, state.periods.length, state.days.length);
+            state.customized = Boolean(nextState.customized);
+            if (persist) saveState();
+            renderAll();
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    days: state.days,
+                    periods: state.periods,
+                    schedule: state.schedule,
+                    customized: state.customized
+                }));
+            } catch {
+            }
+        }
+
+        function markCustomized() {
+            state.customized = true;
+            saveState();
+        }
+
+        function setDayName(index, value) {
+            state.days[index] = normalizeText(value) || 'Day';
+            markCustomized();
+            renderAll();
+        }
+
+        function setPeriodField(index, field, value) {
+            if (!state.periods[index]) return;
+            if (field === 'name') {
+                state.periods[index].name = normalizeText(value) || 'New Period';
+            } else {
+                state.periods[index][field] = normalizeTime(value, field === 'start' ? '12:00' : '13:00');
+            }
+            markCustomized();
+            renderAll();
+        }
+
+        function setSubject(periodIndex, dayIndex, value) {
+            if (!state.schedule[periodIndex]) return;
+            state.schedule[periodIndex][dayIndex] = normalizeText(value) || 'New Subject';
+            markCustomized();
+            renderTimetable();
+            renderCurrentSubject();
+            renderHighlights();
+        }
+
+        function addDay() {
+            if (state.days.length >= MAX_DAYS) {
+                alert(`Cannot add more than ${MAX_DAYS} days.`);
+                return;
+            }
+            state.days.push(`Day ${state.days.length + 1}`);
+            state.schedule.forEach(row => row.push('New Subject'));
+            markCustomized();
+            renderAll();
+        }
+
+        function removeDay(index) {
+            if (state.days.length <= 1) {
+                alert('Cannot remove the only day.');
+                return;
+            }
+            if (confirm(`Are you sure you want to delete "${state.days[index]}"? All subjects in this day will be removed.`)) {
+                state.days.splice(index, 1);
+                state.schedule.forEach(row => row.splice(index, 1));
+                markCustomized();
+                renderAll();
+            }
+        }
+
+        function addPeriod() {
+            state.periods.push({ name: 'New Period', start: '12:00', end: '13:00' });
+            state.schedule.push(Array.from({ length: state.days.length }, () => 'New Subject'));
+            markCustomized();
+            renderAll();
+        }
+
+        function removePeriod(index) {
+            if (state.periods.length <= 1) {
+                alert('Cannot remove the only period.');
+                return;
+            }
+            if (confirm(`Remove period "${state.periods[index].name}"? All subjects in this period will be deleted.`)) {
+                state.periods.splice(index, 1);
+                state.schedule.splice(index, 1);
+                markCustomized();
+                renderAll();
+            }
+        }
+
+        function resetDays() {
+            if (confirm('Reset all day names to default (Monday-Friday)? This will not delete subjects but will rename days.')) {
+                state.days = cloneDefaultDays();
+                state.schedule = normalizeSchedule(state.schedule, state.periods.length, state.days.length);
+                markCustomized();
+                renderAll();
+            }
+        }
+
+        function resetPeriods() {
+            if (confirm('Reset periods to default (Period 1, Period 2, Break, etc.)? All custom period names and times will be lost.')) {
+                state.periods = cloneDefaultPeriods();
+                state.schedule = normalizeSchedule(state.schedule, state.periods.length, state.days.length);
+                markCustomized();
+                renderAll();
+            }
+        }
+
+        function resetAll() {
+            if (confirm('⚠️ RESET ALL: This will erase your entire timetable and restore the sample data. All unsaved exports will be lost. Are you sure?')) {
+                const nextState = createDefaultState();
+                nextState.customized = true;
+                applyState(nextState, false);
+                saveState();
+            }
+        }
+
+        function openPeriodEditor(periodIndex) {
+            const period = state.periods[periodIndex];
+            if (!period) return;
+            activePeriodIndex = periodIndex;
+            els.periodNameInput.value = period.name;
+            els.periodStartInput.value = period.start;
+            els.periodEndInput.value = period.end;
+            els.periodModal.style.display = 'flex';
+        }
+
+        function closePeriodEditor() {
+            els.periodModal.style.display = 'none';
+            activePeriodIndex = null;
+        }
+
+        function savePeriodChanges() {
+            if (activePeriodIndex === null) return;
+            const newName = normalizeText(els.periodNameInput.value);
+            let newStart = normalizeTime(els.periodStartInput.value, '12:00');
+            let newEnd = normalizeTime(els.periodEndInput.value, '13:00');
+
+            if (toMinutes(newEnd) <= toMinutes(newStart)) {
+                alert('End time must be after start time. Please adjust.');
+                return;
+            }
+            if (newName) setPeriodField(activePeriodIndex, 'name', newName);
+            setPeriodField(activePeriodIndex, 'start', newStart);
+            setPeriodField(activePeriodIndex, 'end', newEnd);
+            closePeriodEditor();
+            renderAll();
+        }
+
+        function renderTimetable() {
+            const headCells = ['<th>Period / Day</th>']
+                .concat(state.days.map((day, index) => `
+                    <th class="day-header" data-day-index="${index}">
+                        ${escapeHtml(day)}
+                        <i class="fas fa-trash-alt remove-day-icon" data-day-index="${index}" title="Remove Day"></i>
+                    </th>
+                `))
+                .join('');
+
+            const bodyRows = state.periods.map((period, periodIndex) => {
+                const cells = state.days.map((_, dayIndex) => {
+                    const subject = state.schedule[periodIndex]?.[dayIndex] ?? '-';
+                    return `<td class="subject-cell" data-period-index="${periodIndex}" data-day-index="${dayIndex}">${escapeHtml(subject)}</td>`;
+                }).join('');
+                return `
+                    <tr>
+                        <td class="period-cell" data-period-index="${periodIndex}" data-period-edit="true">
+                            <strong>${escapeHtml(period.name)}</strong><br>
+                            <span class="time-label">${escapeHtml(period.start)}-${escapeHtml(period.end)}</span>
+                            <i class="fas fa-trash-alt remove-period-icon" data-period-index="${periodIndex}" title="Remove Period"></i>
+                        </td>
+                        ${cells}
+                    </tr>
+                `;
+            }).join('');
+
+            els.tableHead.innerHTML = headCells;
+            els.tableBody.innerHTML = bodyRows;
+        }
+
+        function renderSampleBanner() {
+            if (els.sampleBanner) {
+                els.sampleBanner.style.display = 'flex';
+            }
+        }
+
+        function renderCurrentSubject() {
+            const info = getCurrentSubjectInfo();
+            els.currentSubjectDisplay.textContent = info.subject;
+            els.currentTimeInfo.textContent = `${info.period} • ${info.timeInfo}`;
+        }
+
+        function renderHighlights() {
+            const cells = els.timetableTable.querySelectorAll('.current-period-col');
+            cells.forEach(cell => cell.classList.remove('current-period-col'));
+
+            const now = new Date();
+            let dayIndex = now.getDay();
+            if (dayIndex === 0) dayIndex = -1;
+            else dayIndex = dayIndex - 1;
+
+            const currentPeriodIndex = getActivePeriodIndex(now);
+            if (dayIndex < 0 || dayIndex >= state.days.length || currentPeriodIndex === -1) return;
+
+            const headers = els.tableHead.querySelectorAll('th');
+            headers[dayIndex + 1]?.classList.add('current-period-col');
+            const row = els.tableBody.querySelectorAll('tr')[currentPeriodIndex];
+            row?.querySelectorAll('td')[dayIndex + 1]?.classList.add('current-period-col');
+        }
+
+        function getCurrentSubjectInfo() {
+            const now = new Date();
+            let dayIndex = now.getDay();
+            const realDayName = now.toLocaleDateString(undefined, { weekday: 'long' });
+            const timeLabel = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            if (dayIndex === 0) dayIndex = -1;
+            else dayIndex = dayIndex - 1;
+
+            if (dayIndex < 0 || dayIndex >= state.days.length) {
+                return { subject: 'No class', period: 'Weekend / No schedule', timeInfo: `${timeLabel} on ${realDayName}` };
+            }
+
+            const dayName = state.days[dayIndex];
+            const activeIdx = getActivePeriodIndex(now);
+            if (activeIdx === -1) {
+                return {
+                    subject: 'No class',
+                    period: 'Between periods / After hours',
+                    timeInfo: `${timeLabel} on ${dayName}`
+                };
+            }
+            const activePeriod = state.periods[activeIdx];
+            const subject = state.schedule[activeIdx]?.[dayIndex] ?? '-';
+            return {
+                subject,
+                period: `${activePeriod.name} • ${activePeriod.start}-${activePeriod.end}`,
+                timeInfo: `${timeLabel} on ${dayName}`
+            };
+        }
+
+        function getActivePeriodIndex(now) {
+            const currentMinutes = now.getHours() * 60 + now.getMinutes();
+            for (let index = 0; index < state.periods.length; index++) {
+                const period = state.periods[index];
+                const start = toMinutes(period.start);
+                const end = toMinutes(period.end);
+                if (currentMinutes >= start && currentMinutes < end) return index;
+            }
+            return -1;
+        }
+
+        function toMinutes(time) {
+            const [hours, minutes] = String(time).split(':').map(Number);
+            return hours * 60 + minutes;
+        }
+
+        function renderAll() {
+            renderSampleBanner();
+            renderTimetable();
+            renderCurrentSubject();
+            renderHighlights();
+        }
+
+        function refreshClock() {
+            renderCurrentSubject();
+            renderHighlights();
+        }
+
+        function exportData() {
+            const blob = new Blob([JSON.stringify({
+                days: state.days,
+                periods: state.periods,
+                schedule: state.schedule,
+                customized: state.customized
+            }, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'timetable_config.json';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            URL.revokeObjectURL(url);
+        }
+
+        function importData(file) {
+            if (!confirm('Importing JSON will replace your current timetable. Continue?')) return;
+            const reader = new FileReader();
+            reader.onload = event => {
+                try {
+                    const parsed = JSON.parse(event.target.result);
+                    let normalized = normalizeState(parsed);
+                    if (parsed.days?.length > MAX_DAYS) {
+                        alert(`Your imported timetable had ${parsed.days.length} days. Only the first ${MAX_DAYS} days were kept.`);
+                    }
+                    normalized.customized = true;
+                    applyState(normalized, false);
+                    saveState();
+                    alert('Timetable imported successfully!');
+                } catch {
+                    alert('Error parsing JSON. Invalid file format.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function isRemoveIconClick(target) {
+            return target.closest('.remove-day-icon') || target.closest('.remove-period-icon');
+        }
+
+        els.addDayBtn.addEventListener('click', addDay);
+        els.addPeriodBtn.addEventListener('click', addPeriod);
+        els.resetDaysBtn.addEventListener('click', resetDays);
+        els.resetPeriodsBtn.addEventListener('click', resetPeriods);
+        els.resetFullBtn.addEventListener('click', resetAll);
+        els.exportDataBtn.addEventListener('click', exportData);
+        els.importFileInput.addEventListener('change', event => {
+            const [file] = event.target.files || [];
+            if (file) importData(file);
+            event.target.value = '';
+        });
+
+        els.tableHead.addEventListener('click', event => {
+            if (isRemoveIconClick(event.target)) return;
+            const header = event.target.closest('.day-header');
+            if (!header) return;
+            const index = Number(header.dataset.dayIndex);
+            const nextValue = prompt('Enter new day name:', state.days[index]);
+            if (nextValue !== null) setDayName(index, nextValue);
+        });
+
+        els.tableBody.addEventListener('click', event => {
+            if (isRemoveIconClick(event.target)) return;
+            const subjectCell = event.target.closest('.subject-cell');
+            if (subjectCell) {
+                const periodIndex = Number(subjectCell.dataset.periodIndex);
+                const dayIndex = Number(subjectCell.dataset.dayIndex);
+                const currentValue = state.schedule[periodIndex]?.[dayIndex] ?? 'New Subject';
+                const nextValue = prompt('Edit subject:', currentValue);
+                if (nextValue !== null) setSubject(periodIndex, dayIndex, nextValue);
+                return;
+            }
+            const periodCell = event.target.closest('.period-cell');
+            if (periodCell && !event.target.closest('.remove-period-icon')) {
+                const periodIndex = Number(periodCell.dataset.periodIndex);
+                if (!isNaN(periodIndex)) openPeriodEditor(periodIndex);
+            }
+        });
+
+        els.timetableTable.addEventListener('click', event => {
+            const removeDayIcon = event.target.closest('.remove-day-icon');
+            if (removeDayIcon) {
+                const dayIndex = Number(removeDayIcon.dataset.dayIndex);
+                removeDay(dayIndex);
+                return;
+            }
+            const removePeriodIcon = event.target.closest('.remove-period-icon');
+            if (removePeriodIcon) {
+                const periodIndex = Number(removePeriodIcon.dataset.periodIndex);
+                removePeriod(periodIndex);
+            }
+        });
+
+        els.savePeriodBtn.addEventListener('click', savePeriodChanges);
+        els.cancelPeriodBtn.addEventListener('click', closePeriodEditor);
+        els.modalClose.addEventListener('click', closePeriodEditor);
+        window.addEventListener('click', (e) => {
+            if (e.target === els.periodModal) closePeriodEditor();
+        });
+
+        loadState();
+        refreshClock();
+        setInterval(refreshClock, 30000);
+    })();
+</script>

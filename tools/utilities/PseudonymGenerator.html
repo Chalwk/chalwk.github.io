@@ -1,0 +1,868 @@
+---
+layout: tool
+title: "Pseudonym Generator"
+heading: "Pseudonym Generator"
+description: "Turn your surname into a unique pseudonym by swapping each letter for its exact opposite on the alphabet
+circle."
+permalink: /tools/utilities/PseudonymGenerator.html
+---
+
+<!-- Copyright (c) 2024-2026. Jericho Crosby (Chalwk). All Rights Reserved. -->
+
+<style>
+    :root {
+        color-scheme: light;
+        --rail: #e6eaee;
+        --paper: #fbfcfd;
+        --field: #fff;
+        --ink: #16202a;
+        --muted: #55616d;
+        --line: #cfd6dd;
+        --accent: #0d6b72;
+        --on-accent: #fff;
+        --tab: #3a55c4;
+        --on-tab: #fff;
+        --code: #eef1f5;
+        --glass: rgba(251, 252, 253, .92);
+        --warn: #b45309;
+        --on-warn: #fff;
+        --bad: #b91c1c;
+        --on-bad: #fff;
+        --success: #10b981;
+        --radius: 8px;
+        --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+        --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+        --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, Menlo, monospace;
+    }
+
+    :root[data-theme=dark] {
+        color-scheme: dark;
+        --rail: #131a21;
+        --paper: #161d25;
+        --field: #1b232c;
+        --ink: #e6ebf0;
+        --muted: #9aa6b2;
+        --line: #2a3541;
+        --accent: #5cc3cb;
+        --on-accent: #0b1418;
+        --tab: #7f9bff;
+        --on-tab: #0b1418;
+        --code: #1a222b;
+        --glass: rgba(22, 29, 37, .92);
+        --warn: #f2a93b;
+        --on-warn: #1a1204;
+        --bad: #f58b8b;
+        --on-bad: #1c0a0a;
+        --success: #34d399;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root:not([data-theme=light]) {
+            color-scheme: dark;
+            --rail: #131a21;
+            --paper: #161d25;
+            --field: #1b232c;
+            --ink: #e6ebf0;
+            --muted: #9aa6b2;
+            --line: #2a3541;
+            --accent: #5cc3cb;
+            --on-accent: #0b1418;
+            --tab: #7f9bff;
+            --on-tab: #0b1418;
+            --code: #1a222b;
+            --glass: rgba(22, 29, 37, .92);
+            --warn: #f2a93b;
+            --on-warn: #1a1204;
+            --bad: #f58b8b;
+            --on-bad: #1c0a0a;
+            --success: #34d399;
+        }
+    }
+
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    a {
+        color: var(--accent);
+        text-underline-offset: .18em;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+    }
+
+    body {
+        margin: 0;
+        font-family: var(--sans);
+        background: var(--rail);
+        color: var(--ink);
+        line-height: 1.5;
+    }
+
+    .muted {
+        color: var(--muted);
+    }
+
+    .small {
+        font-size: .875rem;
+    }
+
+    .app-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 20px;
+        margin-top: 24px;
+    }
+
+    @media (min-width: 900px) {
+        .app-grid {
+            grid-template-columns: 1fr 480px;
+            align-items: stretch;
+        }
+    }
+
+    .panel {
+        background: var(--field);
+        border-radius: var(--radius);
+        padding: 24px;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--line);
+        transition: box-shadow 0.3s ease;
+    }
+
+    .panel:hover {
+        box-shadow: var(--shadow-lg);
+    }
+
+    .panel-head {
+        margin-bottom: 1.5rem;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 1rem;
+    }
+
+    .panel-head h2 {
+        margin: 0 0 8px;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--ink);
+    }
+
+    .panel-head .small {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+    }
+
+    .panel-subhead {
+        margin-bottom: 1rem;
+    }
+
+    .panel-subhead h3 {
+        margin: 0 0 4px;
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--ink);
+    }
+
+    .panel-subhead .small {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.85rem;
+    }
+
+    .panel-foot {
+        margin-top: 1.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--line);
+    }
+
+    .panel-foot .small {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.85rem;
+        line-height: 1.5;
+    }
+
+    .panel-foot strong {
+        color: var(--ink);
+        font-weight: 700;
+    }
+
+    .panel-foot em {
+        color: var(--ink);
+        font-style: italic;
+    }
+
+    .generator-form {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .form-row {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .form-row label {
+        font-weight: 500;
+        color: var(--ink);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .form-row input[type="text"] {
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--field);
+        color: var(--ink);
+        font-family: var(--mono);
+        font-size: 1rem;
+        transition: border-color .2s ease;
+    }
+
+    .form-row input[type="text"]:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+        border-color: transparent;
+    }
+
+    .checkbox-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .checkbox {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        color: var(--ink);
+    }
+
+    .checkbox input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        border-radius: 4px;
+        border: 2px solid var(--line);
+        cursor: pointer;
+        accent-color: var(--accent);
+    }
+
+    .actions-row {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-top: 0.5rem;
+    }
+
+    .output-block {
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--line);
+    }
+
+    .password-output {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .password-display {
+        position: relative;
+    }
+
+    .password-input-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .password-input-wrapper input {
+        width: 100%;
+        padding: 1rem 3.5rem 1rem 1.25rem;
+        font-family: var(--mono);
+        font-size: 1.1rem;
+        letter-spacing: 0.5px;
+        border: 2px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--code);
+        color: var(--ink);
+        font-weight: 600;
+    }
+
+    .password-input-wrapper input:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+        border-color: transparent;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .5rem;
+        padding: .55rem 1.1rem;
+        border: 1px solid var(--accent);
+        border-radius: var(--radius);
+        background: var(--accent);
+        color: var(--on-accent);
+        font: inherit;
+        font-size: .9rem;
+        font-weight: 600;
+        line-height: 1.2;
+        text-decoration: none;
+        cursor: pointer;
+        transition: opacity .2s ease;
+    }
+
+    .btn:hover {
+        opacity: .88;
+    }
+
+    .btn:active {
+        transform: translateY(1px);
+    }
+
+    .btn-primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--on-accent);
+    }
+
+    .btn-secondary {
+        background: transparent;
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+
+    .btn-secondary:hover {
+        background: var(--accent);
+        color: var(--on-accent);
+        opacity: 1;
+    }
+
+    .btn-copy-inside {
+        position: absolute;
+        right: 8px;
+        background: transparent;
+        border: none;
+        color: var(--muted);
+        cursor: pointer;
+        padding: 8px;
+        border-radius: var(--radius);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+    }
+
+    .btn-copy-inside:hover {
+        background: var(--field);
+        color: var(--accent);
+    }
+
+    .btn-copy-inside:active {
+        transform: scale(0.95);
+    }
+
+    .security-stats h3 {
+        margin-bottom: 1rem;
+        font-size: 1.1rem;
+        color: var(--ink);
+    }
+
+    .mapping-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+
+    .mapping-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: var(--code);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 0.5rem 0.85rem;
+        font-family: var(--mono);
+        font-weight: 700;
+        font-size: 0.95rem;
+        color: var(--ink);
+    }
+
+    .mapping-arrow {
+        color: var(--accent);
+        font-size: 0.75rem;
+    }
+
+    .mapping-from {
+        color: var(--muted);
+    }
+
+    .mapping-to {
+        color: var(--accent);
+    }
+
+    .warnings {
+        padding: 1rem;
+        background: var(--code);
+        border-left: 4px solid var(--warn);
+        border-radius: var(--radius);
+        font-size: 0.9rem;
+        color: var(--ink);
+    }
+
+    #circle-panel {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .circle-visual-wrap {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 0;
+    }
+
+    #alphabetCircle {
+        display: block;
+        width: 100%;
+        height: 100%;
+        max-width: 400px;
+        max-height: 400px;
+    }
+
+    .circle-ring {
+        fill: none;
+        stroke: var(--line);
+        stroke-width: 1.5;
+    }
+
+    .circle-link {
+        stroke: var(--line);
+        stroke-width: 1;
+        opacity: 0.6;
+    }
+
+    .circle-link-active {
+        stroke: var(--accent);
+        stroke-width: 2;
+        opacity: 0.9;
+    }
+
+    .circle-dot {
+        fill: var(--line);
+        stroke: var(--field);
+        stroke-width: 1.5;
+    }
+
+    .circle-dot-active {
+        fill: var(--accent);
+    }
+
+    .circle-label {
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 600;
+        fill: var(--muted);
+    }
+
+    .circle-label-active {
+        fill: var(--accent);
+        font-weight: 700;
+    }
+
+    @media (max-width: 899px) {
+        .app-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .panel-right {
+            max-width: 100%;
+        }
+
+        #circle-panel {
+            display: block;
+        }
+
+        .circle-visual-wrap {
+            display: block;
+        }
+
+        #alphabetCircle {
+            width: 100%;
+            height: auto;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .app-grid {
+            gap: 1rem;
+        }
+
+        .panel {
+            padding: 1.25rem;
+        }
+
+        .actions-row {
+            flex-direction: column;
+        }
+
+        .actions-row .btn {
+            width: 100%;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .panel-head h2 {
+            font-size: 1.25rem;
+        }
+
+        .password-input-wrapper input {
+            padding: 0.75rem 3rem 0.75rem 0.75rem;
+            font-size: 1rem;
+        }
+
+        .btn-copy-inside {
+            padding: 6px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        * {
+            transition: none !important;
+        }
+    }
+</style>
+
+<div class="app-grid" id="app">
+    <section aria-labelledby="input-heading" class="panel panel-left" id="input-panel">
+        <div class="panel-head">
+            <h2 id="input-heading">Your Surname</h2>
+            <p class="muted small">Enter your surname and each letter will be swapped for the letter directly
+                opposite it on the alphabet circle.</p>
+        </div>
+
+        <div class="generator-form">
+            <div class="form-row">
+                <label for="surname">Surname</label>
+                <input autocomplete="off" id="surname" maxlength="32" placeholder="e.g. Smith" spellcheck="false"
+                    type="text" />
+            </div>
+
+            <div class="checkbox-group">
+                <label class="checkbox">
+                    <input checked id="liveMode" type="checkbox">
+                    <span>Transform as I type</span>
+                </label>
+
+                <label class="checkbox">
+                    <input id="keepCase" type="checkbox">
+                    <span>Preserve original letter case</span>
+                </label>
+            </div>
+
+            <div class="actions-row">
+                <button class="btn btn-primary" id="generate" type="button">
+                    <i class="fas fa-dharmachakra"></i> Generate Pseudonym
+                </button>
+                <button class="btn btn-secondary" id="copy" title="Copy pseudonym to clipboard" type="button">
+                    <i class="fas fa-copy"></i> Copy
+                </button>
+                <button class="btn btn-secondary" id="clear" title="Clear the surname field" type="button">
+                    <i class="fas fa-eraser"></i> Clear
+                </button>
+            </div>
+        </div>
+
+        <div class="output-block" aria-labelledby="output-heading">
+            <div class="panel-subhead">
+                <h3 id="output-heading">Your Pseudonym</h3>
+                <p class="muted small">Use this as a screen name, gamertag, or in-game name (IGN).</p>
+            </div>
+
+            <div class="password-output">
+                <div class="password-display">
+                    <div class="password-input-wrapper">
+                        <input aria-label="Generated pseudonym" id="pseudonymOutput" readonly type="text" />
+                        <button class="btn-copy-inside" id="copyInside" title="Copy pseudonym to clipboard"
+                            type="button">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="security-stats">
+                    <h3>Letter-by-Letter Breakdown</h3>
+                    <div class="mapping-grid" id="mappingGrid">
+                        <p class="muted small" id="mappingEmpty">Enter a surname to see how each letter maps to
+                            its opposite.</p>
+                    </div>
+                </div>
+
+                <div aria-live="polite" class="warnings" id="warnings" style="display: none;"></div>
+            </div>
+        </div>
+    </section>
+
+    <section aria-labelledby="circle-heading" class="panel panel-right" id="circle-panel">
+        <div class="panel-head">
+            <h2 id="circle-heading">The Alphabet Circle</h2>
+            <p class="muted small">All 26 letters arranged evenly around a circle. Each letter's cipher
+                partner sits exactly opposite it, 13 places around - the letters currently in your
+                surname are highlighted below.</p>
+        </div>
+
+        <div class="circle-visual-wrap">
+            <svg aria-hidden="true" id="alphabetCircle" viewBox="0 0 400 400"></svg>
+        </div>
+
+        <div class="panel-foot">
+            <p class="muted small">
+                This method is known as <strong>ROT13</strong>, a modern variant of the ancient
+                <strong>Caesar cipher</strong> used by Julius Caesar around the 1st century BC.
+                ROT13 itself emerged on Usenet in the early 1980s as a way to hide punchlines,
+                spoilers, and off-topic content. A similar opposite-letter technique was famously
+                used in the 18th century by inventor <strong>Johann Bessler</strong>, who derived
+                the pseudonym <em>Orffyreus</em> from his own surname.
+            </p>
+        </div>
+    </section>
+</div>
+
+<script>
+    (function () {
+        const surnameInput = document.getElementById('surname');
+        const liveModeChk = document.getElementById('liveMode');
+        const keepCaseChk = document.getElementById('keepCase');
+        const generateBtn = document.getElementById('generate');
+        const copyBtn = document.getElementById('copy');
+        const copyInsideBtn = document.getElementById('copyInside');
+        const clearBtn = document.getElementById('clear');
+
+        const pseudonymOutput = document.getElementById('pseudonymOutput');
+        const mappingGrid = document.getElementById('mappingGrid');
+        const mappingEmpty = document.getElementById('mappingEmpty');
+        const warnings = document.getElementById('warnings');
+        const circleSvg = document.getElementById('alphabetCircle');
+
+        const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const CIRCLE_SIZE = 400;
+        const CIRCLE_CENTER = CIRCLE_SIZE / 2;
+        const CIRCLE_RADIUS = 160;
+        const LABEL_RADIUS = CIRCLE_RADIUS + 22;
+
+        function oppositeChar(char) {
+            const isLetter = /[a-zA-Z]/.test(char);
+            if (!isLetter) return char;
+
+            const isUpper = char === char.toUpperCase();
+            const base = isUpper ? 65 : 97;
+            const idx = char.toUpperCase().charCodeAt(0) - 65;
+            const oppIdx = (idx + 13) % 26;
+            const oppChar = String.fromCharCode(base + oppIdx);
+            return oppChar;
+        }
+
+        function transform(surname, keepCase) {
+            const chars = surname.split('');
+            return chars.map(ch => {
+                if (!/[a-zA-Z]/.test(ch)) return ch;
+                const result = oppositeChar(ch);
+                if (keepCase) {
+                    return ch === ch.toUpperCase() ? result.toUpperCase() : result.toLowerCase();
+                }
+                return result;
+            }).join('');
+        }
+
+        function pointOnCircle(index, total, radius) {
+            const angle = (index / total) * 2 * Math.PI - Math.PI / 2;
+            return {
+                x: CIRCLE_CENTER + radius * Math.cos(angle),
+                y: CIRCLE_CENTER + radius * Math.sin(angle)
+            };
+        }
+
+        function buildCircle(activeLetters) {
+            const svgNS = 'http://www.w3.org/2000/svg';
+            circleSvg.innerHTML = '';
+
+            const ring = document.createElementNS(svgNS, 'circle');
+            ring.setAttribute('cx', CIRCLE_CENTER);
+            ring.setAttribute('cy', CIRCLE_CENTER);
+            ring.setAttribute('r', CIRCLE_RADIUS);
+            ring.setAttribute('class', 'circle-ring');
+            circleSvg.appendChild(ring);
+
+            const activeSet = new Set(activeLetters);
+            const drawnPairs = new Set();
+
+            for (let i = 0; i < 26; i++) {
+                const letter = ALPHABET[i];
+                const oppLetter = oppositeChar(letter);
+                const pairKey = [letter, oppLetter].sort().join('');
+                if (drawnPairs.has(pairKey)) continue;
+                drawnPairs.add(pairKey);
+
+                const isActivePair = activeSet.has(letter) || activeSet.has(oppLetter);
+                const p1 = pointOnCircle(i, 26, CIRCLE_RADIUS);
+                const p2 = pointOnCircle(ALPHABET.indexOf(oppLetter), 26, CIRCLE_RADIUS);
+
+                const line = document.createElementNS(svgNS, 'line');
+                line.setAttribute('x1', p1.x);
+                line.setAttribute('y1', p1.y);
+                line.setAttribute('x2', p2.x);
+                line.setAttribute('y2', p2.y);
+                line.setAttribute('class', isActivePair ? 'circle-link circle-link-active' : 'circle-link');
+                circleSvg.appendChild(line);
+            }
+
+            for (let i = 0; i < 26; i++) {
+                const letter = ALPHABET[i];
+                const isActive = activeSet.has(letter);
+                const dotPos = pointOnCircle(i, 26, CIRCLE_RADIUS);
+                const labelPos = pointOnCircle(i, 26, LABEL_RADIUS);
+
+                const dot = document.createElementNS(svgNS, 'circle');
+                dot.setAttribute('cx', dotPos.x);
+                dot.setAttribute('cy', dotPos.y);
+                dot.setAttribute('r', isActive ? 7 : 5);
+                dot.setAttribute('class', isActive ? 'circle-dot circle-dot-active' : 'circle-dot');
+                circleSvg.appendChild(dot);
+
+                const label = document.createElementNS(svgNS, 'text');
+                label.setAttribute('x', labelPos.x);
+                label.setAttribute('y', labelPos.y);
+                label.setAttribute('text-anchor', 'middle');
+                label.setAttribute('dominant-baseline', 'middle');
+                label.setAttribute('class', isActive ? 'circle-label circle-label-active' : 'circle-label');
+                label.textContent = letter;
+                circleSvg.appendChild(label);
+            }
+        }
+
+        function buildMapping(surname, keepCase) {
+            mappingGrid.innerHTML = '';
+            const letters = surname.split('').filter(ch => /[a-zA-Z]/.test(ch));
+
+            if (letters.length === 0) {
+                mappingGrid.appendChild(mappingEmpty);
+                return;
+            }
+
+            letters.forEach(ch => {
+                let result = oppositeChar(ch);
+                if (keepCase) {
+                    result = ch === ch.toUpperCase() ? result.toUpperCase() : result.toLowerCase();
+                }
+
+                const item = document.createElement('div');
+                item.className = 'mapping-item';
+                item.innerHTML = `
+                    <span class="mapping-from">${ch.toUpperCase()}</span>
+                    <i class="fas fa-arrow-right mapping-arrow"></i>
+                    <span class="mapping-to">${result.toUpperCase()}</span>
+                `;
+                mappingGrid.appendChild(item);
+            });
+        }
+
+        function getActiveLetters(surname) {
+            const active = new Set();
+            surname.split('').forEach(ch => {
+                if (/[a-zA-Z]/.test(ch)) {
+                    const upper = ch.toUpperCase();
+                    active.add(upper);
+                    active.add(oppositeChar(upper));
+                }
+            });
+            return active;
+        }
+
+        function updateOutput() {
+            const surname = surnameInput.value.trim();
+            const keepCase = keepCaseChk.checked;
+
+            if (!surname) {
+                pseudonymOutput.value = '';
+                warnings.style.display = 'none';
+                buildMapping('', keepCase);
+                buildCircle(new Set());
+                return;
+            }
+
+            const pseudonym = transform(surname, keepCase);
+            pseudonymOutput.value = pseudonym;
+
+            const hasLetters = /[a-zA-Z]/.test(surname);
+            if (!hasLetters) {
+                warnings.textContent = 'No letters detected - only letters A-Z are transformed by the cipher.';
+                warnings.style.display = 'block';
+            } else {
+                warnings.style.display = 'none';
+            }
+
+            buildMapping(surname, keepCase);
+            buildCircle(getActiveLetters(surname));
+        }
+
+        function copyToClipboard() {
+            const value = pseudonymOutput.value;
+            if (!value) return;
+
+            navigator.clipboard.writeText(value).then(() => {
+                const originalTitle = copyBtn.title;
+                copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                setTimeout(() => {
+                    copyBtn.innerHTML = '<i class="fas fa-copy"></i> Copy';
+                    copyBtn.title = originalTitle;
+                }, 1500);
+            }).catch(() => {
+                pseudonymOutput.select();
+                document.execCommand('copy');
+            });
+        }
+
+        function updateGenerateButtonVisibility() {
+            generateBtn.style.display = liveModeChk.checked ? 'none' : '';
+        }
+
+        surnameInput.addEventListener('input', () => {
+            if (liveModeChk.checked) updateOutput();
+        });
+
+        liveModeChk.addEventListener('change', updateGenerateButtonVisibility);
+        keepCaseChk.addEventListener('change', updateOutput);
+        generateBtn.addEventListener('click', updateOutput);
+        copyBtn.addEventListener('click', copyToClipboard);
+        copyInsideBtn.addEventListener('click', copyToClipboard);
+
+        clearBtn.addEventListener('click', () => {
+            surnameInput.value = '';
+            surnameInput.focus();
+            updateOutput();
+        });
+
+        window.addEventListener('load', () => {
+            buildCircle(new Set());
+            buildMapping('', keepCaseChk.checked);
+            updateGenerateButtonVisibility();
+        });
+    })();
+</script>

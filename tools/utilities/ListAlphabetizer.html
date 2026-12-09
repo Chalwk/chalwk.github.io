@@ -140,12 +140,13 @@ permalink: /tools/utilities/ListAlphabetizer.html
         display: grid;
         grid-template-columns: 320px minmax(0, 1fr);
         gap: 1rem;
-        align-items: start;
+        align-items: stretch;
     }
 
     @media (max-width: 860px) {
         .app-grid {
             grid-template-columns: 1fr;
+            align-items: start;
         }
     }
 
@@ -182,15 +183,6 @@ permalink: /tools/utilities/ListAlphabetizer.html
 
     .options-panel {
         padding: 0 1rem 1rem;
-    }
-
-    @media (min-width: 861px) {
-        .options-panel {
-            position: sticky;
-            top: 1rem;
-            max-height: calc(100vh - 2rem);
-            overflow-y: auto;
-        }
     }
 
     .option-section {
@@ -330,6 +322,7 @@ permalink: /tools/utilities/ListAlphabetizer.html
     .textarea-box {
         display: flex;
         flex-direction: column;
+        flex: 1;
         gap: .75rem;
         padding: 1rem 1.1rem 1.1rem;
     }
@@ -344,6 +337,7 @@ permalink: /tools/utilities/ListAlphabetizer.html
     .large-textarea {
         width: 100%;
         min-height: 340px;
+        flex: 1;
         padding: .75rem .85rem;
         font-family: var(--mono);
         font-size: .9rem;
@@ -352,7 +346,7 @@ permalink: /tools/utilities/ListAlphabetizer.html
         background: var(--field);
         border: 1px solid var(--line);
         border-radius: 8px;
-        resize: vertical;
+        resize: none;
     }
 
     .large-textarea:focus {
