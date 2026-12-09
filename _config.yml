@@ -8,6 +8,8 @@ url: https://chalwk.github.io
 baseurl: ""
 timezone: Pacific/Auckland
 
+site_scale: 0.65
+
 links:
   COMMUNITY_DISCORD: https://discord.gg/g6ENWebHsE
   EMAIL: chalwk.dev@gmail.com

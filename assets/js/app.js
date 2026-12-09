@@ -13,14 +13,13 @@
     toggle.addEventListener('click', () => {
       const next = isDark() ? 'light' : 'dark';
       root.dataset.theme = next;
-      try { localStorage.setItem('theme', next); } catch (e) { /* storage can be blocked */ }
+      try { localStorage.setItem('theme', next); } catch (e) { }
       sync();
     });
     prefersDark.addEventListener('change', sync);
     sync();
   }
 
-  // Sidebar show/hide. head.html restores the saved state before first paint.
   const railToggle = document.getElementById('rail-toggle');
   if (railToggle) {
     const syncRail = () => {
@@ -30,13 +29,12 @@
       const hide = root.dataset.rail !== 'hidden';
       if (hide) root.dataset.rail = 'hidden';
       else delete root.dataset.rail;
-      try { localStorage.setItem('rail', hide ? 'hidden' : 'shown'); } catch (e) { /* storage can be blocked */ }
+      try { localStorage.setItem('rail', hide ? 'hidden' : 'shown'); } catch (e) { }
       syncRail();
     });
     syncRail();
   }
 
-  // Optional copy buttons. Only snippets preceded by %copy_button% receive one.
   const addCopyButton = (container, code, inline = false) => {
     if (!container || !code || container.querySelector('.copy-button')) return;
 
