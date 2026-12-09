@@ -153,5 +153,5 @@ have under the laws of the country where you live.
 
 Jericho Crosby (Chalwk)
 
-- Email: chalwk.dev@gmail.com
+- Email: <chalwk.dev@gmail.com>
 - Discord: chalwk

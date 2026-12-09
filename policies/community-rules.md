@@ -12,7 +12,7 @@ permalink: /community-rules/
 ## Common Rules
 
 | Rule                                             | Description                                                                                                                                                                                                                                 |
-|--------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **No Offensive Language or Content**             | Avoid offensive or inappropriate language, usernames, or profile pictures on Discord or GitHub.                                                                                                                                             |
 | **No Trolling or Harassment**                    | Do not troll, harass, or intentionally upset others on any platform.                                                                                                                                                                        |
 | **No Hate or Threats**                           | No discrimination, slurs, or threats of any kind, on Discord or GitHub.                                                                                                                                                                     |
@@ -45,12 +45,9 @@ permalink: /community-rules/
 
 ### Community Roles and Access
 
-Moderators are trusted members who help keep the server running. They can mute, kick, or ban, and
-their decisions are final unless you escalate to the server owner. Do not argue with moderator
-decisions in public channels. If you think a decision was wrong, message the owner directly.
+Moderators are trusted members who help keep the server running. They can mute, kick, or ban, and their decisions are final unless you escalate to the server owner. Do not argue with moderator decisions in public channels. If you think a decision was wrong, message the owner directly.
 
-Contributors are members who have had a pull request merged. This is a vanity role, not a permission
-level. It marks people who have actually shipped something.
+Contributors are members who have had a pull request merged. This is a vanity role, not a permission level. It marks people who have actually shipped something.
 
 Bots are managed automatically. Do not add unofficial bots to the server without asking first.
 
@@ -58,13 +55,12 @@ Bots are managed automatically. Do not add unofficial bots to the server without
 
 ## Tiered Punishment System
 
-To ensure fairness, we use a **tiered punishment system**. Consequences are determined by the
-severity of the offense and are at the discretion of the issuing moderator.
+To ensure fairness, we use a **tiered punishment system**. Consequences are determined by the severity of the offense and are at the discretion of the issuing moderator.
 
 ### Tier 1: Severe Offenses - Permanent Ban
 
 | Offense                              | Description                                                                             |
-|--------------------------------------|-----------------------------------------------------------------------------------------|
+| ------------------------------------ | --------------------------------------------------------------------------------------- |
 | **Malicious Activity**               | Distributing malware, phishing links, or attempting to compromise other members.        |
 | **Piracy**                           | Sharing or requesting cracked software, license keys, or leaked code.                   |
 | **Threats and Harassment**           | Making threats or engaging in targeted harassment.                                      |
@@ -79,7 +75,7 @@ severity of the offense and are at the discretion of the issuing moderator.
 ### Tier 2: Moderate Offenses - 1 to 2-Week Ban
 
 | Offense                             | Description                                                                                               |
-|-------------------------------------|-----------------------------------------------------------------------------------------------------------|
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | **Repeated Harassment**             | Sustained trolling or spamming.                                                                           |
 | **Ignoring Moderator Instructions** | Continuing a behaviour after a moderator has told you to stop.                                            |
 | **Abusive Communication**           | Using disrespectful language, targeted insults, or attacking people instead of critiquing code and ideas. |
@@ -92,7 +88,7 @@ severity of the offense and are at the discretion of the issuing moderator.
 ### Tier 3: Minor Offenses - Warning or Up to 1-Week Mute
 
 | Offense                        | Description                                                                                                |
-|--------------------------------|------------------------------------------------------------------------------------------------------------|
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------- |
 | **Unwanted Communication**     | Sending unsolicited DMs or spamming irrelevant messages.                                                   |
 | **Off-Topic Discussions**      | Excessive off-topic messages, derailing conversations, or pushing politics or religion in public channels. |
 | **Voice Chat Etiquette**       | Mic or voice channel misuse, including soundboard spam.                                                    |
@@ -105,48 +101,37 @@ severity of the offense and are at the discretion of the issuing moderator.
 
 ## Subsequent Offenses
 
-Repeated violations **on any platform** will result in **escalating consequences**. For example, a
-Tier 3 offense on Discord after a prior GitHub warning may escalate to a Tier 2 penalty.
+Repeated violations **on any platform** will result in **escalating consequences**. For example, a Tier 3 offense on Discord after a prior GitHub warning may escalate to a Tier 2 penalty.
 
 ---
 
 ## Moderation, Logging and Appeals
 
-Message edits and deletions are logged privately for moderation. Reports made with `/report` go
-privately to the moderators. The reported member is not told, and nothing is posted publicly.
+Message edits and deletions are logged privately for moderation. Reports made with `/report` go privately to the moderators. The reported member is not told, and nothing is posted publicly.
 
-Appeals go to the server owner, not public channels. If you have been banned and cannot reach the
-owner on Discord, email <chalwk.dev@gmail.com> with your Discord username and a short explanation.
+Appeals go to the server owner, not public channels. If you have been banned and cannot reach the owner on Discord, email <chalwk.dev@gmail.com> with your Discord username and a short explanation.
 
 ---
 
 ## Cross-Platform Conduct
 
-Behaviour on GitHub and on Discord is linked. If you are removed from the Discord server for serious
-misconduct, do not expect to continue interacting with my repositories through other channels, and I
-may block your account on GitHub. Similarly, sustained abuse on GitHub may result in removal from
-the Discord server.
+Behaviour on GitHub and on Discord is linked. If you are removed from the Discord server for serious misconduct, do not expect to continue interacting with my repositories through other channels, and I may block your account on GitHub. Similarly, sustained abuse on GitHub may result in removal from the Discord server.
 
-The reverse is not true. Being blocked on GitHub by a maintainer, or having an issue closed, is not
-grounds for removal from Discord. Those are normal parts of open-source work.
+The reverse is not true. Being blocked on GitHub by a maintainer, or having an issue closed, is not grounds for removal from Discord. Those are normal parts of open-source work.
 
 ---
 
 ## Undocumented Offenses
 
-While this list provides clear guidelines, members may still be penalised for **unlisted offenses**.
-Moderators will consider the **severity and intent** of the behaviour when enforcing rules,
-including cross-platform violations such as coordinating harassment via Discord DMs.
+While this list provides clear guidelines, members may still be penalised for **unlisted offenses**. Moderators will consider the **severity and intent** of the behaviour when enforcing rules, including cross-platform violations such as coordinating harassment via Discord DMs.
 
 ---
 
 ## Final Note
 
-**This Discord server is an extension of my GitHub projects.** Treat it with the same respect as a
-professional collaboration space.
+**This Discord server is an extension of my GitHub projects.** Treat it with the same respect as a professional collaboration space.
 
-Use **common sense**, and remember: these rules apply to **all text and voice channels, DMs, and
-server-related groups**.
+Use **common sense**, and remember: these rules apply to **all text and voice channels, DMs, and server-related groups**.
 
 You must meet Discord's minimum age requirement to be in this server.
 
@@ -157,5 +142,4 @@ By joining, you also agree to abide by the overarching terms set by our platform
 - [Discord Terms of Service](https://discord.com/terms)
 - [Discord Community Guidelines](https://discord.com/guidelines)
 
-Violations of these external terms may result in the same disciplinary actions outlined in our
-tiered system.
+Violations of these external terms may result in the same disciplinary actions outlined in our tiered system.

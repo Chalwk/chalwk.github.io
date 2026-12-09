@@ -126,9 +126,6 @@ versions are available on request from the contact below.
 
 ## 11. Contact
 
-Questions about privacy can be sent to Jericho Crosby (Chalwk):
-
-- Email: chalwk.dev@gmail.com
-- Discord: chalwk
-
----
+- **Email:** <chalwk.dev@gmail.com>
+- **Discord:** chalwk
+- **Chalwk's Code & Chill Discord Server:** <https://discord.gg/g6ENWebHsE>

@@ -148,7 +148,6 @@ have under the laws of the country where you live.
 
 ## 11. Contact
 
-Jericho Crosby (Chalwk)
-
-- Email: chalwk.dev@gmail.com
-- Discord: chalwk
+- **Email:** <chalwk.dev@gmail.com>
+- **Discord:** chalwk
+- **Chalwk's Code & Chill Discord Server:** <https://discord.gg/g6ENWebHsE>

@@ -27,12 +27,12 @@ Do the parts in order the first time. After that, each part stands alone as a re
 
 > [!TIP] **Already familiar with SAPP?**
 > This guide assumes you have (or will build) a multi-server SAPP folder with one `cg/<ServerName>/` instance per server.
-> 
+>
 > The [SAPP Server and Lua API Guide](sapp-guide.md) explains that layout.
 
 ## How it fits together
 
-```
+```text
 Internet
    │
    ├── TCP <ssh-port> (SSH, only from your own IP)  ──────►  sshd
@@ -175,7 +175,7 @@ sudo ufw status verbose
 
 > [!NOTE] **Home IP changes often?** If your ISP rotates your address, restricting SSH to one IP
 > will lock you out regularly. The fallback below (the Vultr console) always works, but you can also
-> choose to allow the SSH port from anywhere: `sudo ufw allow 22022/tcp`. That is acceptable **only**
+> choose to allow the SSH port from anywhere: `sudo ufw allow 22022/tcp`. That is acceptable only
 > because password login is disabled in the next step and Fail2ban (Step 8) is watching the port.
 
 #### 7b. Edit the SSH configuration
@@ -186,7 +186,7 @@ sudo nano /etc/ssh/sshd_config
 
 Set (or add) these lines, removing any leading `#`:
 
-```
+```text
 Port 22022
 PermitRootLogin no
 PasswordAuthentication no
@@ -333,7 +333,7 @@ This part runs your Halo CE (SAPP) servers so they:
 
 ### How the Halo services fit together
 
-```
+```text
 xvfb.service         virtual display :1 (Wine wants a display, even for console apps)
    └─ wineserver.service     ONE shared, persistent wineserver for the Wine prefix
          └─ halo@CTF.service, halo@Slayer.service, ...   one unit per Halo server
@@ -353,7 +353,7 @@ others.
 
 Path: `/home/haloadmin/HaloServers`
 
-```
+```text
 │   haloceded.exe
 │   sapp.dll
 │   strings.dll
@@ -391,16 +391,11 @@ Path: `/home/haloadmin/HaloServers`
 Rules for your server folders:
 
 - Each server has **two** `init.txt` files, both required:
-    - `cg/<ServerName>/init.txt` is read by `haloceded.exe` at launch.
-      It holds basic settings (`sv_name`, `sv_public`, passwords, MOTD) and must end with the `load`
-      command, which is what loads SAPP.
-    - `cg/<ServerName>/sapp/init.txt` is read by SAPP after the server is up.
-      It holds SAPP-specific settings (Lua, map cycle/vote, prefixes, RCON).
+  - `cg/<ServerName>/init.txt` is read by `haloceded.exe` at launch. It holds basic settings (`sv_name`, `sv_public`, passwords, MOTD) and must end with the `load` command, which is what loads SAPP.
+  - `cg/<ServerName>/sapp/init.txt` is read by SAPP after the server is up. It holds SAPP-specific settings (Lua, map cycle/vote, prefixes, RCON).
 - You do **not** put the port in either file. The launcher passes it from `servers.conf`.
 - Server names must not contain spaces, and the folder name must match the name in `servers.conf` exactly.
-- The launcher refuses to start a server if `cg/<ServerName>/sapp/mapcycle.txt` is missing, or if
-  any map it lists (or any of the four base maps) is missing from `maps/`. If you use map voting
-  instead of a map cycle, keep a `mapcycle.txt` that lists the same maps.
+- The launcher refuses to start a server if `cg/<ServerName>/sapp/mapcycle.txt` is missing, or if any map it lists (or any of the four base maps) is missing from `maps/`. If you use map voting instead of a map cycle, keep a `mapcycle.txt` that lists the same maps.
 
 ### Servers and ports
 
@@ -1114,7 +1109,7 @@ Run from `/home/haloadmin/HaloServers`. Server names are case-insensitive. The d
 
 #### Reading the status table
 
-```
+```text
 SERVER NAME     PORT     STATUS         PID        UDP PORT
 -------------------------------------------------------------------
 CTF             2302     RUNNING        14825      OPEN

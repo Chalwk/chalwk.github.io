@@ -127,7 +127,7 @@ nature.
 
 ---
 
-## To close this off...
+## To close this off
 
 There is no single correct way into this field. Some people go to university, some go through coding
 bootcamps, and many are entirely self-taught (myself included). All of these paths can work. The
@@ -135,5 +135,3 @@ common ingredient among those who succeed is that they kept building, kept break
 fixing them. If you are genuinely curious, pick your destination and start walking. The road is long,
 but it is full of interesting problems. And honestly, there is nothing quite like the feeling of
 making a machine do exactly what you told it to.
-
----

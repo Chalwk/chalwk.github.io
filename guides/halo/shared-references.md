@@ -13,7 +13,10 @@ Shared reference for SAPP, Phasor and Chimera Lua scripting: relative memory off
 constants, platform-independent helpers, and stock Halo commands.
 
 Anything that only one platform can use stays in its own guide:
-[SAPP Guide](sapp/sapp-guide.md), [Phasor Guide](phasor/phasor-guide.md), [Chimera Guide](chimera/chimera-guide.md).
+
+- [SAPP Guide](sapp/sapp-guide.md)
+- [Phasor Guide](phasor/phasor-guide.md)
+- [Chimera Guide](chimera/chimera-guide.md).
 
 ---
 

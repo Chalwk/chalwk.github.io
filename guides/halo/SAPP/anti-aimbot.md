@@ -9,15 +9,11 @@ word_wrap: false
 permalink: /halo/sapp/anti-aimbot/
 ---
 
-A SAPP Lua script that scores suspicious aim and runs a kick or IP ban on players whose score passes
-a limit. It only looks at camera data: every tick it compares each living player's camera vector
-with the position of their enemies and awards points for camera movement that looks like an aimbot.
+A SAPP Lua script that scores suspicious aim and runs a kick or IP ban on players whose score passes a limit. It only looks at camera data: every tick it compares each living player's camera vector with the position of their enemies and awards points for camera movement that looks like an aimbot.
 
-It is a heuristic, so it needs tuning for your server. Run it in logging-only mode first
-(see [Tuning](#tuning)) before you let it kick or ban anyone.
+It is a heuristic, so it needs tuning for your server. Run it in logging-only mode first (see [Tuning](#tuning)) before you let it kick or ban anyone.
 
-The script is independent of SAPP's built-in aimbot detection. It does not use `aimbot_ban`,
-`$botscore` or `EVENT_SNAP`.
+The script is independent of SAPP's built-in aimbot detection. It does not use `aimbot_ban`, `$botscore` or `EVENT_SNAP`.
 
 ---
 
@@ -30,8 +26,7 @@ The script is independent of SAPP's built-in aimbot detection. It does not use `
 
 ## Installation
 
-1. [Download anti_aimbot.lua](https://github.com/Chalwk/SPCLib/blob/main/sapp/admin/anti_aimbot.lua)
-   and enable the usual way.
+1. [Download anti_aimbot.lua](https://github.com/Chalwk/SPCLib/blob/main/sapp/admin/anti_aimbot.lua) and enable the usual way.
 2. Edit the `CFG` table at the top of the script. Run `reload` to apply changes.
 
 ---
@@ -46,16 +41,11 @@ Every tick, for each living player (the shooter), the script does the following 
 4. Measures how far the camera moved since the previous tick.
 5. Builds the aim cone for this tick (see [Aim Cone](#aim-cone)).
 6. Walks the enemy list in player index order and stops at the first enemy inside the cone. Only that one enemy is evaluated per tick.
-1. Scores the event if it qualifies as a snap or tracking (see [Scoring](#scoring)).
-2. Prints a warning if the score has reached `CFG.AUTO_AIM.WARN_SCORE` (see [Warnings](#warnings)).
-3. Runs enforcement if the score is over `CFG.AUTO_AIM.MAX_SCORE`. Immune admins get an alert
-   instead (see [Admin Immunity](#admin-immunity)).
+7. Scores the event if it qualifies as a snap or tracking (see [Scoring](#scoring)).
+8. Prints a warning if the score has reached `CFG.AUTO_AIM.WARN_SCORE` (see [Warnings](#warnings)).
+9. Runs enforcement if the score is over `CFG.AUTO_AIM.MAX_SCORE`. Immune admins get an alert instead (see [Admin Immunity](#admin-immunity)).
 
-Nothing is scored unless the camera moved. A player holding the crosshair still on an enemy scores
-zero, however long they do it.
-
-Per-player state is created on join and cleared on leave and at game end. Aim score, lock count,
-shot counts and the warning flag reset on death and after enforcement.
+Nothing is scored unless the camera moved. A player holding the crosshair still on an enemy scores zero, however long they do it. Per-player state is created on join and cleared on leave and at game end. Aim score, lock count, shot counts and the warning flag reset on death and after enforcement.
 
 ---
 
@@ -63,37 +53,26 @@ shot counts and the warning flag reset on death and after enforcement.
 
 ### Snaps
 
-A snap is a camera change of more than `SNAP_DETECTION.BASELINE_DEGREES` (6.0) in a single tick that
-ends with the camera inside the aim cone of an enemy.
+A snap is a camera change of more than `SNAP_DETECTION.BASELINE_DEGREES` (6.0) in a single tick that ends with the camera inside the aim cone of an enemy.
 
-Points are the snap angle in degrees multiplied by a weight. The weight depends on whether a ray
-cast along the shooter's actual camera vector hits the target:
+Points are the snap angle in degrees multiplied by a weight. The weight depends on whether a ray cast along the shooter's actual camera vector hits the target:
 
 | Ray result | Weight (default)              |
 |------------|-------------------------------|
 | Hit        | `SCORING.SNAP_ON_TARGET` (15) |
 | Miss       | `SCORING.SNAP_OFF_TARGET` (5) |
 
-The cone points roughly at the enemy. The ray is what decides whether a shot would land. With
-defaults, a 20 degree snap that ends on target is worth 300 points, so about ten of them in one life
-reach the 3000 limit.
+The cone points roughly at the enemy. The ray is what decides whether a shot would land. With defaults, a 20 degree snap that ends on target is worth 300 points, so about ten of them in one life reach the 3000 limit.
 
 ### Tracking
 
-Off by default (`SNAP_DETECTION.TRACKING_ENABLED = false`). When enabled, a camera change above 0
-and below `MOVING_THRESHOLD_DEGREES` scores flat points while the shooter's horizontal speed is
-above `MOVING_SPEED`. The weights are the reverse of the snap weights: a miss scores more (10) than
-a hit (4).
+Off by default (`SNAP_DETECTION.TRACKING_ENABLED = false`). When enabled, a camera change above 0 and below `MOVING_THRESHOLD_DEGREES` scores flat points while the shooter's horizontal speed is above `MOVING_SPEED`. The weights are the reverse of the snap weights: a miss scores more (10) than a hit (4).
 
-Leave this off until you have tested it. Steady aim during a strafing duel looks a lot like
-tracking.
+Leave this off until you have tested it. Steady aim during a strafing duel looks a lot like tracking.
 
 ### Lock Distance
 
-Each scoring event also adds `lock_count * distance * SCORING.LOCK_DISTANCE_WEIGHT`. The lock count
-goes up by one on every scoring tick and drops by 0.5 on every tick that does not score, with a
-floor of 0. This term is small for isolated snaps and grows when a player stays locked on a distant
-target.
+Each scoring event also adds `lock_count * distance * SCORING.LOCK_DISTANCE_WEIGHT`. The lock count goes up by one on every scoring tick and drops by 0.5 on every tick that does not score, with a floor of 0. This term is small for isolated snaps and grows when a player stays locked on a distant target.
 
 The lock count is read before the current event is added to it. Distance is in world units.
 

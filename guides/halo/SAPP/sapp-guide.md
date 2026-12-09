@@ -24,7 +24,7 @@ instance. Start with that, then copy it to add more game modes or server instanc
 
 ### Package Contents
 
-```
+```text
 .                                       Server root
 |   cache.hac                           Map cache
 |   haloded.exe or haloceded.exe        Dedicated server
@@ -142,7 +142,7 @@ maps, and global configs remain shared.
 Copy `cg\CTF\` to a new folder and name it, such as `cg\gun_game\`. Update `CG_PATH` and `PORT` in
 its launch scripts to match.
 
-```
+```text
 cg\
 +---CTF\
 |   +---sapp\
@@ -231,17 +231,17 @@ commands, player management, and direct memory access. Scripts run on dedicated 
 
 ### Runtime Environment
 
-| Feature                     | Details                                                                                                              |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Lua runtime                 | LuaJIT based on Lua 5.1                                                                                              |
-| Lua 5.2+ syntax             | Partial (LuaJIT extensions): `goto` works, `_ENV` does not (use `setfenv`)                                           |
-| `ffi` library               | Available via `require("ffi")`                                                                                       |
-| `bit` library               | Available via `require("bit")` (NOT `bit32`)                                                                         |
-| `table.new` / `table.clear` | Available via `require("table.new")` / `require("table.clear")`                                                      |
+| Feature                     | Details                                                                                                               |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Lua runtime                 | LuaJIT based on Lua 5.1                                                                                               |
+| Lua 5.2+ syntax             | Partial (LuaJIT extensions): `goto` works, `_ENV` does not (use `setfenv`)                                            |
+| `ffi` library               | Available via `require("ffi")`                                                                                        |
+| `bit` library               | Available via `require("bit")` (NOT `bit32`)                                                                          |
+| `table.new` / `table.clear` | Available via `require("table.new")` / `require("table.clear")`                                                       |
 | `math.atan2`                | NOT available; use the guard in [Math and Geometry](../shared-references.md#math-and-geometry)                        |
-| Sandboxing                  | Scripts run sandboxed; unsafe memory ops can crash the server                                                        |
-| Global platform values      | `cb`, `halo_type`, `pid`, `lua_api_version`, `sapp_version`                                                          |
-| Player index convention     | SAPP API uses 1-16; Halo internal memory uses 0-15 (see [Player Index Convention](#player-index-convention))         |
+| Sandboxing                  | Scripts run sandboxed; unsafe memory ops can crash the server                                                         |
+| Global platform values      | `cb`, `halo_type`, `pid`, `lua_api_version`, `sapp_version`                                                           |
+| Player index convention     | SAPP API uses 1-16; Halo internal memory uses 0-15 (see [Player Index Convention](#player-index-convention))          |
 | Tick rate                   | 30 ticks/sec (1 tick ~ 33.3 ms); 1 WU = 3.048 m; more in [Timing and Units](../shared-references.md#timing-and-units) |
 
 > [!WARNING]
@@ -1895,7 +1895,7 @@ local success, hit_x, hit_y, hit_z, hit_object_id = intersect(x, y, z, vx, vy, v
 > [!TIP]
 > Use `get_object_memory(hit_object_id)` to verify whether a valid dynamic object was hit.
 > If non-zero, read byte `object + 0xB4` to check its object type:
-> 
+>
 > `1` = Vehicle, `4` = Equipment, `5` = Weapon, `6` = Device.
 
 ##### Example: Aim Target Raycasting
@@ -2591,8 +2591,8 @@ Example: `"F3ABA1????????BA????????C740??????????E8????????668B0D"`.
 > `get_var()` always returns string values. Wrap the result in `tonumber()` when performing numeric comparisons or math operations.
 
 - Examples:
-    - `get_var(1, "$name")`
-    - `get_var(0, "$gt")` - Returns the gametype string (e.g., `ctf`, `slayer`).
+  - `get_var(1, "$name")`
+  - `get_var(0, "$gt")` - Returns the gametype string (e.g., `ctf`, `slayer`).
 
 Scope: G = global (index `0`), P = per player, E = event-only (populated only while the matching
 callback or event fires, see [SAPP Lua API](#sapp-lua-api)).
@@ -2694,7 +2694,8 @@ Event-only variables (see [Variables](#variables)) are populated only while the 
 Quotes optional unless a section contains spaces. Conditionals optional.
 
 Example:
-```
+
+```text
 event_join 'var_set money 100 $n'
 event_score 'var_set money +50 $n; say $n "+50 ($money)"'
 event_custom $name=buynades $money<100 'say $n "Insufficient funds ($money)"'
@@ -2903,7 +2904,7 @@ Used to configure server behavior. Settings lost on reload unless placed in `ini
 | sapp_mapcycle         | 4     | `sapp_mapcycle [enabled]`                        | Enable SAPP's map cycle. Default: `false`.                                                |
 | sapp_rcon             | 4     | `sapp_rcon [enabled]`                            | Require rcon users to be SAPP admins. Default: `false`.                                   |
 | save_scores           | 4     | `save_scores [enabled]`                          | Prevent score reset when player leaves. Default: `false`.                                 |
-| say_prefix            | 4     | `say_prefix [enabled]`                           | Enable `SERVER ` prefix on server messages (CE only). Default: `true`.                    |
+| say_prefix            | 4     | `say_prefix [enabled]`                           | Enable `SERVER` prefix on server messages (CE only). Default: `true`.                     |
 | scorelimit            | 4     | `scorelimit [int_expr]`                          | Get or edit current game's score limit.                                                   |
 | scrim_mode            | 4     | `scrim_mode [enabled]`                           | Disable naughty commands, Lua scripts, sightjacking. Default: `false`.                    |
 | set_ccolor            | 4     | `set_ccolor [value]`                             | Set console color (foreground + background x 16).                                         |
