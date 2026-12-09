@@ -6,6 +6,7 @@ word_wrap: false
 permalink: /
 ---
 
+<!-- markdownlint-disable-file MD033 MD041 -->
 <style>
   .hero-actions {
     display: flex;
