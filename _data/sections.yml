@@ -1,0 +1,22 @@
+# Copyright (c) 2024-2026. Jericho Crosby (Chalwk). All Rights Reserved.
+
+- id: education
+  title: Education
+  url: /education/
+  description: Educational Content
+- id: guides
+  title: Guides
+  url: /guides/
+  description: Guides
+# - id: journals
+#   title: Journals
+#   url: /journals/
+#   description: Journals
+- id: tools
+  title: Web Tools & Apps
+  url: /tools/
+  description: Small standalone web tools and games
+- id: policies
+  title: EULA & Privacy Policies
+  url: /policies/
+  description: EULA & Privacy Policies for my web and mobile apps and tools

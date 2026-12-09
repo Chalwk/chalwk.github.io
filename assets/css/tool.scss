@@ -1,0 +1,326 @@
+---
+---
+
+// Copyright (c) 2024-2026. Jericho Crosby (Chalwk). All Rights Reserved.
+//
+// Layout for reading pages and utilities (layout: tool). Loaded after core.css.
+
+.bar {
+  display: flex;
+  gap: 1.2rem;
+  padding: .8rem 1.5rem;
+  background: var(--rail);
+  border-bottom: 1px solid var(--line);
+  font-size: .92rem;
+}
+
+.bar a {
+  color: var(--ink);
+}
+
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 0 1.5rem 2rem;
+}
+
+h1 {
+  margin: 2rem 0 0;
+  font-size: clamp(1.9rem, 4vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -.03em;
+  font-weight: 800;
+}
+
+h1::before {
+  content: "";
+  display: block;
+  width: 2.6rem;
+  height: 5px;
+  margin-bottom: 1rem;
+  border-radius: 2px;
+  background: var(--tab);
+}
+
+h2 {
+  margin: 2.2rem 0 .6rem;
+  font-size: 1.35rem;
+  letter-spacing: -.02em;
+}
+
+.lede {
+  margin: .7rem 0 1.5rem;
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+.progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: transparent;
+  z-index: 100;
+  pointer-events: none;
+}
+
+.progress-bar span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--tab);
+  transition: width .1s linear;
+}
+
+.kicker {
+  margin: 2rem 0 0;
+  color: var(--muted);
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.kicker+h1 {
+  margin-top: .7rem;
+}
+
+.page-head .lede {
+  margin-bottom: 1rem;
+}
+
+.head-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem 1.4rem;
+  margin: 0 0 1.6rem;
+  color: var(--muted);
+  font-size: .9rem;
+}
+
+.head-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.dot-green {
+  background: #10b981;
+}
+
+.dot-blue {
+  background: var(--tab);
+}
+
+.dot-purple {
+  background: #8b5cf6;
+}
+
+.toc {
+  margin: 0 0 2rem;
+  padding: 1.2rem 1.4rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field);
+}
+
+.toc-title {
+  margin: 0 0 .75rem;
+  padding: 0;
+  border: 0;
+  color: var(--muted);
+  font-size: .8rem;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+
+.toc-list {
+  columns: 2;
+  column-gap: 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toc-list li {
+  margin: 0 0 .35rem;
+  break-inside: avoid;
+}
+
+.toc-list a {
+  display: inline-block;
+  padding: .15rem .4rem;
+  border-radius: 4px;
+  color: var(--ink);
+  font-size: .95rem;
+  text-decoration: none;
+}
+
+.toc-list a:hover {
+  background: var(--rail);
+  color: var(--accent);
+}
+
+.toc-list a.active {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.toc-list code {
+  font-size: .85em;
+}
+
+@media (max-width: 700px) {
+  .toc-list {
+    columns: 1;
+  }
+}
+
+.section h2 {
+  margin-top: 2.6rem;
+  padding-bottom: .4rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.page-section {
+  scroll-margin-top: 2rem;
+}
+
+.subsection-heading {
+  margin: 2rem 0 .6rem;
+  padding-left: .75rem;
+  border-left: 4px solid var(--tab);
+  font-size: 1.15rem;
+  line-height: 1.3;
+}
+
+.feature-list {
+  margin: 0 0 .5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.feature-list li {
+  position: relative;
+  margin-bottom: .45rem;
+  padding-left: 1.4rem;
+}
+
+.feature-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .6em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translateY(-50%);
+}
+
+.feature-list.ordered {
+  counter-reset: flist;
+}
+
+.feature-list.ordered li {
+  padding-left: 2rem;
+}
+
+.feature-list.ordered li::before {
+  counter-increment: flist;
+  content: counter(flist);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: .75rem;
+  font-weight: 700;
+  transform: translateY(-.5em);
+}
+
+.resources-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resources-list li {
+  position: relative;
+  margin-bottom: .7rem;
+  padding-left: 1.4rem;
+}
+
+.resources-list li::before {
+  content: "\2192";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.interactive-element {
+  margin: 1.4rem 0;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--tab);
+  border-radius: 8px;
+  background: var(--field);
+}
+
+.interactive-element h3 {
+  margin: 0 0 .6rem;
+  font-size: 1.1rem;
+}
+
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin: 2rem 0 .5rem;
+}
+
+@media (max-width: 480px) {
+  .page-btn,
+  .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .cta-row {
+    flex-direction: column;
+  }
+  .toc {
+    padding: 1rem;
+  }
+}
+
+@media print {
+  .progress-bar,
+  .bar,
+  .toc,
+  .cta-row {
+    display: none !important;
+  }
+
+  main {
+    max-width: none;
+    padding: 0;
+  }
+
+  a {
+    text-decoration: underline;
+  }
+}

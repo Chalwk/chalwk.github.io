@@ -1,0 +1,51 @@
+---
+layout: default
+---
+
+<!-- Copyright (c) 2024-2026. Jericho Crosby (Chalwk). All Rights Reserved. -->
+
+<header class="home-head">
+  <h1>{{ site.title }}</h1>
+  <p class="lede">{{ site.tagline }}</p>
+</header>
+
+{%- assign intro = content | strip -%}
+<br>
+{%- if intro != '' %}
+  <div class="prose home-intro">
+    {{ content }}
+  </div>
+{%- endif %}
+
+<section aria-labelledby="contents-h">
+  <h2 id="contents-h" class="block-title">Contents</h2>
+
+  <ul class="contents">
+    {%- for s in site.data.sections -%}
+      {%- assign n = site.data.catalog.counts[s.id] | default: 0 -%}
+
+      <li data-section="{{ s.id }}">
+        <a href="{{ s.url | relative_url }}">
+          <span class="contents-title">{{ s.title }}</span>
+          <span class="contents-count">
+            {{ n }}
+            <span class="sr"> items</span>
+          </span>
+          <span class="contents-desc">{{ s.description }}</span>
+        </a>
+      </li>
+    {%- endfor -%}
+  </ul>
+</section>
+
+{%- if site.data.catalog.recent.size > 0 %}
+  <section aria-labelledby="recent-h">
+    <h2 id="recent-h" class="block-title">Recently updated</h2>
+
+    <ul class="entries">
+      {%- for e in site.data.catalog.recent -%}
+        {% include entry-row.html e=e date="updated" show_section=true %}
+      {%- endfor -%}
+    </ul>
+  </section>
+{%- endif %}

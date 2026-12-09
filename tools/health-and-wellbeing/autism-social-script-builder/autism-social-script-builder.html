@@ -1,0 +1,257 @@
+---
+layout: app
+title: "Autism Social Script Builder"
+heading: "Autism Social Script Builder"
+description: "Create and practice customizable social scripts for various situations."
+permalink: /tools/health-and-wellbeing/autism-social-script-builder/
+css: /assets/css/tools/autism-social-script-builder.css
+js: /assets/js/tools/autism-social-script-builder.js
+pwa: true
+---
+
+<!-- Copyright (c) 2024-2026. Jericho Crosby (Chalwk). All Rights Reserved. -->
+
+<div class="header-controls">
+    <div aria-label="Text size" class="text-size-controls" role="group">
+        <button aria-label="Decrease text size" class="btn btn-secondary" id="font-decrease" type="button">A-</button>
+        <button aria-label="Increase text size" class="btn btn-secondary" id="font-increase" type="button">A+</button>
+    </div>
+    <button class="btn btn-secondary" id="help-btn" type="button">Help</button>
+</div>
+
+<div class="app-grid">
+    <section class="panel panel-style">
+        <div class="panel-head">
+            <h2>Script Editor</h2>
+            <p class="small">Build your social script step by step.</p>
+            <p aria-live="polite" class="small draft-status" id="draft-status"></p>
+        </div>
+
+        <div class="script-meta">
+            <label class="field">
+                <span>Script Title</span>
+                <input id="script-title" placeholder="e.g., Ordering coffee, Phone call to doctor" type="text" />
+            </label>
+            <label class="field">
+                <span>Situation Description</span>
+                <textarea id="script-description" placeholder="Describe the social situation this script is for..."
+                    rows="2"></textarea>
+            </label>
+        </div>
+
+        <div class="script-steps">
+            <h3>Script Steps</h3>
+            <div aria-label="Script steps" class="steps-list" id="steps-list" role="list"></div>
+
+            <div class="step-actions step-actions-container">
+                <button class="btn btn-primary" id="add-step" type="button">+ Add Step</button>
+                <select aria-label="Step type" id="step-type">
+                    <option value="statement">I Say</option>
+                    <option value="question">They Might Say</option>
+                    <option value="action">Action I Take</option>
+                    <option value="reminder">Reminder to Self</option>
+                    <option value="transition">Transition</option>
+                    <option value="observation">Observation</option>
+                    <option value="validation">Validation</option>
+                    <option value="boundary">Boundary</option>
+                    <option value="followup">Follow-up</option>
+                    <option value="closure">Closure</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="script-actions script-actions-container">
+            <button class="btn btn-primary" id="save-script">Save Script</button>
+            <button class="btn btn-secondary" id="practice-btn">Practice</button>
+            <button class="btn btn-secondary" id="new-script">New Script</button>
+            <button class="btn btn-secondary" id="export-script">Export</button>
+            <button class="btn btn-secondary" id="import-script-btn">Import</button>
+            <button class="btn btn-secondary" id="personalize-btn" type="button">Fill In Blanks</button>
+            <button class="btn btn-secondary" id="print-script-btn" type="button">Print Cue Card</button>
+        </div>
+    </section>
+
+    <section class="panel panel-style">
+        <div class="panel-head">
+            <h2>Script Library</h2>
+            <p class="small">Your saved scripts and practice tools.</p>
+        </div>
+
+        <div class="search-controls">
+            <input aria-label="Search scripts" class="search-input" id="search-scripts" placeholder="Search scripts..."
+                type="text" />
+            <select aria-label="Sort scripts" class="sort-select" id="sort-scripts">
+                <option value="updated">Recently updated</option>
+                <option value="title">Title A-Z</option>
+                <option value="steps">Most steps</option>
+            </select>
+        </div>
+        <div class="library-actions">
+            <button class="btn btn-secondary" id="backup-all-btn" type="button">Backup All</button>
+            <button class="btn btn-secondary" id="restore-all-btn" type="button">Restore All</button>
+        </div>
+
+        <div aria-label="Saved scripts" class="scripts-library" id="scripts-library" role="list">
+            <div class="empty-library">No scripts saved yet. Create your first script!</div>
+        </div>
+
+        <div class="premade-scripts-section">
+            <h3>Pre-made Script Templates</h3>
+            <p class="small">Based on common social situations</p>
+            <div class="premade-filter-row">
+                <select aria-label="Filter templates by category" id="premade-category-filter">
+                    <option value="">All categories</option>
+                </select>
+            </div>
+            <div aria-label="Pre-made scripts" class="premade-scripts" id="premade-scripts" role="list"></div>
+        </div>
+
+        <div class="practice-tools practice-tools-section">
+            <h3>Practice Tools</h3>
+            <div class="tool-options">
+                <label class="checkbox tool-option-label">
+                    <input class="checkbox-input" id="show-timer" type="checkbox" />
+                    <span>Show practice timer</span>
+                </label>
+                <label class="checkbox tool-option-label">
+                    <input class="checkbox-input" id="auto-advance" type="checkbox" />
+                    <span>Auto-advance steps</span>
+                </label>
+                <label class="field auto-advance-delay-field">
+                    <span>Auto-advance delay</span>
+                    <select aria-label="Auto-advance delay" id="auto-advance-delay">
+                        <option value="3000">3 seconds</option>
+                        <option selected value="5000">5 seconds</option>
+                        <option value="8000">8 seconds</option>
+                        <option value="12000">12 seconds</option>
+                    </select>
+                </label>
+                <label class="checkbox tool-option-label">
+                    <input class="checkbox-input" id="read-aloud-toggle" type="checkbox" />
+                    <span>Read steps aloud automatically</span>
+                </label>
+            </div>
+        </div>
+    </section>
+</div>
+
+<dialog aria-labelledby="practice-title" class="modal-base practice-modal" id="practice-modal">
+    <div class="modal-header">
+        <h3 id="practice-title">Practice: <span id="practice-script-name"></span></h3>
+        <button aria-label="Close practice" class="btn btn-secondary" id="close-practice">X</button>
+    </div>
+
+    <div class="practice-content">
+        <div class="practice-step">
+            <div class="step-content" id="current-step-text"></div>
+            <div class="step-type-badge" id="current-step-type"></div>
+        </div>
+
+        <div class="practice-step-tools">
+            <button class="btn btn-secondary" id="read-aloud-btn" type="button">🔊 Read aloud</button>
+            <button class="btn btn-secondary" id="breathing-btn" type="button">🌬️ Breathing break</button>
+            <span class="small auto-advance-countdown" id="auto-advance-countdown"></span>
+        </div>
+
+        <div class="breathing-pacer" hidden id="breathing-pacer">
+            <div class="breathing-circle"></div>
+            <p id="breathing-text">Breathe in...</p>
+            <button class="btn btn-secondary" id="breathing-stop-btn" type="button">Done</button>
+        </div>
+
+        <div class="practice-progress">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <span id="progress-text">Step 1 of 1</span>
+        </div>
+
+        <div class="practice-controls">
+            <button class="btn btn-secondary" id="prev-step">Previous</button>
+            <button class="btn btn-primary" id="next-step">Next</button>
+            <button class="btn btn-secondary" id="reset-practice">Restart</button>
+        </div>
+
+        <div class="practice-timer" id="practice-timer">
+            <span>Time: </span>
+            <span id="timer-display">00:00</span>
+        </div>
+    </div>
+</dialog>
+
+<dialog aria-labelledby="help-title" class="modal-base help-modal" id="help-modal">
+    <div class="modal-header">
+        <h3 id="help-title">How to Use Social Script Builder</h3>
+        <button aria-label="Close help" class="btn btn-secondary" id="close-help">X</button>
+    </div>
+
+    <div class="help-content">
+        <div class="help-section">
+            <h4>Creating Scripts</h4>
+            <p>Build scripts for social situations that feel challenging. Add different types of steps:</p>
+            <ul>
+                <li><strong>I Say</strong>: Things you will say</li>
+                <li><strong>They Might Say</strong>: Possible responses from others</li>
+                <li><strong>Action I Take</strong>: Physical actions or behaviors</li>
+                <li><strong>Reminder to Self</strong>: Internal thoughts or coping strategies</li>
+            </ul>
+        </div>
+
+        <div class="help-section">
+            <h4>Pre-made Templates</h4>
+            <p>Browse templates by category (Everyday, Social Events, Phone Calls, Workplace, Coping &amp;
+                Transitions, Conflict &amp; Repair, Boundaries, Getting to Know People). Use "Fill In Blanks" after
+                loading one to replace placeholders like [Name] everywhere in the script at once.</p>
+        </div>
+
+        <div class="help-section">
+            <h4>Practice Mode</h4>
+            <p>Use practice mode to rehearse your scripts. This helps build muscle memory and reduces anxiety in real
+                situations. Try "Read aloud" to hear a step spoken, or a "Breathing break" if you need a moment to
+                ground yourself mid-practice. Your library tracks how many times you've practiced each script.</p>
+        </div>
+
+        <div class="help-section">
+            <h4>Other Tools</h4>
+            <ul>
+                <li><strong>Print Cue Card</strong>: prints a clean, physical copy of your script</li>
+                <li><strong>Backup All / Restore All</strong>: save or reload your whole library as a file</li>
+                <li><strong>A- / A+</strong>: adjust text size for easier reading</li>
+            </ul>
+        </div>
+
+        <div class="help-section">
+            <h4>Tips for Success</h4>
+            <ul>
+                <li>Start with simple, frequently encountered situations</li>
+                <li>Practice in a low-stress environment first</li>
+                <li>Modify scripts based on real-world experience</li>
+                <li>Use the reminder steps for anxiety management</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="modal-actions">
+        <button class="btn btn-primary" id="close-help-btn">Got it!</button>
+    </div>
+</dialog>
+
+<div class="print-only" id="print-area"></div>
+
+<input accept=".json" id="import-file" style="display: none;" type="file" />
+<input accept=".json" id="import-all-file" style="display: none;" type="file" />
+
+<div aria-live="polite" class="toast-container" id="toast-container"></div>
+
+<dialog aria-labelledby="confirm-title" class="modal-base confirm-modal" id="confirm-modal">
+    <div class="modal-header">
+        <h3 id="confirm-title">Please confirm</h3>
+    </div>
+    <div class="confirm-content">
+        <p id="confirm-message"></p>
+    </div>
+    <div class="modal-actions">
+        <button class="btn btn-secondary" id="confirm-cancel" type="button">Cancel</button>
+        <button class="btn btn-primary" id="confirm-ok" type="button">Confirm</button>
+    </div>
+</dialog>

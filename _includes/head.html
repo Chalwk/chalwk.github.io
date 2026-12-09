@@ -1,46 +1,49 @@
-<!-- Copyright (c) 2024-2026 Jericho Crosby (Chalwk). All Rights Reserved. -->
+<!-- Copyright (c) 2024-2026. Jericho Crosby (Chalwk). All Rights Reserved. -->
 
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="light dark">
 
-  <!-- Deliberate. Do not touch! -->
-  <meta content="width=device-width, initial-scale={{ site.site_scale }}, viewport-fit=cover" name="viewport">
+  {%- assign page_title = site.title -%}
+  {%- if page.title and page.url != '/' -%}
+  {%- assign page_title = page.title | append: ' | ' | append: site.title -%}
+  {%- endif -%}
 
-  <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#1e88e5">
-  <meta name="author" content="Jericho Crosby (Chalwk)">
+  <title>{{ page_title | escape }}</title>
 
-  <!--
-    jekyll-seo-tag emits: <title>, <meta name="description">, canonical,
-    og:title/description/url/type/image, og:image:alt, twitter:card/title/description/image,
-    and a JSON-LD block.
-  -->
-  {% seo %}
+  {%- if page.description and page.description != '' %}
+  <meta name="description" content="{{ page.description | escape }}">
+  {%- endif %}
 
-  <!-- Preconnect / dns-prefetch hints for external resources -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://cdnjs.cloudflare.com">
-  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+  <link rel="icon" type="image/svg+xml" href="{{ '/assets/img/favicon.svg' | relative_url }}">
 
-  <!-- Favicon -->
-  {% if site.favicon %}
-  <link rel="icon" href="{{ site.favicon | relative_url }}" type="image/x-icon">
-  {% endif %}
+  <script>
+    try {
+      var t = localStorage.getItem('theme');
+      if (t) document.documentElement.dataset.theme = t;
+      if (localStorage.getItem('rail') === 'hidden') document.documentElement.dataset.rail = 'hidden';
+    } catch (e) { }
+  </script>
 
-  <!-- Stylesheets -->
-  <link rel="stylesheet" href="{{ site.baseurl }}/assets/css/core.css">
-  <link rel="stylesheet" href="{{ site.baseurl }}/assets/css/syntax.css">
-  <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Source+Code+Pro:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  {% if content contains 'language-' %}
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
-  {% endif %}
+  <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" referrerpolicy="no-referrer">
 
-  <!-- PWA manifest -->
-  {% if page.pwa %}
-  {% assign manifest_url = page.url | append: 'manifest.webmanifest' | relative_url %}
-  <link rel="manifest" href="{{ manifest_url }}">
-  {% endif %}
+  {%- if page.usemath %}
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      tex2jax: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      "HTML-CSS": { availableFonts: ["TeX"] },
+      SVG: { linebreaks: { automatic: true } },
+      showMathMenu: false
+    });
+  </script>
+  <script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+  {%- endif %}
 </head>

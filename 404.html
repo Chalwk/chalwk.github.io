@@ -1,27 +1,22 @@
 ---
 layout: default
-title: Page Not Found
-description: "The page you are looking for could not be found."
+title: Page not found
+description: This address does not exist in the archive.
+created: 2026-04-12
+updated: 2026-11-26 09:45
 permalink: /404.html
 ---
 
-<!-- Copyright (c) 2024-2026 Jericho Crosby (Chalwk). All Rights Reserved. -->
-
-<link rel="stylesheet" href="{{ site.baseurl }}/assets/css/index.css">
-
-<section class="hero hero-404">
-    <div class="container">
-        <div class="hero-content">
-            <div class="hero-text">
-                <h1 class="error-code">404</h1>
-                <h2>Page Not Found</h2>
-                <p class="hero-subtitle">The page you're looking for doesn't exist or has been moved.</p>
-                <div class="hero-buttons">
-                    <a class="btn" href="{{ site.baseurl }}/">
-                        <i class="fas fa-home" aria-hidden="true"></i> Back to Home
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
+<header class="page-head">
+  <h1>Page not found</h1>
+  <p class="lede">Nothing lives at this address. It may have been renamed,
+    or the permalink in its front matter changed.
+  </p>
+</header>
+<p>Search for it with the box above, or open a section:</p>
+<ul class="contents">
+  {%- for s in site.data.sections -%}
+  <li data-section="{{ s.id }}"><a href="{{ s.url | relative_url }}"><span class="contents-title">{{ s.title
+        }}</span><span class="contents-desc">{{ s.description }}</span></a></li>
+  {%- endfor -%}
+</ul>

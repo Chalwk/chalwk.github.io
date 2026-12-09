@@ -1,0 +1,892 @@
+---
+layout: tool
+title: "List Alphabetizer"
+heading: "List Alphabetizer"
+description: "Sort, clean, and transform lists by last name, ignore articles, strip HTML, and more."
+permalink: /tools/utilities/ListAlphabetizer.html
+---
+
+<!-- Copyright (c) 2024-2026. Jericho Crosby (Chalwk). All Rights Reserved. -->
+
+<style>
+    :root {
+        color-scheme: light;
+        --rail: #e6eaee;
+        --paper: #fbfcfd;
+        --field: #fff;
+        --ink: #16202a;
+        --muted: #55616d;
+        --line: #cfd6dd;
+        --accent: #0d6b72;
+        --on-accent: #fff;
+        --tab: #3a55c4;
+        --on-tab: #fff;
+        --code: #eef1f5;
+        --glass: rgba(251, 252, 253, .92);
+        --warn: #b45309;
+        --on-warn: #fff;
+        --bad: #b91c1c;
+        --on-bad: #fff;
+        --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+        --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, Menlo, monospace;
+    }
+
+    :root[data-theme=dark] {
+        color-scheme: dark;
+        --rail: #131a21;
+        --paper: #161d25;
+        --field: #1b232c;
+        --ink: #e6ebf0;
+        --muted: #9aa6b2;
+        --line: #2a3541;
+        --accent: #5cc3cb;
+        --on-accent: #0b1418;
+        --tab: #7f9bff;
+        --on-tab: #0b1418;
+        --code: #1a222b;
+        --glass: rgba(22, 29, 37, .92);
+        --warn: #f2a93b;
+        --on-warn: #1a1204;
+        --bad: #f58b8b;
+        --on-bad: #1c0a0a;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root:not([data-theme=light]) {
+            color-scheme: dark;
+            --rail: #131a21;
+            --paper: #161d25;
+            --field: #1b232c;
+            --ink: #e6ebf0;
+            --muted: #9aa6b2;
+            --line: #2a3541;
+            --accent: #5cc3cb;
+            --on-accent: #0b1418;
+            --tab: #7f9bff;
+            --on-tab: #0b1418;
+            --code: #1a222b;
+            --glass: rgba(22, 29, 37, .92);
+            --warn: #f2a93b;
+            --on-warn: #1a1204;
+            --bad: #f58b8b;
+            --on-bad: #1c0a0a;
+        }
+    }
+
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    a {
+        color: var(--accent);
+        text-underline-offset: .18em;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+    }
+
+    main {
+        flex: 1;
+        width: 100%;
+        max-width: 68rem;
+        margin: 0 auto;
+        padding: 0 1.5rem 2rem;
+    }
+
+    h1 {
+        margin: 2rem 0 0;
+        font-size: clamp(1.9rem, 4vw, 2.5rem);
+        line-height: 1.1;
+        letter-spacing: -.03em;
+        font-weight: 800;
+    }
+
+    h1::before {
+        content: "";
+        display: block;
+        width: 2.6rem;
+        height: 5px;
+        margin-bottom: 1rem;
+        border-radius: 2px;
+        background: var(--tab);
+    }
+
+    .lede {
+        margin: .7rem 0 1.5rem;
+        color: var(--muted);
+        font-size: 1.1rem;
+    }
+
+    .head-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .4rem 1.4rem;
+        margin: 0 0 1.6rem;
+        color: var(--muted);
+        font-size: .9rem;
+    }
+
+    .head-meta span {
+        display: inline-flex;
+        align-items: center;
+        gap: .5rem;
+    }
+
+    .app-grid {
+        display: grid;
+        grid-template-columns: 320px minmax(0, 1fr);
+        gap: 1rem;
+        align-items: start;
+    }
+
+    @media (max-width: 860px) {
+        .app-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .panel {
+        background: var(--field);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+    }
+
+    .panel-head {
+        padding: .9rem 1.1rem .8rem;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .panel-head h2,
+    .panel-head h3 {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        margin: 0;
+        font-size: 1.05rem;
+        letter-spacing: -.01em;
+    }
+
+    .panel-head h2 i,
+    .panel-head h3 i {
+        color: var(--tab);
+        font-size: .95em;
+    }
+
+    .panel-head p {
+        margin: .35rem 0 0;
+    }
+
+    .options-panel {
+        padding: 0 1rem 1rem;
+    }
+
+    @media (min-width: 861px) {
+        .options-panel {
+            position: sticky;
+            top: 1rem;
+            max-height: calc(100vh - 2rem);
+            overflow-y: auto;
+        }
+    }
+
+    .option-section {
+        margin-bottom: .75rem;
+        padding-bottom: .6rem;
+        border-bottom: 1px dashed var(--line);
+    }
+
+    .option-section:first-of-type {
+        padding-top: .9rem;
+    }
+
+    .option-section:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: 0;
+    }
+
+    .option-section h3 {
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+        margin: 0 0 .5rem;
+        font-size: .78rem;
+        font-weight: 700;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        color: var(--accent);
+    }
+
+    .option-section h3 i {
+        font-size: .95em;
+    }
+
+    .option-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .4rem .75rem;
+        margin-bottom: .4rem;
+    }
+
+    .option-row:last-child {
+        margin-bottom: 0;
+    }
+
+    .option-row label {
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        cursor: pointer;
+        font-size: .85rem;
+    }
+
+    .radio-grid,
+    .checkbox-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .3rem .6rem;
+        width: 100%;
+    }
+
+    .radio-grid label,
+    .checkbox-grid label {
+        font-size: .82rem;
+        line-height: 1.35;
+    }
+
+    .with-input {
+        gap: .4rem;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+        font: inherit;
+        font-size: .82rem;
+        color: var(--ink);
+        background: var(--field);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: .25rem .45rem;
+        min-width: 0;
+    }
+
+    input[type="number"] {
+        font-family: var(--mono);
+        width: 5rem;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+        border-color: transparent;
+    }
+
+    input[type="radio"],
+    input[type="checkbox"] {
+        width: 1rem;
+        height: 1rem;
+        margin: 0;
+        accent-color: var(--accent);
+        flex: none;
+    }
+
+    .help-icon {
+        position: relative;
+        color: var(--muted);
+        font-size: .8em;
+        cursor: help;
+        border-bottom: 1px dotted var(--muted);
+    }
+
+    .help-icon:hover::after,
+    .help-icon:focus-visible::after {
+        content: attr(data-tip);
+        position: absolute;
+        bottom: 160%;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: .3rem .55rem;
+        border-radius: 6px;
+        background: var(--ink);
+        color: var(--paper);
+        font-size: .75rem;
+        line-height: 1.3;
+        white-space: nowrap;
+        z-index: 100;
+        pointer-events: none;
+    }
+
+    .textarea-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .textarea-box {
+        display: flex;
+        flex-direction: column;
+        gap: .75rem;
+        padding: 1rem 1.1rem 1.1rem;
+    }
+
+    .textarea-box label {
+        display: block;
+        font-weight: 600;
+        font-size: .9rem;
+        color: var(--ink);
+    }
+
+    .large-textarea {
+        width: 100%;
+        min-height: 340px;
+        padding: .75rem .85rem;
+        font-family: var(--mono);
+        font-size: .9rem;
+        line-height: 1.55;
+        color: var(--ink);
+        background: var(--field);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        resize: vertical;
+    }
+
+    .large-textarea:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+        border-color: transparent;
+    }
+
+    .button-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+        margin-top: .25rem;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: .5rem;
+        padding: .55rem 1.1rem;
+        border: 1px solid var(--accent);
+        border-radius: 8px;
+        background: var(--accent);
+        color: var(--on-accent);
+        font: inherit;
+        font-size: .9rem;
+        font-weight: 600;
+        line-height: 1.2;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .btn:hover {
+        opacity: .88;
+    }
+
+    .btn-primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--on-accent);
+    }
+
+    .btn-secondary {
+        background: transparent;
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+
+    .btn-secondary:hover {
+        background: var(--accent);
+        color: var(--on-accent);
+        opacity: 1;
+    }
+
+    @media (max-width: 480px) {
+        .btn {
+            flex: 1 1 auto;
+            justify-content: center;
+        }
+
+        .radio-grid,
+        .checkbox-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        * {
+            transition: none !important;
+        }
+    }
+
+    @media print {
+
+        .options-panel,
+        .button-group {
+            display: none !important;
+        }
+
+        main {
+            max-width: none;
+            padding: 0;
+        }
+    }
+</style>
+
+<div class="app-grid">
+
+    <aside class="panel options-panel">
+        <div class="panel-head">
+            <h3><i class="fa-solid fa-sliders"></i> Sorting Options</h3>
+        </div>
+
+        <div class="option-section">
+            <h3><i class="fa-solid fa-arrow-up-wide-short"></i> Sort mode</h3>
+
+            <div class="radio-grid">
+                <label><input checked name="sortMode" type="radio" value="az"> A → Z</label>
+                <label><input name="sortMode" type="radio" value="za"> Z → A</label>
+                <label><input name="sortMode" type="radio" value="lastName"> By last name</label>
+                <label><input name="sortMode" type="radio" value="random"> Randomize</label>
+                <label><input name="sortMode" type="radio" value="wordNum"> By word number</label>
+            </div>
+
+            <div class="option-row with-input" id="wordNumRow" style="display:none;">
+                <label for="sortWordNum">Word index (1-based):</label>
+                <input id="sortWordNum" min="1" type="number" value="1">
+            </div>
+
+            <div class="option-row">
+                <label><input id="reverseOrder" type="checkbox"> Reverse final order</label>
+            </div>
+        </div>
+
+        <div class="option-section">
+            <h3><i class="fa-solid fa-broom"></i> Clean list</h3>
+
+            <div class="checkbox-grid">
+                <label><input id="removeDuplicates" type="checkbox"> Remove duplicates</label>
+                <label><input id="stripHtml" type="checkbox"> Strip HTML tags</label>
+                <label><input id="normalizeSpaces" type="checkbox"> Normalize spaces</label>
+                <label><input id="removePunctuation" type="checkbox"> Remove punctuation</label>
+            </div>
+
+            <div class="option-row">
+                <label><input id="removeFirstWord" type="checkbox"> Remove first word</label>
+            </div>
+
+            <div class="option-row with-input">
+                <label for="removeCharsCount">
+                    <input id="removeFirstChars" type="checkbox">
+                    <span>Remove first N chars</span>
+                </label>
+                <input id="removeCharsCount" min="0" type="number" value="0">
+            </div>
+        </div>
+
+        <div class="option-section">
+            <h3><i class="fa-solid fa-eye-slash"></i> Ignore when sorting</h3>
+
+            <div class="option-row with-input">
+                <label for="ignoreWordsCount">
+                    <input id="ignoreFirstWords" type="checkbox">
+                    <span>Ignore first word(s)</span>
+                </label>
+                <input id="ignoreWordsCount" min="1" type="number" value="1">
+            </div>
+
+            <div class="checkbox-grid">
+                <label><input id="ignoreDefinite" type="checkbox"> Ignore definite (The)</label>
+                <label><input id="ignoreIndefinite" type="checkbox"> Ignore indefinite (A, An)</label>
+            </div>
+
+            <div class="option-row">
+                <label>
+                    <input id="ignoreCase" type="checkbox">
+                    <span>Ignore case</span>
+                    <span class="help-icon" tabindex="0" data-tip="Treat 'Apple' and 'apple' as equal">&#9432;</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="option-section">
+            <h3><i class="fa-solid fa-paint-roller"></i> Format output</h3>
+
+            <div class="option-row">
+                <label>Case:</label>
+            </div>
+
+            <div class="radio-grid">
+                <label><input checked name="caseOption" type="radio" value="none"> Keep</label>
+                <label><input name="caseOption" type="radio" value="lower"> lower</label>
+                <label><input name="caseOption" type="radio" value="upper"> UPPER</label>
+                <label><input name="caseOption" type="radio" value="title"> Title</label>
+                <label><input name="caseOption" type="radio" value="sentence"> Sentence</label>
+            </div>
+
+            <div class="option-row" style="margin-top:.5rem;">
+                <label><input id="addCustomText" type="checkbox"> Add text</label>
+            </div>
+
+            <div class="option-row with-input">
+                <label for="customPrefix">Prefix:</label>
+                <input id="customPrefix" placeholder="pre" type="text" style="width:5.5rem;">
+                <label for="customSuffix">Suffix:</label>
+                <input id="customSuffix" placeholder="suf" type="text" style="width:5.5rem;">
+            </div>
+
+            <div class="option-row">
+                <label>Join items with:</label>
+            </div>
+
+            <div class="radio-grid" id="outputSeparatorGroup">
+                <label><input checked name="outputSeparator" type="radio" value="newline"> New line</label>
+                <label><input name="outputSeparator" type="radio" value="comma"> Comma</label>
+                <label><input name="outputSeparator" type="radio" value="tab"> Tab</label>
+                <label><input name="outputSeparator" type="radio" value="custom"> Custom</label>
+            </div>
+
+            <div class="option-row with-input" id="outputCustomRow" style="display:none;">
+                <label for="outputCustomDelimiter">Custom delimiter:</label>
+                <input id="outputCustomDelimiter" placeholder="e.g. ," type="text" value="," style="width:5.5rem;">
+            </div>
+
+            <div class="option-row">
+                <label><input id="numberResults" type="checkbox"> Number results</label>
+            </div>
+
+            <div class="option-row with-input">
+                <label for="numberSeparator">Separator:</label>
+                <input id="numberSeparator" placeholder=". " type="text" value=". " style="width:5.5rem;">
+            </div>
+        </div>
+
+        <div class="option-section">
+            <h3><i class="fa-solid fa-code-branch"></i> Split items by</h3>
+
+            <div class="radio-grid">
+                <label><input checked name="separator" type="radio" value="auto"> Auto</label>
+                <label><input name="separator" type="radio" value="newline"> New line</label>
+                <label><input name="separator" type="radio" value="comma"> Comma</label>
+                <label><input name="separator" type="radio" value="tab"> Tab</label>
+                <label><input name="separator" type="radio" value="blankline"> Blank line</label>
+                <label><input name="separator" type="radio" value="custom"> Custom</label>
+            </div>
+
+            <div class="option-row with-input" style="margin-top:.5rem;">
+                <label for="customDelimiter">Custom delimiter:</label>
+                <input id="customDelimiter" placeholder="e.g. ;" type="text" value="," style="width:5.5rem;">
+            </div>
+        </div>
+    </aside>
+
+    <section class="panel textarea-group">
+
+        <div class="textarea-box">
+            <label for="inputText">
+                <i class="fa-solid fa-paste" style="margin-right:6px;"></i>
+                Paste or type your list
+            </label>
+
+            <textarea class="large-textarea" id="inputText"
+                placeholder="One item per line&#10;or use custom separators below"></textarea>
+
+            <div class="button-group">
+                <button class="btn btn-primary" id="alphabetizeBtn" type="button">
+                    <i class="fa-solid fa-sort-alpha-down"></i> Alphabetize
+                </button>
+                <button class="btn btn-secondary" id="scrambleBtn" type="button">
+                    <i class="fa-solid fa-shuffle"></i> Scramble
+                </button>
+                <button class="btn btn-secondary" id="copyBtn" type="button">
+                    <i class="fa-solid fa-copy"></i> Copy
+                </button>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+    (function () {
+        const inputTextarea = document.getElementById('inputText');
+        const alphabetizeBtn = document.getElementById('alphabetizeBtn');
+        const scrambleBtn = document.getElementById('scrambleBtn');
+        const copyBtn = document.getElementById('copyBtn');
+
+        const sortModes = document.getElementsByName('sortMode');
+        const sortWordNum = document.getElementById('sortWordNum');
+        const wordNumRow = document.getElementById('wordNumRow');
+        const reverseOrderChk = document.getElementById('reverseOrder');
+
+        const removeDuplicatesChk = document.getElementById('removeDuplicates');
+        const stripHtmlChk = document.getElementById('stripHtml');
+        const normalizeSpacesChk = document.getElementById('normalizeSpaces');
+        const removePunctuationChk = document.getElementById('removePunctuation');
+        const removeFirstWordChk = document.getElementById('removeFirstWord');
+        const removeFirstCharsChk = document.getElementById('removeFirstChars');
+        const removeCharsCount = document.getElementById('removeCharsCount');
+
+        const ignoreFirstWordsChk = document.getElementById('ignoreFirstWords');
+        const ignoreWordsCount = document.getElementById('ignoreWordsCount');
+        const ignoreDefiniteChk = document.getElementById('ignoreDefinite');
+        const ignoreIndefiniteChk = document.getElementById('ignoreIndefinite');
+        const ignoreCaseChk = document.getElementById('ignoreCase');
+
+        const numberResultsChk = document.getElementById('numberResults');
+        const numberSeparator = document.getElementById('numberSeparator');
+        const addCustomTextChk = document.getElementById('addCustomText');
+        const customPrefix = document.getElementById('customPrefix');
+        const customSuffix = document.getElementById('customSuffix');
+
+        const sepRadios = document.getElementsByName('separator');
+        const customDelimiter = document.getElementById('customDelimiter');
+
+        const outputSepRadios = document.getElementsByName('outputSeparator');
+        const outputCustomRow = document.getElementById('outputCustomRow');
+        const outputCustomDelimiter = document.getElementById('outputCustomDelimiter');
+
+        function showWordNumRow() {
+            const selected = Array.from(sortModes).find(r => r.checked)?.value;
+            wordNumRow.style.display = selected === 'wordNum' ? 'flex' : 'none';
+        }
+
+        Array.from(sortModes).forEach(r => r.addEventListener('change', showWordNumRow));
+        showWordNumRow();
+
+        function showOutputCustomRow() {
+            const selected = Array.from(outputSepRadios).find(r => r.checked)?.value;
+            outputCustomRow.style.display = selected === 'custom' ? 'flex' : 'none';
+        }
+
+        Array.from(outputSepRadios).forEach(r => r.addEventListener('change', showOutputCustomRow));
+        showOutputCustomRow();
+
+        function getSelectedSeparator() {
+            for (let r of sepRadios) if (r.checked) return r.value;
+            return 'auto';
+        }
+
+        function stripHtmlTags(str) {
+            return str.replace(/<[^>]*>/g, '');
+        }
+
+        function normalizeSpaces(str) {
+            return str.replace(/\s+/g, ' ').trim();
+        }
+
+        function removePunctuation(str) {
+            return str.replace(/[^\w\s]/g, '');
+        }
+
+        function escapeRegex(string) {
+            return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
+        function splitInput(text) {
+            const mode = getSelectedSeparator();
+            let raw = [];
+            if (mode === 'newline') raw = text.split(/\r?\n/);
+            else if (mode === 'comma') raw = text.split(',').map(s => s.trim());
+            else if (mode === 'tab') raw = text.split('\t').map(s => s.trim());
+            else if (mode === 'blankline') raw = text.split(/\n\s*\n/).map(s => s.trim());
+            else if (mode === 'custom') {
+                const delim = customDelimiter.value || ',';
+                const escaped = escapeRegex(delim);
+                raw = text.split(new RegExp(escaped)).map(s => s.trim());
+            } else {
+                const newlines = (text.match(/\n/g) || []).length;
+                const commas = (text.match(/,/g) || []).length;
+                const tabs = (text.match(/\t/g) || []).length;
+                const blanks = (text.match(/\n\s*\n/g) || []).length;
+                if (blanks > Math.max(newlines / 2, 2)) raw = text.split(/\n\s*\n/).map(s => s.trim());
+                else if (tabs > commas && tabs > newlines) raw = text.split('\t').map(s => s.trim());
+                else if (commas > newlines) raw = text.split(',').map(s => s.trim());
+                else raw = text.split(/\r?\n/).map(s => s.trim());
+            }
+            return raw.filter(item => item.length > 0);
+        }
+
+        function cleanItem(str) {
+            let s = str;
+            if (stripHtmlChk.checked) s = stripHtmlTags(s);
+            if (removeFirstWordChk.checked) {
+                let parts = s.trim().split(/\s+/);
+                s = parts.length > 1 ? parts.slice(1).join(' ') : '';
+            }
+            if (removeFirstCharsChk.checked && removeCharsCount.value > 0) {
+                let n = parseInt(removeCharsCount.value) || 0;
+                s = s.substring(n);
+            }
+            if (normalizeSpacesChk.checked) s = normalizeSpaces(s);
+            if (removePunctuationChk.checked) s = removePunctuation(s);
+            return s.trim();
+        }
+
+        function getComparisonKey(original) {
+            let str = original;
+            if (ignoreCaseChk.checked) str = str.toLowerCase();
+
+            if (ignoreFirstWordsChk.checked) {
+                let n = parseInt(ignoreWordsCount.value) || 1;
+                let parts = str.split(/\s+/);
+                str = parts.length > n ? parts.slice(n).join(' ') : '';
+            }
+
+            if (ignoreDefiniteChk.checked || ignoreIndefiniteChk.checked) {
+                let words = str.split(/\s+/);
+                let articles = [];
+                if (ignoreDefiniteChk.checked) articles.push('the');
+                if (ignoreIndefiniteChk.checked) articles.push('a', 'an');
+                while (words.length > 0 && articles.includes(words[0].toLowerCase())) {
+                    words.shift();
+                }
+                str = words.join(' ');
+            }
+            return str;
+        }
+
+        function getWordAt(str, pos, zeroBased = false) {
+            let parts = str.trim().split(/\s+/);
+            let idx = zeroBased ? pos : pos - 1;
+            return (idx >= 0 && idx < parts.length) ? parts[idx] : '';
+        }
+
+        function applyOutputFormatting(items) {
+            let outputLines = items.map(line => {
+                let out = line;
+
+                const caseOpt = document.querySelector('input[name="caseOption"]:checked')?.value || 'none';
+                if (caseOpt === 'lower') out = out.toLowerCase();
+                else if (caseOpt === 'upper') out = out.toUpperCase();
+                else if (caseOpt === 'title') {
+                    out = out.replace(/\b\w/g, l => l.toUpperCase());
+                } else if (caseOpt === 'sentence') {
+                    out = out.charAt(0).toUpperCase() + out.slice(1).toLowerCase();
+                }
+
+                return out;
+            });
+
+            if (addCustomTextChk.checked) {
+                const prefix = customPrefix.value || '';
+                const suffix = customSuffix.value || '';
+                outputLines = outputLines.map(line => prefix + line + suffix);
+            }
+
+            if (numberResultsChk.checked) {
+                const sep = numberSeparator.value || '. ';
+                outputLines = outputLines.map((line, i) => (i + 1) + sep + line);
+            }
+
+            return outputLines;
+        }
+
+        function processList() {
+            let rawInput = inputTextarea.value;
+            let items = splitInput(rawInput);
+
+            items = items.map(cleanItem).filter(s => s !== '');
+
+            if (removeDuplicatesChk.checked) {
+                items = [...new Set(items)];
+            }
+
+            const sortMode = document.querySelector('input[name="sortMode"]:checked')?.value || 'az';
+
+            if (sortMode === 'random') {
+                for (let i = items.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [items[i], items[j]] = [items[j], items[i]];
+                }
+            } else {
+                items.sort((a, b) => {
+                    let keyA, keyB;
+
+                    if (sortMode === 'lastName') {
+                        keyA = getWordAt(a, -1, true);
+                        keyB = getWordAt(b, -1, true);
+                    } else if (sortMode === 'wordNum') {
+                        const pos = parseInt(sortWordNum.value) || 1;
+                        keyA = getWordAt(a, pos, false);
+                        keyB = getWordAt(b, pos, false);
+                    } else {
+                        keyA = getComparisonKey(a);
+                        keyB = getComparisonKey(b);
+                    }
+
+                    if (sortMode === 'za') {
+                        return keyB.localeCompare(keyA);
+                    } else {
+                        return keyA.localeCompare(keyB);
+                    }
+                });
+            }
+
+            let outputLines = applyOutputFormatting(items);
+
+            if (reverseOrderChk.checked) {
+                outputLines.reverse();
+            }
+
+            const outputSep = document.querySelector('input[name="outputSeparator"]:checked')?.value || 'newline';
+            let joinStr = '\n';
+            if (outputSep === 'comma') joinStr = ', ';
+            else if (outputSep === 'tab') joinStr = '\t';
+            else if (outputSep === 'custom') joinStr = outputCustomDelimiter.value || ',';
+
+            inputTextarea.value = outputLines.join(joinStr);
+        }
+
+        function scrambleList() {
+            let rawInput = inputTextarea.value;
+            let items = splitInput(rawInput);
+
+            items = items.map(cleanItem).filter(s => s !== '');
+
+            if (removeDuplicatesChk.checked) {
+                items = [...new Set(items)];
+            }
+
+            for (let i = items.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [items[i], items[j]] = [items[j], items[i]];
+            }
+
+            let outputLines = applyOutputFormatting(items);
+
+            if (reverseOrderChk.checked) {
+                outputLines.reverse();
+            }
+
+            const outputSep = document.querySelector('input[name="outputSeparator"]:checked')?.value || 'newline';
+            let joinStr = '\n';
+            if (outputSep === 'comma') joinStr = ', ';
+            else if (outputSep === 'tab') joinStr = '\t';
+            else if (outputSep === 'custom') joinStr = outputCustomDelimiter.value || ',';
+
+            inputTextarea.value = outputLines.join(joinStr);
+        }
+
+        alphabetizeBtn.addEventListener('click', processList);
+        scrambleBtn.addEventListener('click', scrambleList);
+
+        copyBtn.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(inputTextarea.value);
+                copyBtn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+                setTimeout(() => copyBtn.innerHTML = '<i class="fa-solid fa-copy"></i> Copy', 1500);
+            } catch (err) {
+                inputTextarea.select();
+                document.execCommand('copy');
+                copyBtn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+                setTimeout(() => copyBtn.innerHTML = '<i class="fa-solid fa-copy"></i> Copy', 1500);
+            }
+        });
+    })();
+</script>

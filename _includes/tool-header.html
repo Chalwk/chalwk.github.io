@@ -1,0 +1,32 @@
+<!-- Copyright (c) 2024-2026. Jericho Crosby (Chalwk). All Rights Reserved. -->
+
+{%- assign lede = page.lede | default: page.description -%}
+{%- assign dots = 'green,blue,purple' | split: ',' %}
+
+<header class="page-head">
+  {%- if page.kicker %}
+    <p class="kicker">{{ page.kicker | escape }}</p>
+  {%- endif %}
+
+  <h1>{{ page.heading | default: page.title | escape }}</h1>
+
+  {%- if lede and lede != '' %}
+    <p class="lede">{{ lede | escape }}</p>
+  {%- endif %}
+
+  {%- if page.head_include %}
+    {% include {{ page.head_include }} %}
+  {%- endif %}
+
+  {%- if page.badges.size > 0 %}
+    <div class="head-meta">
+      {%- for badge in page.badges %}
+        {%- assign n = forloop.index0 | modulo: 3 %}
+        <span>
+          <i class="dot dot-{{ dots[n] }}"></i>
+          {{ badge | escape }}
+        </span>
+      {%- endfor %}
+    </div>
+  {%- endif %}
+</header>

@@ -1,0 +1,183 @@
+/* Copyright (c) 2024-2026. Jericho Crosby (Chalwk). All Rights Reserved. */
+
+.task-list {
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task-list li {
+  position: relative;
+  padding: .75rem 0 .75rem 2rem;
+  border-bottom: 1px dashed var(--line);
+  line-height: 1.6;
+}
+
+.task-list li:last-child {
+  border-bottom: 0;
+}
+
+.task-list li::before {
+  content: "\1F577\FE0F";
+  position: absolute;
+  left: 0;
+  top: .85rem;
+  font-size: 1rem;
+}
+
+.task-list ul,
+.task-list ol {
+  margin: .5rem 0 .25rem;
+}
+
+.myth-fact-table,
+.species-table {
+  width: 100%;
+  margin: 1.5rem 0;
+  border-collapse: collapse;
+  font-size: .94rem;
+}
+
+.myth-fact-table th,
+.species-table th {
+  padding: .7rem 1rem;
+  border-bottom: 2px solid var(--ink);
+  text-align: left;
+  font-weight: 700;
+}
+
+.myth-fact-table td,
+.species-table td {
+  padding: .9rem 1rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  line-height: 1.6;
+}
+
+.myth-fact-table tr:last-child td,
+.species-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.myth-label {
+  width: 40%;
+  color: var(--bad);
+  font-weight: 600;
+}
+
+.species-table th:nth-child(1) {
+  width: 30%;
+}
+
+.species-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.species-card {
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  background: var(--field);
+}
+
+.species-name {
+  margin-bottom: .4rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  font-style: italic;
+}
+
+.species-details p {
+  margin: .2rem 0;
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+.species-details strong {
+  color: var(--ink);
+}
+
+.endemic-tag,
+.endemic-badge {
+  display: inline-block;
+  margin-left: .4rem;
+  padding: .2rem .6rem;
+  border-radius: 30px;
+  background: var(--tab);
+  color: var(--on-tab);
+  font-size: .7rem;
+  font-style: normal;
+  letter-spacing: .05em;
+  vertical-align: middle;
+}
+
+.favourites-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+}
+
+.favourite-card {
+  padding: 1.4rem;
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--accent);
+  border-radius: 8px;
+  background: var(--field);
+}
+
+.favourite-card h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin: 0 0 1rem;
+  padding-bottom: .5rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 1.25rem;
+  font-style: italic;
+}
+
+.favourite-card h4 {
+  margin: 1.2rem 0 .5rem;
+  color: var(--accent);
+  font-size: .95rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+}
+
+.favourite-card p {
+  margin: .5rem 0;
+}
+
+#references .resources-list li {
+  margin-bottom: .5rem;
+  font-size: .92rem;
+}
+
+#references .resources-list a {
+  word-break: break-word;
+}
+
+@media (max-width: 768px) {
+  .myth-label {
+    width: auto;
+  }
+
+  .myth-fact-table,
+  .species-table {
+    font-size: .85rem;
+  }
+
+  .myth-fact-table th,
+  .myth-fact-table td,
+  .species-table th,
+  .species-table td {
+    padding: .65rem .7rem;
+  }
+}

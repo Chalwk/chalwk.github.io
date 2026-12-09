@@ -9,7 +9,7 @@ built with Jekyll and hosted on GitHub Pages.
 
 ## Copyright & Usage
 
-Copyright (c) 2024-2026 Jericho Crosby (Chalwk). All rights reserved.
+Copyright (c) 2024-2026. Jericho Crosby (Chalwk). All Rights Reserved.
 
 Unless otherwise identified, the original materials in this repository and its associated website
 are proprietary works owned by Jericho Crosby (Chalwk).

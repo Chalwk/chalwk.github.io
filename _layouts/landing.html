@@ -1,0 +1,52 @@
+---
+layout: default
+---
+
+<!-- Copyright (c) 2024-2026. Jericho Crosby (Chalwk). All Rights Reserved. -->
+
+<header class="page-head">
+  <h1>{{ page.title }}</h1>
+  <p class="lede">{{ page.description }}</p>
+</header>
+
+{%- assign intro = content | strip -%}
+
+{%- if intro != '' %}
+  <div class="prose">
+    {{ content }}
+  </div>
+{%- endif %}
+
+{%- assign blocks = site.data.catalog.landing[page.section] -%}
+
+{%- if blocks and blocks.size > 0 -%}
+  {%- assign any_folders = false -%}
+
+  {%- for block in blocks -%}
+    {%- if block.folders.size > 0 -%}
+      {%- assign any_folders = true -%}
+    {%- endif -%}
+  {%- endfor -%}
+
+  {%- if any_folders %}
+    <div class="tree-tools" hidden>
+      <button type="button" data-tree="open">Expand all</button>
+      <button type="button" data-tree="close">Collapse all</button>
+    </div>
+  {%- endif -%}
+
+  {%- for block in blocks %}
+    <section class="block">
+      {%- if block.title %}
+        <h2 class="block-title">{{ block.title }}</h2>
+      {%- endif %}
+
+      {% include tree.html node=block date=page.dates display=page.display %}
+    </section>
+  {%- endfor -%}
+
+{%- else %}
+  <p class="empty">
+    Nothing here yet. Add a Markdown file to this section's folder and rebuild.
+  </p>
+{%- endif %}

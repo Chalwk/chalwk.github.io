@@ -1,0 +1,23 @@
+<!-- Copyright (c) 2024-2026. Jericho Crosby (Chalwk). All Rights Reserved. -->
+
+<ul class="entries tree {{ include.display }}">
+  {%- for folder in include.node.folders %}
+    <li class="folder" data-section="{{ folder.section }}">
+      <details id="{{ folder.id }}">
+        <summary>
+          <span class="folder-name">{{ folder.title }}</span>
+          <span class="count">
+            {{ folder.count }}
+            <span class="sr"> items</span>
+          </span>
+        </summary>
+
+        {% include tree.html node=folder date=include.date display=include.display %}
+      </details>
+    </li>
+  {%- endfor %}
+
+  {%- for e in include.node.entries -%}
+    {% include entry-row.html e=e date=include.date %}
+  {%- endfor %}
+</ul>

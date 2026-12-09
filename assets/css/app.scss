@@ -1,0 +1,75 @@
+---
+---
+
+// Copyright (c) 2024-2026. Jericho Crosby (Chalwk). All Rights Reserved.
+//
+// Layout for interactive apps and games (layout: app). Loaded after core.css.
+
+@function css-max($a, $b) {
+  @return #{"max(#{$a}, #{$b})"};
+}
+
+body.layout-app {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+// Fingers do not need to wait for a double tap on controls.
+.layout-app button,
+.layout-app a {
+  touch-action: manipulation;
+}
+
+// The bars keep clear of notches and rounded corners (the layout sets viewport-fit=cover).
+.app-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: css-max(0.55rem, env(safe-area-inset-top)) css-max(1rem, env(safe-area-inset-right)) 0.55rem css-max(1rem, env(safe-area-inset-left));
+  background: var(--rail);
+  border-bottom: 1px solid var(--line);
+}
+
+.app-back {
+  flex: none;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.app-back:hover {
+  color: var(--accent);
+}
+
+.app-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 1rem css-max(1rem, env(safe-area-inset-right)) 1rem css-max(1rem, env(safe-area-inset-left));
+}
+
+.layout-app .foot {
+  padding-bottom: css-max(1.2rem, env(safe-area-inset-bottom));
+}
+
+// An installed app has no browser back button, but leaving its scope would open the
+// site in a pop-up, so the link to the section is not offered.
+@media (display-mode: standalone) {
+  .app-back {
+    display: none;
+  }
+}

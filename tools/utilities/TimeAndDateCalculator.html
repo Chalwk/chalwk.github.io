@@ -1,0 +1,847 @@
+---
+layout: tool
+title: "Time & Date Calculator"
+heading: "Time & Date Calculator"
+description: "Days between dates and an age calculator."
+lede: "Type a date and Tab (or just keep typing) to move from day to month to year. Press T in a
+date field for today. Step values with the up/down arrows or the mouse wheel (click a segment
+first). Years can be typed as 1 or 2 digits: 93 becomes 1993 and 10 becomes 2010."
+permalink: /tools/utilities/TimeAndDateCalculator.html
+---
+
+<!-- Copyright (c) 2024-2026. Jericho Crosby (Chalwk). All Rights Reserved. -->
+
+<style>
+    :root {
+        color-scheme: light;
+        --rail: #e6eaee;
+        --paper: #fbfcfd;
+        --field: #fff;
+        --ink: #16202a;
+        --muted: #55616d;
+        --line: #cfd6dd;
+        --accent: #0d6b72;
+        --on-accent: #fff;
+        --tab: #3a55c4;
+        --on-tab: #fff;
+        --code: #eef1f5;
+        --glass: rgba(251, 252, 253, .92);
+        --warn: #b45309;
+        --on-warn: #fff;
+        --bad: #b91c1c;
+        --on-bad: #fff;
+        --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+        --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, Menlo, monospace;
+    }
+
+    :root[data-theme=dark] {
+        color-scheme: dark;
+        --rail: #131a21;
+        --paper: #161d25;
+        --field: #1b232c;
+        --ink: #e6ebf0;
+        --muted: #9aa6b2;
+        --line: #2a3541;
+        --accent: #5cc3cb;
+        --on-accent: #0b1418;
+        --tab: #7f9bff;
+        --on-tab: #0b1418;
+        --code: #1a222b;
+        --glass: rgba(22, 29, 37, .92);
+        --warn: #f2a93b;
+        --on-warn: #1a1204;
+        --bad: #f58b8b;
+        --on-bad: #1c0a0a;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root:not([data-theme=light]) {
+            color-scheme: dark;
+            --rail: #131a21;
+            --paper: #161d25;
+            --field: #1b232c;
+            --ink: #e6ebf0;
+            --muted: #9aa6b2;
+            --line: #2a3541;
+            --accent: #5cc3cb;
+            --on-accent: #0b1418;
+            --tab: #7f9bff;
+            --on-tab: #0b1418;
+            --code: #1a222b;
+            --glass: rgba(22, 29, 37, .92);
+            --warn: #f2a93b;
+            --on-warn: #1a1204;
+            --bad: #f58b8b;
+            --on-bad: #1c0a0a;
+        }
+    }
+
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    a {
+        color: var(--accent);
+        text-underline-offset: .18em;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+    }
+
+    h1 {
+        margin: 2rem 0 0;
+        font-size: clamp(1.9rem, 4vw, 2.5rem);
+        line-height: 1.1;
+        letter-spacing: -.03em;
+        font-weight: 800;
+    }
+
+    h1::before {
+        content: "";
+        display: block;
+        width: 2.6rem;
+        height: 5px;
+        margin-bottom: 1rem;
+        border-radius: 2px;
+        background: var(--tab);
+    }
+
+    .head-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .4rem 1.4rem;
+        margin: 0 0 1.6rem;
+        color: var(--muted);
+        font-size: .9rem;
+    }
+
+    .head-meta span {
+        display: inline-flex;
+        align-items: center;
+        gap: .5rem;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: .5rem;
+        padding: .6rem 1.2rem;
+        border: 1px solid var(--accent);
+        border-radius: 8px;
+        background: var(--accent);
+        color: var(--on-accent);
+        font: inherit;
+        font-weight: 600;
+        line-height: 1.2;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .btn:hover {
+        opacity: .88;
+    }
+
+    .btn:disabled {
+        opacity: .5;
+        cursor: not-allowed;
+    }
+
+    .btn-primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--on-accent);
+    }
+
+    .btn-secondary {
+        background: transparent;
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+
+    .btn-secondary:hover {
+        background: var(--accent);
+        color: var(--on-accent);
+        opacity: 1;
+    }
+
+    .tdc {
+        --c-line: var(--line);
+        --c-ink: var(--ink);
+        --c-mute: var(--muted);
+        --c-acc: var(--accent);
+        --c-bg: var(--code);
+        --c-r: 8px;
+        --c-rl: 8px;
+        --c-mono: var(--mono);
+    }
+
+    .tdc [hidden] {
+        display: none !important;
+    }
+
+    .tdc-dob {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .6rem 1rem;
+        padding: .9rem 1rem;
+        margin: 1rem 0;
+        background: var(--c-bg);
+        border: 1px dashed var(--c-line);
+        border-radius: var(--c-rl);
+        color: var(--c-ink);
+    }
+
+    .tdc-dob-status {
+        flex-basis: 100%;
+        margin: 0;
+        font-size: .9rem;
+        color: var(--c-mute);
+    }
+
+    .tdc-tabs {
+        display: flex;
+        gap: .25rem;
+        margin-bottom: 1.25rem;
+        border-bottom: 1px solid var(--c-line);
+    }
+
+    .tdc-tab {
+        appearance: none;
+        background: none;
+        border: 0;
+        border-bottom: 3px solid transparent;
+        margin-bottom: -1px;
+        padding: .6rem 1rem;
+        font: inherit;
+        font-weight: 600;
+        color: var(--c-mute);
+        cursor: pointer;
+    }
+
+    .tdc-tab:hover {
+        color: var(--c-ink);
+    }
+
+    .tdc-tab[aria-selected="true"] {
+        color: var(--c-acc);
+        border-bottom-color: var(--c-acc);
+    }
+
+    .tdc-tab.is-default::after {
+        content: " \2605";
+        font-size: .85em;
+    }
+
+    .tdc-def {
+        align-self: center;
+        margin: 0 0 .35rem auto;
+    }
+
+    .tdc-def:disabled {
+        opacity: .75;
+        cursor: default;
+    }
+
+    .tdc-layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+    }
+
+    .tdc-field {
+        margin-bottom: 1.25rem;
+    }
+
+    .tdc-lab {
+        display: block;
+        margin-bottom: .4rem;
+        font-weight: 500;
+        color: var(--c-ink);
+    }
+
+    .tdc-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .5rem;
+    }
+
+    .tdc-time {
+        margin-top: .6rem;
+        color: var(--c-mute);
+    }
+
+    .tdc-time input {
+        padding: .5rem;
+        border: 1px solid var(--c-line);
+        border-radius: var(--c-r);
+        font: inherit;
+        font-family: var(--c-mono);
+        background: var(--field);
+        color: var(--c-ink);
+    }
+
+    .tdc-mini {
+        padding: .4rem .7rem;
+        font-size: .85rem;
+        white-space: nowrap;
+    }
+
+    .tdc-swap {
+        margin: -.5rem 0 1rem;
+    }
+
+    .tdc-opt {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        margin-bottom: .9rem;
+        cursor: pointer;
+        color: var(--c-ink);
+    }
+
+    .tdc-opt input {
+        width: 1.1rem;
+        height: 1.1rem;
+        accent-color: var(--c-acc);
+    }
+
+    .dp {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        padding: .15rem .4rem;
+        background: var(--field);
+        border: 1px solid var(--c-line);
+        border-radius: var(--c-r);
+        font-family: var(--c-mono);
+    }
+
+    .dp:focus-within {
+        outline: 2px solid var(--c-acc);
+        outline-offset: 1px;
+    }
+
+    .dp.bad {
+        border-color: var(--bad);
+        outline-color: var(--bad);
+    }
+
+    .dp.locked {
+        background: var(--c-bg);
+    }
+
+    .dp-seg {
+        border: 0;
+        background: transparent;
+        padding: .45rem 0;
+        border-radius: 4px;
+        font: inherit;
+        font-size: 1rem;
+        text-align: center;
+        color: var(--c-ink);
+        outline: 0;
+    }
+
+    .dp-d,
+    .dp-m {
+        width: 2.7ch;
+    }
+
+    .dp-y {
+        width: 4.8ch;
+    }
+
+    .dp-seg:focus,
+    .dp-seg:focus-visible {
+        outline: 0;
+        background: var(--c-acc);
+        color: var(--on-accent);
+    }
+
+    .dp-seg::selection {
+        background: transparent;
+        color: inherit;
+    }
+
+    .dp-sep {
+        color: var(--c-mute);
+        padding: 0 .1rem;
+    }
+
+    .dp-cal {
+        margin-left: .35rem;
+        padding: .35rem;
+        border: 0;
+        border-radius: 4px;
+        background: none;
+        color: var(--c-mute);
+        cursor: pointer;
+    }
+
+    .dp-cal:hover,
+    .dp-cal:focus-visible {
+        color: var(--c-acc);
+    }
+
+    .dp-cal:disabled {
+        opacity: .4;
+        cursor: not-allowed;
+    }
+
+    .dp-native {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .tdc-out {
+        height: fit-content;
+        padding: 1.25rem 1.5rem;
+        background: var(--c-bg);
+        border: 1px solid var(--c-line);
+        border-radius: var(--c-rl);
+        font-family: var(--c-mono);
+        line-height: 1.6;
+        color: var(--c-ink);
+    }
+
+    .r-big {
+        margin: .25rem 0 .75rem;
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: var(--c-acc);
+    }
+
+    .r-row {
+        margin-bottom: .3rem;
+    }
+
+    .r-note {
+        margin-bottom: .6rem;
+        font-size: .85rem;
+        color: var(--c-mute);
+    }
+
+    .r-err {
+        margin: 0;
+        color: var(--bad);
+    }
+
+    .r-alt {
+        margin-top: 1rem;
+        padding-top: .75rem;
+        border-top: 1px dashed var(--c-line);
+        font-size: .9rem;
+        line-height: 1.8;
+        color: var(--c-mute);
+    }
+
+    .tdc-copy {
+        margin-top: .75rem;
+    }
+
+    @media (max-width: 700px) {
+        .tdc-layout {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .tdc * {
+            transition: none !important;
+        }
+    }
+
+    @media print {
+        a {
+            text-decoration: underline;
+        }
+    }
+</style>
+
+<section class="tdc" id="tdc">
+    <div class="tdc-dob">
+        <strong><i class="fa-solid fa-user"></i> My date of birth</strong>
+        <div id="dpDob" data-label="My date of birth"></div>
+        <button class="btn btn-primary tdc-mini" id="dobSave" type="button">Save</button>
+        <button class="btn btn-secondary tdc-mini" id="dobClear" type="button">Clear</button>
+        <p class="tdc-dob-status" id="dobStatus" aria-live="polite"></p>
+    </div>
+
+    <div class="tdc-tabs" role="tablist">
+        <button class="tdc-tab" role="tab" data-tab="diff" id="tabDiff" type="button"><i
+                class="fa-solid fa-right-left"></i> Date difference</button>
+        <button class="tdc-tab" role="tab" data-tab="age" id="tabAge" type="button"><i
+                class="fa-solid fa-cake-candles"></i> Age calculator</button>
+        <button class="btn btn-secondary tdc-mini tdc-def" id="defBtn" type="button"></button>
+    </div>
+
+    <div class="tdc-layout" id="paneDiff" role="tabpanel" aria-labelledby="tabDiff">
+        <div>
+            <div class="tdc-field">
+                <span class="tdc-lab"><i class="fa-solid fa-play"></i> Start date</span>
+                <div class="tdc-row">
+                    <div id="dpStart" data-label="Start date"></div>
+                    <button class="btn btn-secondary tdc-mini" type="button" data-fill="dpStart:today"><i
+                            class="fa-solid fa-calendar-check"></i> Today</button>
+                    <button class="btn btn-secondary tdc-mini" type="button" data-fill="dpStart:dob"><i
+                            class="fa-solid fa-user"></i> My DOB</button>
+                </div>
+                <div class="tdc-row tdc-time" id="startTimeRow" hidden>
+                    <i class="fa-solid fa-clock"></i>
+                    <input id="startTime" type="time" value="00:00" aria-label="Start time">
+                    <button class="btn btn-secondary tdc-mini" type="button" data-now="startTime">Now</button>
+                </div>
+            </div>
+
+            <div class="tdc-swap">
+                <button class="btn btn-secondary tdc-mini" id="swapBtn" type="button"><i
+                        class="fa-solid fa-right-left"></i> Swap start and end</button>
+            </div>
+
+            <div class="tdc-field">
+                <span class="tdc-lab"><i class="fa-solid fa-stop"></i> End date</span>
+                <div class="tdc-row">
+                    <div id="dpEnd" data-label="End date"></div>
+                    <button class="btn btn-secondary tdc-mini" type="button" data-fill="dpEnd:today"><i
+                            class="fa-solid fa-calendar-check"></i> Today</button>
+                    <button class="btn btn-secondary tdc-mini" type="button" data-fill="dpEnd:dob"><i
+                            class="fa-solid fa-user"></i> My DOB</button>
+                </div>
+                <div class="tdc-row tdc-time" id="endTimeRow" hidden>
+                    <i class="fa-solid fa-clock"></i>
+                    <input id="endTime" type="time" value="00:00" aria-label="End time">
+                    <button class="btn btn-secondary tdc-mini" type="button" data-now="endTime">Now</button>
+                </div>
+            </div>
+
+            <label class="tdc-opt"><input id="optPin" type="checkbox"> <span>Keep my DOB in the <b
+                        id="pinSide">start</b> date</span></label>
+            <label class="tdc-opt"><input id="optEnd" type="checkbox"> <span>Include end date in calculation
+                    (add 1 day)</span></label>
+            <label class="tdc-opt"><input id="optTime" type="checkbox"> <span>Include time
+                    (hours:minutes)</span></label>
+        </div>
+
+        <div>
+            <div class="tdc-out" id="outDiff" aria-live="polite"></div>
+            <button class="btn btn-secondary tdc-mini tdc-copy" type="button" data-copy="outDiff"><i
+                    class="fa-solid fa-copy"></i> Copy result</button>
+        </div>
+    </div>
+
+    <div class="tdc-layout" id="paneAge" role="tabpanel" aria-labelledby="tabAge" hidden>
+        <div>
+            <div class="tdc-field">
+                <span class="tdc-lab"><i class="fa-solid fa-baby"></i> Date of birth</span>
+                <div class="tdc-row">
+                    <div id="dpBorn" data-label="Date of birth"></div>
+                    <button class="btn btn-secondary tdc-mini" type="button" data-fill="dpBorn:dob"><i
+                            class="fa-solid fa-user"></i> My DOB</button>
+                    <button class="btn btn-secondary tdc-mini" type="button" data-act="saveBorn"><i
+                            class="fa-solid fa-floppy-disk"></i> Save as my DOB</button>
+                </div>
+            </div>
+            <div class="tdc-field">
+                <span class="tdc-lab"><i class="fa-solid fa-calendar-day"></i> Age on</span>
+                <div class="tdc-row">
+                    <div id="dpAsOf" data-label="Age on date"></div>
+                    <button class="btn btn-secondary tdc-mini" type="button" data-fill="dpAsOf:today"><i
+                            class="fa-solid fa-calendar-check"></i> Today</button>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <div class="tdc-out" id="outAge" aria-live="polite"></div>
+            <button class="btn btn-secondary tdc-mini tdc-copy" type="button" data-copy="outAge"><i
+                    class="fa-solid fa-copy"></i> Copy result</button>
+        </div>
+    </div>
+</section>
+
+<script>
+    (function () {
+        'use strict';
+        const $ = id => document.getElementById(id);
+        const LOCALE = 'en-NZ', DAY = 864e5, KEY = 'tdc.v1';
+        const pad = n => String(n).padStart(2, '0');
+        const N = n => (+n.toFixed(2)).toLocaleString(LOCALE);
+        const dim = (y, m) => [31, y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1];
+        const today = () => { const n = new Date(); return { y: n.getFullYear(), m: n.getMonth() + 1, d: n.getDate() }; };
+
+        const utc = (y, m, d, h = 0, mi = 0) => { const t = new Date(0); t.setUTCFullYear(y, m - 1, d); t.setUTCHours(h, mi, 0, 0); return t.getTime(); };
+        const parts = ms => { const t = new Date(ms); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() }; };
+        const tod = ms => ((ms % DAY) + DAY) % DAY;
+        const fmtD = ms => new Date(ms).toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+        const fmtT = ms => fmtD(ms) + ', ' + new Date(ms).toLocaleTimeString(LOCALE, { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' });
+
+        function ymd(a, b) {
+            const s = parts(a), e = parts(b);
+            let mo = (e.y - s.y) * 12 + e.m - s.m;
+            if (e.d < s.d) mo--;
+            const ay = s.y + Math.floor((s.m - 1 + mo) / 12), am = (s.m - 1 + mo) % 12 + 1;
+            const anchor = utc(ay, am, Math.min(s.d, dim(ay, am)));
+            return { y: Math.floor(mo / 12), m: mo % 12, d: Math.round((b - anchor) / DAY), mo };
+        }
+        const weekdays = (a, b) => { let c = 0; for (let t = a; t < b; t += DAY) { const w = new Date(t).getUTCDay(); if (w && w < 6) c++; } return c; };
+
+        const fullYear = (str, past) => {
+            if (str.length === 4) return +str;
+            if (!str || str.length === 3) return NaN;
+            const yr = new Date().getFullYear(), cur = yr % 100, v = +str;
+            return v <= (past ? cur : cur + 10) ? yr - cur + v : yr - cur - 100 + v;
+        };
+
+        function DP(el, onChange, opts = {}) {
+            const label = el.dataset.label, names = { d: 'day', m: 'month', y: 'year' };
+            el.classList.add('dp');
+            el.innerHTML = [['d', 'DD', 2], ['m', 'MM', 2], ['y', 'YYYY', 4]].map(([k, ph, n], i) =>
+                (i ? '<span class="dp-sep">/</span>' : '') +
+                `<input class="dp-seg dp-${k}" data-k="${k}" inputmode="numeric" maxlength="${n}" placeholder="${ph}" autocomplete="off" aria-label="${label}, ${names[k]}">`
+            ).join('') + `<button type="button" class="dp-cal" aria-label="Pick ${label} from a calendar"><i class="fa-solid fa-calendar-days"></i></button><input type="date" class="dp-native" tabindex="-1" aria-hidden="true">`;
+            const S = [...el.querySelectorAll('.dp-seg')], btn = el.querySelector('.dp-cal'), nat = el.querySelector('.dp-native');
+            let locked = false;
+
+            const api = {
+                get() {
+                    const d = +S[0].value, m = +S[1].value, y = fullYear(S[2].value, opts.past);
+                    return (y >= 1000 && m >= 1 && m <= 12 && d >= 1 && d <= dim(y, m)) ? { y, m, d } : null;
+                },
+                set(v) { S[0].value = v ? pad(v.d) : ''; S[1].value = v ? pad(v.m) : ''; S[2].value = v ? v.y : ''; changed(); },
+                raw: () => S.map(s => s.value),
+                put(a) { S.forEach((s, i) => s.value = a[i]); changed(); },
+                lock(f) { locked = f; S.forEach(s => s.readOnly = f); btn.disabled = f; el.classList.toggle('locked', f); },
+                isLocked: () => locked,
+                focus: () => S[0].focus()
+            };
+            function changed() {
+                const v = api.get();
+                nat.value = v ? `${v.y}-${pad(v.m)}-${pad(v.d)}` : '';
+                el.classList.toggle('bad', S.every(s => s.value) && S[2].value.length !== 3 && !v);
+                onChange && onChange(api);
+            }
+            const go = (i, end) => { const s = S[i]; if (s) { s.focus(); s.select(); if (end) s.setSelectionRange(s.value.length, s.value.length); } };
+            function step(i, dir) {
+                const k = S[i].dataset.k, now = new Date();
+                let v = k === 'y' ? fullYear(S[i].value, opts.past) : +S[i].value;
+                if (!v) v = k === 'y' ? now.getFullYear() : k === 'm' ? now.getMonth() + 1 : now.getDate(); else v += dir;
+                const mo = +S[1].value, yr = S[2].value.length === 4 ? +S[2].value : 2000;
+                const lo = k === 'y' ? 1000 : 1, hi = k === 'y' ? 9999 : k === 'm' ? 12 : (mo >= 1 && mo <= 12 ? dim(yr, mo) : 31);
+                if (v > hi) v = lo; if (v < lo) v = hi;
+                S[i].value = k === 'y' ? v : pad(v);
+                changed(); S[i].select();
+            }
+
+            function commitYear() {
+                const v = S[2].value;
+                if (v && v.length < 3) { const y = fullYear(v, opts.past); if (y) { S[2].value = y; changed(); } }
+            }
+            let acc = 0, last = 0;
+
+            S.forEach((s, i) => {
+                const k = s.dataset.k;
+                if (i === 2) s.addEventListener('blur', commitYear);
+                s.addEventListener('wheel', e => {
+                    if (locked || document.activeElement !== s) return;
+                    e.preventDefault();
+                    const now = Date.now();
+                    if (now - last < 50) return;
+                    acc += e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+                    if (Math.abs(acc) < 30) return;
+                    step(i, acc < 0 ? 1 : -1); acc = 0; last = now;
+                }, { passive: false });
+                s.addEventListener('focus', () => setTimeout(() => s.select(), 0));
+                s.addEventListener('input', () => {
+                    let v = s.value.replace(/\D/g, '');
+                    if (v.length === 1 && ((k === 'd' && +v > 3) || (k === 'm' && +v > 1))) v = '0' + v;
+                    if (k === 'd' && +v > 31) v = '31';
+                    if (k === 'm' && +v > 12) v = '12';
+                    s.value = v; changed();
+                    if (i < 2 && v.length === 2) go(i + 1);
+                });
+                s.addEventListener('keydown', e => {
+                    if (['/', '-', '.', ' ', ','].includes(e.key)) {
+                        e.preventDefault();
+                        if (s.value && i < 2) { if (s.value.length === 1) { s.value = '0' + s.value; changed(); } go(i + 1); }
+                    } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                        e.preventDefault(); if (!locked) step(i, e.key === 'ArrowUp' ? 1 : -1);
+                    } else if (e.key === 'ArrowRight' && i < 2 && s.selectionEnd === s.value.length) {
+                        e.preventDefault(); go(i + 1);
+                    } else if (e.key === 'ArrowLeft' && i > 0 && s.selectionStart === 0) {
+                        e.preventDefault(); go(i - 1, true);
+                    } else if (e.key === 'Backspace' && !s.value && i > 0 && !locked) {
+                        e.preventDefault(); go(i - 1, true);
+                    } else if (e.key === 'Enter' && i === 2) {
+                        commitYear();
+                    } else if ((e.key === 't' || e.key === 'T') && !locked) {
+                        e.preventDefault(); api.set(today());
+                    }
+                });
+                s.addEventListener('paste', e => {
+                    const t = (e.clipboardData.getData('text') || '').trim();
+                    const a = t.match(/^(\d{1,2})[\/.\-\s](\d{1,2})[\/.\-\s](\d{4}|\d{2})$/), b = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+                    if (a) { e.preventDefault(); api.set({ d: +a[1], m: +a[2], y: fullYear(a[3], opts.past) }); }
+                    else if (b) { e.preventDefault(); api.set({ y: +b[1], m: +b[2], d: +b[3] }); }
+                });
+            });
+            btn.addEventListener('click', () => { try { nat.showPicker(); } catch (_) { nat.focus(); nat.click(); } });
+            nat.addEventListener('change', () => { const [y, m, d] = nat.value.split('-').map(Number); if (y) api.set({ y, m, d }); });
+            return api;
+        }
+
+        const st = { dob: null, pin: null, end: false, time: false, def: 'diff', tab: 'diff' };
+        try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (_) { }
+        const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (_) { } };
+
+        const dpD = DP($('dpDob'), null, { past: true }), dpS = DP($('dpStart'), calcDiff), dpE = DP($('dpEnd'), calcDiff),
+            dpB = DP($('dpBorn'), calcAge, { past: true }), dpA = DP($('dpAsOf'), calcAge);
+        const dps = { dpStart: dpS, dpEnd: dpE, dpBorn: dpB, dpAsOf: dpA };
+
+        function out(box, o) {
+            box.innerHTML = o.err ? `<p class="r-err">${o.err}</p>` :
+                (o.rows || []).slice(0, 2).map(r => `<div class="r-row">${r}</div>`).join('') +
+                `<div class="r-big">${o.big}</div>` + (o.note ? `<div class="r-note">${o.note}</div>` : '') +
+                (o.rows || []).slice(2).map(r => `<div class="r-row">${r}</div>`).join('') +
+                `<div class="r-alt">${o.alt.map(r => `<div>${r}</div>`).join('')}</div>`;
+        }
+
+        function calcDiff() {
+            const a = dpS.get(), b = dpE.get(), box = $('outDiff'), t = st.time;
+            if (!a || !b) return out(box, { err: 'Enter a valid start date and end date to see the result.' });
+            const hm = id => (t ? $(id).value || '00:00' : '00:00').split(':').map(Number);
+            const [sh, sm] = hm('startTime'), [eh, em] = hm('endTime');
+            let s = utc(a.y, a.m, a.d, sh, sm), eo = utc(b.y, b.m, b.d, eh, em), so = s;
+            let e = st.end ? eo + DAY : eo;
+            const rev = e < s;
+            if (rev) { [s, e] = [e, s];[so, eo] = [eo, so]; }
+            const ms = e - s, days = ms / DAY, f = t ? fmtT : fmtD;
+            const y = ymd(Math.floor(s / DAY) * DAY, Math.floor((t && tod(e) < tod(s) ? e - DAY : e) / DAY) * DAY);
+            const dd = Math.floor(days), hh = Math.floor(ms % DAY / 36e5), mm = Math.round(ms % 36e5 / 6e4);
+            out(box, {
+                rows: [`From <b>${f(so)}</b>`, `To <b>${f(eo)}</b> (${st.end ? 'inclusive' : 'exclusive'})`,
+                `${y.y} years, ${y.m} months, ${y.d} days`, `${y.mo} months, ${y.d} days`,
+                `${N(Math.floor(dd / 7))} weeks, ${dd % 7} days`,
+                `${N(weekdays(Math.floor(s / DAY) * DAY, Math.floor(e / DAY) * DAY))} weekdays (Mon to Fri)`],
+                big: t ? `${N(dd)} days, ${hh} h, ${mm} min` : `${N(days)} days`,
+                note: rev ? 'The end is before the start, so this shows the gap between them.' : '',
+                alt: [`${N(ms / 1e3)} seconds`, `${N(ms / 6e4)} minutes`, `${N(ms / 36e5)} hours`, `${N(days)} days`,
+                `${N(days / 365 * 100)}% of a common year (365 days)`]
+            });
+        }
+
+        function calcAge() {
+            const b = dpB.get(), a = dpA.get(), box = $('outAge');
+            if (!b || !a) return out(box, { err: 'Enter a valid date of birth and an "Age on" date.' });
+            const bm = utc(b.y, b.m, b.d), am = utc(a.y, a.m, a.d);
+            if (am < bm) return out(box, { err: 'The "Age on" date is before the date of birth.' });
+            const y = ymd(bm, am), days = (am - bm) / DAY;
+            const bday = yr => utc(yr, b.m, Math.min(b.d, dim(yr, b.m)));
+            let ny = a.y, nb = bday(ny);
+            if (nb < am) nb = bday(++ny);
+            const until = (nb - am) / DAY;
+            out(box, {
+                rows: [`Born <b>${fmtD(bm)}</b>`, `On <b>${fmtD(am)}</b>`,
+                until === 0 ? `<b>Birthday today!</b> Turning ${ny - b.y}` : `Next birthday: <b>${fmtD(nb)}</b> (turning ${ny - b.y} in ${N(until)} days)`],
+                big: `${y.y} years, ${y.m} months, ${y.d} days`,
+                alt: [`${N(days)} days lived`, `${N(Math.floor(days / 7))} weeks`, `${N(y.mo)} months`, `${N(days * 24)} hours`, `${N(days * 1440)} minutes`]
+            });
+        }
+
+        function dobStatus(msg) {
+            $('dobStatus').textContent = msg || (st.dob
+                ? `Saved in this browser: ${fmtD(utc(st.dob.y, st.dob.m, st.dob.d))}, age ${ymd(utc(st.dob.y, st.dob.m, st.dob.d), utc(...Object.values(today()))).y}.`
+                : 'Not saved yet. Enter your date of birth and press Save, then use the My DOB buttons or pin it.');
+        }
+        function applyPin() {
+            if (!st.dob) st.pin = null;
+            dpS.lock(st.pin === 'start'); dpE.lock(st.pin === 'end');
+            if (st.pin) (st.pin === 'start' ? dpS : dpE).set(st.dob);
+            $('optPin').checked = !!st.pin;
+            $('pinSide').textContent = st.pin === 'end' ? 'end' : 'start';
+        }
+        function afterDob() {
+            dobStatus(); applyPin();
+            if (st.dob && !dpB.get()) dpB.set(st.dob);
+            calcDiff(); calcAge();
+        }
+        function saveDob(v) {
+            if (!v) { dobStatus('Enter a valid date first (day, month, 4-digit year).'); return; }
+            st.dob = v; save(); dpD.set(v); afterDob();
+        }
+        $('dobSave').addEventListener('click', () => saveDob(dpD.get()));
+        $('dobClear').addEventListener('click', () => { st.dob = null; st.pin = null; dpD.put(['', '', '']); save(); afterDob(); });
+        $('optPin').addEventListener('change', e => {
+            if (e.target.checked && !st.dob) { e.target.checked = false; dobStatus('Save your date of birth first, then pin it.'); dpD.focus(); return; }
+            st.pin = e.target.checked ? 'start' : null; save(); applyPin();
+        });
+
+        $('swapBtn').addEventListener('click', () => {
+            const a = dpS.raw(), b = dpE.raw(), ta = $('startTime').value, tb = $('endTime').value;
+            dpS.put(b); dpE.put(a);
+            $('startTime').value = tb; $('endTime').value = ta;
+            if (st.pin) { st.pin = st.pin === 'start' ? 'end' : 'start'; save(); applyPin(); }
+            calcDiff();
+        });
+        function opts() {
+            st.end = $('optEnd').checked; st.time = $('optTime').checked; save();
+            $('startTimeRow').hidden = $('endTimeRow').hidden = !st.time;
+            calcDiff();
+        }
+        $('optEnd').addEventListener('change', opts);
+        $('optTime').addEventListener('change', opts);
+        ['startTime', 'endTime'].forEach(id => $(id).addEventListener('input', calcDiff));
+
+        function setTab(t) {
+            st.tab = t;
+            $('paneDiff').hidden = t !== 'diff'; $('paneAge').hidden = t !== 'age';
+            document.querySelectorAll('.tdc-tab').forEach(b => {
+                b.setAttribute('aria-selected', b.dataset.tab === t);
+                b.classList.toggle('is-default', b.dataset.tab === st.def);
+            });
+            const isDef = st.def === t, name = t === 'age' ? 'Age calculator' : 'Date difference';
+            $('defBtn').disabled = isDef;
+            $('defBtn').innerHTML = isDef ? '<i class="fa-solid fa-star"></i> Default tool' : '<i class="fa-regular fa-star"></i> Make default';
+            $('defBtn').title = isDef ? `${name} opens first` : `Open ${name} first from now on`;
+        }
+
+        $('tdc').addEventListener('click', e => {
+            const fill = e.target.closest('[data-fill]'), now = e.target.closest('[data-now]'),
+                copy = e.target.closest('[data-copy]'), tab = e.target.closest('[data-tab]'), act = e.target.closest('[data-act]'), dflt = e.target.closest('#defBtn');
+            if (fill) {
+                const [id, what] = fill.dataset.fill.split(':'), dp = dps[id];
+                if (dp.isLocked()) return;
+                if (what === 'today') dp.set(today());
+                else if (st.dob) dp.set(st.dob);
+                else { dobStatus('Save your date of birth first and this button will fill it in for you.'); dpD.focus(); }
+            } else if (now) {
+                const d = new Date(); $(now.dataset.now).value = `${pad(d.getHours())}:${pad(d.getMinutes())}`; calcDiff();
+            } else if (copy) {
+                const box = $(copy.dataset.copy), old = copy.innerHTML;
+                const done = () => { copy.innerHTML = '<i class="fa-solid fa-check"></i> Copied'; setTimeout(() => copy.innerHTML = old, 1500); };
+                try { navigator.clipboard.writeText(box.innerText).then(done, () => { }); } catch (_) { }
+            } else if (tab) setTab(tab.dataset.tab);
+            else if (act) saveDob(dpB.get());
+            else if (dflt) { st.def = st.tab; save(); setTab(st.tab); }
+        });
+
+        $('optEnd').checked = st.end; $('optTime').checked = st.time;
+        $('startTimeRow').hidden = $('endTimeRow').hidden = !st.time;
+        if (st.dob) dpD.set(st.dob);
+        dpA.set(today());
+        if (st.dob) { dpB.set(st.dob); if (st.pin) (st.pin === 'start' ? dpE : dpS).set(today()); }
+        dobStatus(); applyPin(); if (st.def !== 'age') st.def = 'diff';
+        setTab(st.def); calcDiff(); calcAge();
+    })();
+</script>

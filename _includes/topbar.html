@@ -1,0 +1,35 @@
+<!-- Copyright (c) 2024-2026. Jericho Crosby (Chalwk). All Rights Reserved. -->
+
+<div class="topbar">
+  <button
+    class="rail-toggle"
+    id="rail-toggle"
+    type="button"
+    aria-label="Toggle sidebar"
+    aria-controls="rail"
+    aria-expanded="true"
+  ></button>
+
+  <form
+    class="search"
+    role="search"
+    action="{{ '/search/' | relative_url }}"
+    method="get"
+    data-index="{{ '/assets/search-index.json' | relative_url }}?v={{ site.time | date: '%s' }}"
+  >
+    <label class="sr" for="q">Search the archive</label>
+    <input
+      id="q"
+      name="q"
+      type="search"
+      placeholder="Search everything (press /)"
+      autocomplete="off"
+      spellcheck="false"
+      role="combobox"
+      aria-expanded="false"
+      aria-controls="suggestions"
+      aria-autocomplete="list"
+    >
+    <ul id="suggestions" role="listbox" aria-label="Search suggestions" hidden></ul>
+  </form>
+</div>

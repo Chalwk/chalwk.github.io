@@ -1,163 +1,83 @@
-# ------------------------------------------------------------------------------
-# Copyright (c) 2024-2026 Jericho Crosby (Chalwk)
-# ------------------------------------------------------------------------------
-
-# ------------------------------------------------------------------------------
-# Site identity / basic info
-# ------------------------------------------------------------------------------
 title: Jericho Crosby (Chalwk)
-tagline: "Autistic Programmer · Gamer · Advocate"
-description: "Autistic programmer, gamer, and advocate - building tools, mods, and games."
-
-url: https://chalwk.github.io   # production domain (GitHub Pages)
-baseurl: ""                     # not hosting in a subfolder
+tagline: Autistic Programmer · Gamer · Advocate
+description: Building and breaking code, one line at a time.
+author: Jericho Crosby
 lang: en-NZ
-locale: en_NZ
+
+url: https://chalwk.github.io
+baseurl: ""
 timezone: Pacific/Auckland
 
-# Deliberate. Do not touch!
-# Used to shrink the responsive viewport scale on mobile (see head.html).
-site_scale: 0.65
+links:
+  COMMUNITY_DISCORD: https://discord.gg/g6ENWebHsE
+  EMAIL: chalwk.dev@gmail.com
+  GITHUB: https://github.com/Chalwk
 
-# ------------------------------------------------------------------------------
-# Build behavior (performance + markdown rendering)
-# ------------------------------------------------------------------------------
-incremental: true # speeds up rebuilds during dev
+markdown: kramdown
+highlighter: rouge
+kramdown:
+  input: GFM
+  hard_wrap: true
+  auto_ids: true
+  syntax_highlighter: rouge
+  syntax_highlighter_opts:
+    default_lang: plaintext
+    guess_lang: false
+    block:
+      line_numbers: false
+  math_engine: mathjax
+  typographic_symbols:
+    mdash: "---"
+    ndash: "--"
+    hellip: "..."
+
+sass:
+  style: compressed
+  sourcemap: never
+
+liquid:
+  strict_filters: true
+
+strict_front_matter: true
+
+catalog:
+  recent_count: 8
+  strict_links: false
+
+# Settings every PWA tool and app inherits. A page overrides any key in its own pwa: front matter.
+pwa:
+  display: standalone
+  theme_color: "#0d6b72"
+  background_color: "#fbfcfd"
+  icons:
+    - src: /assets/img/favicon.svg
+  # Note to self:
+  # iOS ignores manifest icons and needs a PNG here at some point.
+  # apple_touch_icon: /assets/img/apple-touch-icon.png
+  #
+  # Note to self (for a future update)
+  # Files stored for every PWA, on top of the ones each app lists itself.
+  precache: []
 
 exclude:
   - Gemfile
   - Gemfile.lock
-  - node_modules
-  - vendor
   - README.md
+  - CONTEXT.md
   - LICENSE
   - run.bat
+  - vendor
+  - node_modules
+  - .bundle
+  - .gitignore
+  - .jekyll-cache
 
-markdown: kramdown # markdown processor
-kramdown:
-  syntax_highlighter: nil
-  input: GFM
-  hard_wrap: false
-  toc_levels: 2..6
-
-sass:
-  style: compressed # minify CSS output
-  quiet_deps: true
-
-# ------------------------------------------------------------------------------
-# SEO / social metadata (used by jekyll-seo-tag)
-# ------------------------------------------------------------------------------
-title_separator: "|"
-twitter:
-  card: summary_large_image
-
-author:
-  name: Jericho Crosby
-  url: https://github.com/Chalwk
-
-favicon: favicon.ico              # browser tab icon
-
-# ------------------------------------------------------------------------------
-# External links used across layouts/components
-# ------------------------------------------------------------------------------
-links:
-  Community_Discord: https://discord.gg/g6ENWebHsE # Chalwk - Code & Chill
-  CPAS_Discord: https://discord.gg/NsndXgYfxQ
-  SPCLib_Discord: https://discord.gg/D76H7RVPC9
-  Liberty_Discord: https://discord.gg/aQXhJy8UTT
-  Twitch: https://www.twitch.tv/chalwk
-  Email: chalwk.dev@gmail.com
-
-# ------------------------------------------------------------------------------
-# Jekyll plugins
-# ------------------------------------------------------------------------------
-plugins:
-  - jekyll-toc                # auto table of contents generation
-  - jekyll-seo-tag            # SEO tags + OpenGraph metadata
-  - jekyll-sitemap            # auto sitemap.xml generation
-  - jekyll-last-modified-at   # shows last updated timestamps
-  - jekyll-relative-links     # helps resolve internal links safely
-
-# ------------------------------------------------------------------------------
-# Relative link handling
-# ------------------------------------------------------------------------------
-relative_links:
-  enabled: true
-  collections: true
-
-# ------------------------------------------------------------------------------
-# Collections
-# ------------------------------------------------------------------------------
-collections:
-  articles:
-    output: true
-    permalink: /blog/:year/:month/:day/:title/
-
-# ------------------------------------------------------------------------------
-# Default front matter (for the sake of DRY)
-# ------------------------------------------------------------------------------
 defaults:
-
-  # Global defaults (apply to all pages, and posts)
-  - scope:
-      path: ""
-    values:
-      image:
-        path: /assets/images/avatar.png
-        alt: "Jericho Crosby"
-
-  # Blog articles (collections)
-  - scope:
-      path: ""
-      type: articles
-    values:
-      layout: post
-      author: "Jericho Crosby"
-      permalink: /blog/:year/:month/:day/:title/
-      toc: true
-
-  # Blog posts
-  - scope:
-      path: ""
-      type: posts
-    values:
-      layout: post
-      author: "Jericho Crosby"
-      permalink: /blog/:year/:month/:day/:title/
-      toc: true
-
-  # Static pages
-  - scope:
-      path: ""
-      type: pages
-    values:
-      layout: default
-      toc: true
-
-# ------------------------------------------------------------------------------
-# PWA (Progressive Web App) settings
-# ------------------------------------------------------------------------------
-default_icons:
-  - src: "icons/icon-192x192.png"
-    sizes: "192x192"
-    type: "image/png"
-    purpose: "any maskable"
-
-  - src: "icons/icon-512x512.png"
-    sizes: "512x512"
-    type: "image/png"
-    purpose: "any maskable"
-
-default_categories:
-  - accessibility
-  - games
-
-# Files cached for offline support (service worker / PWA behavior)
-default_urls:
-  - "./"
-  - "./index.html"
-  - "./style.css"
-  - "./script.js"
-  - "./manifest.json"
-  - "./icons/icon-192x192.png"
-  - "./icons/icon-512x512.png"
+  - scope: { path: "education" }
+    values: { layout: entry, render_with_liquid: false }
+  - scope: { path: "guides" }
+    values: { layout: entry, render_with_liquid: false }
+  - scope: { path: "journals" }
+    values: { layout: entry, render_with_liquid: false }
+  - scope: { path: "policies" }
+    values: { layout: entry, render_with_liquid: false }

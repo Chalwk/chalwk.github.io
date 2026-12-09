@@ -1,0 +1,40 @@
+---
+css:
+  - /assets/css/core.css
+  - /assets/css/tool.css
+js:
+  - /assets/js/tool.js
+---
+
+<!-- Copyright (c) 2024-2026. Jericho Crosby (Chalwk). All Rights Reserved. -->
+
+<!DOCTYPE html>
+<html lang="{{ site.lang }}">
+
+<head>
+  {% include tool-head.html %}
+</head>
+
+<body class="layout-tool">
+  <div class="progress-bar" aria-hidden="true">
+    <span id="read-progress"></span>
+  </div>
+
+  <header class="bar">
+    <a href="{{ '/' | relative_url }}">Home</a>
+
+    {%- for crumb in page.crumbs %}
+      <a href="{{ crumb.url | relative_url }}">{{ crumb.title }}</a>
+    {%- endfor %}
+  </header>
+
+  <main>
+    {% include tool-header.html %}
+
+    {{ content }}
+  </main>
+
+  {% include tool-foot.html %}
+</body>
+
+</html>

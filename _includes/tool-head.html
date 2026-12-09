@@ -1,0 +1,54 @@
+<!-- Copyright (c) 2024-2026. Jericho Crosby (Chalwk). All Rights Reserved. -->
+
+{%- assign last_char = page.url | slice: -1 -%}
+{%- assign pwa_on = false -%}
+
+{%- if page.pwa and last_char == '/' -%}
+  {%- assign pwa_on = true -%}
+{%- endif -%}
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1{% if page.layout == 'app' %}, viewport-fit=cover{% endif %}">
+<meta name="robots" content="noindex, nofollow">
+
+<title>{{ page.title | escape }}</title>
+
+{%- if page.description and page.description != '' %}
+<meta name="description" content="{{ page.description | escape }}">
+{%- endif %}
+
+<script>
+  try {
+    var t = localStorage.getItem('theme');
+    if (t) document.documentElement.dataset.theme = t;
+  } catch (e) { }
+</script>
+
+{%- if pwa_on %}
+  {%- assign pwa_colour = page.pwa.theme_color | default: site.pwa.theme_color %}
+  {%- assign pwa_touch = page.pwa.apple_touch_icon | default: site.pwa.apple_touch_icon %}
+
+<link rel="manifest" href="{{ page.url | append: 'manifest.json' | relative_url }}">
+
+  {%- if pwa_colour %}
+<meta name="theme-color" content="{{ pwa_colour }}">
+  {%- endif %}
+
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title"
+  content="{{ page.pwa.short_name | default: page.pwa.name | default: page.title | escape }}">
+
+  {%- if pwa_touch %}
+<link rel="apple-touch-icon" href="{{ pwa_touch | relative_url }}">
+  {%- endif %}
+{%- endif %}
+
+{%- for href in layout.css %}
+<link rel="stylesheet" href="{{ href | relative_url }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+{%- endfor %}
+
+{%- for href in page.css %}
+<link rel="stylesheet" href="{{ href | relative_url }}">
+{%- endfor %}

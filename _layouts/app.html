@@ -1,0 +1,41 @@
+---
+css:
+  - /assets/css/core.css
+  - /assets/css/app.css
+js: []
+---
+
+<!-- Copyright (c) 2024-2026. Jericho Crosby (Chalwk). All Rights Reserved. -->
+
+<!DOCTYPE html>
+<html lang="{{ site.lang }}">
+
+<head>
+  {% include tool-head.html %}
+</head>
+
+<body class="layout-app">
+  {%- assign back = page.crumbs | last %}
+
+  <header class="app-bar">
+    <a class="app-back" href="{{ back.url | default: '/tools/' | relative_url }}">
+      {{ back.title | default: 'Web Tools' }}
+    </a>
+
+    <h1 class="app-title">
+      {{ page.heading | default: page.title | escape }}
+    </h1>
+
+    <button class="btn btn-small" type="button" data-pwa-install hidden>
+      Install
+    </button>
+  </header>
+
+  <main class="app-main">
+    {{ content }}
+  </main>
+
+  {% include tool-foot.html %}
+</body>
+
+</html>

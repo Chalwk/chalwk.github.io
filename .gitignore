@@ -1,6 +1,7 @@
 .idea/
 .iml
-_site/
 .jekyll-cache/
-vendor/
+_site/
 /.jekyll-metadata
+vendor/
+CONTEXT.md

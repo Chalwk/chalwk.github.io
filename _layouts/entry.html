@@ -1,0 +1,87 @@
+---
+layout: default
+---
+
+<!-- Copyright (c) 2024-2026. Jericho Crosby (Chalwk). All Rights Reserved. -->
+
+<article class="entry-page">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol>
+      <li>
+        <a href="{{ '/' | relative_url }}">Home</a>
+      </li>
+
+      {%- for c in page.crumbs -%}
+        <li>
+          <a href="{{ c.url | relative_url }}">{{ c.title }}</a>
+        </li>
+      {%- endfor -%}
+    </ol>
+  </nav>
+
+  <header class="page-head">
+    <h1>{{ page.title }}</h1>
+
+    {%- if page.description and page.description != '' %}
+      <p class="lede">{{ page.description }}</p>
+    {%- endif %}
+
+    <dl class="meta">
+      {%- if page.created_iso %}
+        <div>
+          <dt>Created</dt>
+          <dd>
+            <time datetime="{{ page.created_iso }}">{{ page.created_display }}</time>
+          </dd>
+        </div>
+      {%- endif -%}
+
+      {%- if page.updated_iso and page.updated_iso != page.created_iso %}
+        <div>
+          <dt>Updated</dt>
+          <dd>
+            <time datetime="{{ page.updated_iso }}">{{ page.updated_display }}</time>
+          </dd>
+        </div>
+      {%- endif %}
+    </dl>
+  </header>
+
+  {%- assign toc = content | toc_headings -%}
+
+  {%- if toc.size > 2 %}
+    <details class="toc">
+      <summary>On this page</summary>
+
+      <ol>
+        {%- for h in toc -%}
+          <li class="l{{ h.level }}">
+            <a href="#{{ h.id }}">{{ h.text | escape }}</a>
+          </li>
+        {%- endfor -%}
+      </ol>
+    </details>
+  {%- endif %}
+
+  <div class="prose">
+    {{ content }}
+  </div>
+
+  {%- if page.newer or page.older %}
+    <nav class="pager" aria-label="Journal navigation">
+      {%- if page.older %}
+        <a class="older" rel="prev" href="{{ page.older.url | relative_url }}">
+          <span>Older entry</span>
+          {{ page.older.title }}
+        </a>
+      {%- endif -%}
+
+      {%- if page.newer %}
+        <a class="newer" rel="next" href="{{ page.newer.url | relative_url }}">
+          <span>Newer entry</span>
+          {{ page.newer.title }}
+        </a>
+      {%- endif %}
+    </nav>
+  {%- endif %}
+</article>

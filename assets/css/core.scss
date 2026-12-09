@@ -1,0 +1,215 @@
+---
+---
+
+// Copyright (c) 2024-2026. Jericho Crosby (Chalwk). All Rights Reserved.
+//
+// Core styles for every tool and app page.
+
+@mixin light-tokens {
+  color-scheme: light;
+  --rail: #e6eaee;
+  --paper: #fbfcfd;
+  --field: #fff;
+  --ink: #16202a;
+  --muted: #55616d;
+  --line: #cfd6dd;
+  --accent: #0d6b72;
+  --on-accent: #fff;
+  --tab: #3a55c4;
+  --on-tab: #fff;
+  --code: #eef1f5;
+  --glass: rgba(251, 252, 253, .92);
+  --warn: #b45309;
+  --on-warn: #fff;
+  --bad: #b91c1c;
+  --on-bad: #fff;
+}
+
+@mixin dark-tokens {
+  color-scheme: dark;
+  --rail: #131a21;
+  --paper: #161d25;
+  --field: #1b232c;
+  --ink: #e6ebf0;
+  --muted: #9aa6b2;
+  --line: #2a3541;
+  --accent: #5cc3cb;
+  --on-accent: #0b1418;
+  --tab: #7f9bff;
+  --on-tab: #0b1418;
+  --code: #1a222b;
+  --glass: rgba(22, 29, 37, .92);
+  --warn: #f2a93b;
+  --on-warn: #1a1204;
+  --bad: #f58b8b;
+  --on-bad: #1c0a0a;
+}
+
+:root {
+  @include light-tokens;
+  --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, Menlo, monospace;
+}
+
+:root[data-theme="dark"] {
+  @include dark-tokens;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    @include dark-tokens;
+  }
+}
+
+@media print {
+  :root:root:root {
+    @include light-tokens;
+  }
+}
+
+// Reset and page basics
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1rem/1.6 var(--sans);
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: .18em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.foot {
+  padding: 1.2rem 1.5rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .88rem;
+}
+
+.foot p {
+  margin: 0;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field);
+}
+
+.card-header {
+  padding: .7rem 1rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: .95rem;
+  font-weight: 600;
+}
+
+.card-header-info {
+  background: var(--tab);
+  color: var(--on-tab);
+}
+
+.card-header-warning {
+  background: var(--warn);
+  color: var(--on-warn);
+}
+
+.card-header-danger {
+  background: var(--bad);
+  color: var(--on-bad);
+}
+
+.card-body {
+  flex: 1;
+  padding: 1rem 1.1rem 1.1rem;
+}
+
+.card-body>*:last-child {
+  margin-bottom: 0;
+}
+
+.note-box,
+.warning-box {
+  margin: 1.25rem 0;
+  padding: .8rem 1rem;
+  border-left: 4px solid;
+  border-radius: 6px;
+  font-size: .95rem;
+  line-height: 1.6;
+}
+
+.note-box {
+  background: rgba(245, 158, 11, .1);
+  border-color: var(--warn);
+}
+
+.warning-box {
+  background: rgba(239, 68, 68, .1);
+  border-color: var(--bad);
+}
+
+.page-btn,
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .6rem 1.2rem;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.page-btn:hover,
+.btn:hover {
+  opacity: .88;
+}
+
+.page-btn-outline {
+  background: transparent;
+  color: var(--accent);
+}
+
+.page-btn-outline:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+  opacity: 1;
+}
+
+.btn-small {
+  margin-top: .5rem;
+  padding: .35rem .85rem;
+  font-size: .85rem;
+}

@@ -1,0 +1,18 @@
+<!-- Copyright (c) 2024-2026. Jericho Crosby (Chalwk). All Rights Reserved. -->
+
+<footer class="foot">
+  <p>Copyright © 2024-2026. Jericho Crosby. All Rights Reserved.</p>
+</footer>
+
+{%- for src in layout.js %}
+<script src="{{ src | relative_url }}" defer></script>
+{%- endfor %}
+
+{%- if pwa_on %}
+<script src="{{ '/assets/js/pwa.js' | relative_url }}" data-sw="{{ page.url | append: 'sw.js' | relative_url }}"
+  data-scope="{{ page.url | relative_url }}" defer></script>
+{%- endif %}
+
+{%- for src in page.js %}
+<script src="{{ src | relative_url }}" defer></script>
+{%- endfor %}
