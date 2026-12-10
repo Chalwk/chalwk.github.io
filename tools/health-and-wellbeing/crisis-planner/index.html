@@ -1,0 +1,3384 @@
+---
+layout: app
+title: "Crisis Planner (app)"
+heading: "Crisis Planner"
+description: "Customizable mental health crisis plan and handover sheet generator"
+permalink: /tools/health-and-wellbeing/crisis-planner/
+pwa: true
+---
+
+<!-- Copyright (c) 2024-2026. Jericho Crosby (Chalwk). All Rights Reserved. -->
+
+<style>
+    :root {
+        --rail: #e6eaee;
+        --paper: #fbfcfd;
+        --field: #fff;
+        --ink: #16202a;
+        --muted: #55616d;
+        --line: #cfd6dd;
+        --accent: #0d6b72;
+        --on-accent: #fff;
+        --tab: #3a55c4;
+        --on-tab: #fff;
+        --code: #eef1f5;
+        --warn: #b45309;
+        --on-warn: #fff;
+        --bad: #b91c1c;
+        --on-bad: #fff;
+        --success: #0f8a5f;
+
+        --radius: 8px;
+        --radius-sm: 6px;
+        --radius-lg: 10px;
+        --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+        --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+        --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, Menlo, monospace;
+
+        --primary: var(--accent);
+        --primary-dark: #095156;
+        --dark: var(--ink);
+        --gray: var(--muted);
+        --gray-light: var(--line);
+        --gray-dark: var(--ink);
+        --light: var(--code);
+        --white: var(--field);
+        --bg: var(--rail);
+        --bg-soft: var(--code);
+        --font-mono: var(--mono);
+        --level-early: var(--accent);
+        --level-mild: var(--warn);
+        --level-moderate: #c2410c;
+        --level-severe: var(--bad);
+        --warning-bg: color-mix(in srgb, var(--warn) 10%, var(--field));
+        --warning-border: color-mix(in srgb, var(--warn) 40%, var(--line));
+        --focus: 2px solid var(--accent);
+        --spacing-compact: 0.75rem;
+    }
+
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    *:focus-visible {
+        outline: var(--focus);
+        outline-offset: 2px;
+        border-radius: 2px;
+    }
+
+    body {
+        background: var(--bg);
+        color: var(--dark);
+        font-family: var(--sans);
+        line-height: 1.5;
+        margin: 0;
+    }
+
+    .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    .planner-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .planner-head-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+
+    .last-saved {
+        font-size: 0.78rem;
+        color: var(--gray);
+        font-family: var(--font-mono);
+    }
+
+    .segmented {
+        display: flex;
+        border: 1px solid var(--gray-light);
+        border-radius: var(--radius);
+        overflow: hidden;
+    }
+
+    .segmented-btn {
+        background: var(--white);
+        border: none;
+        border-left: 1px solid var(--gray-light);
+        padding: 0.35rem 0.7rem;
+        font-size: 0.8rem;
+        cursor: pointer;
+        color: var(--dark);
+        font-family: inherit;
+    }
+
+    .segmented-btn:first-child {
+        border-left: none;
+    }
+
+    .segmented-btn.active {
+        background: var(--primary);
+        color: var(--on-accent);
+    }
+
+    .segmented-btn:hover:not(.active) {
+        background: var(--bg-soft);
+    }
+
+    .disclaimer {
+        background-color: var(--code);
+        border-left: 4px solid var(--accent);
+        padding: 0.6rem 1rem;
+        margin: 0.75rem 0;
+        border-radius: var(--radius);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 0.9rem;
+        color: var(--ink);
+    }
+
+    .disclaimer i {
+        font-size: 1.3rem;
+        color: var(--accent);
+    }
+
+    .resources-combined {
+        margin: 0.75rem 0;
+    }
+
+    .resources-header {
+        background: var(--warning-bg);
+        border-left: 4px solid var(--level-severe);
+        border-radius: var(--radius);
+        padding: 0.6rem 0.9rem;
+        font-weight: 600;
+        color: var(--level-severe);
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+    }
+
+    .resources-header span {
+        color: var(--level-severe);
+    }
+
+    .resources-header .collapse-hint {
+        margin-left: auto;
+        font-size: 0.72rem;
+        font-weight: 400;
+        color: var(--gray);
+        text-transform: lowercase;
+        letter-spacing: 0.3px;
+    }
+
+    .resources-header:hover {
+        filter: brightness(0.98);
+    }
+
+    .resources-tabs {
+        display: flex;
+        gap: 0.25rem;
+        flex-wrap: wrap;
+        margin: 0.5rem 0 0.6rem;
+        border-bottom: 1px solid var(--gray-light);
+        padding-bottom: 0;
+    }
+
+    .tab-btn {
+        background: transparent;
+        border: none;
+        padding: 0.45rem 0.9rem;
+        font-size: 0.85rem;
+        color: var(--gray);
+        cursor: pointer;
+        border-bottom: 3px solid transparent;
+        margin-bottom: -1px;
+        border-radius: var(--radius) var(--radius) 0 0;
+        font-family: inherit;
+    }
+
+    .tab-btn:hover {
+        color: var(--primary);
+        background: var(--bg-soft);
+    }
+
+    .tab-btn.active {
+        color: var(--primary);
+        border-bottom-color: var(--primary);
+        font-weight: 600;
+    }
+
+    .tab-panel {
+        padding: 0.3rem 0 0;
+    }
+
+    .tab-panel[hidden] {
+        display: none;
+    }
+
+    .crisis-resources-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.35rem 1rem;
+        font-size: 0.88rem;
+        color: var(--dark);
+    }
+
+    .crisis-resources-list li {
+        line-height: 1.5;
+    }
+
+    .crisis-service {
+        font-weight: 600;
+    }
+
+    .crisis-resources-list a {
+        color: var(--level-severe);
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .crisis-resources-list a:hover {
+        text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+        .crisis-resources-list {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .voice-tracker-layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        padding: 1rem 0;
+    }
+
+    @media (max-width: 780px) {
+        .voice-tracker-layout {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+    }
+
+    .left-column,
+    .right-column {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .section-title {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0.5rem 0 0.2rem;
+        color: var(--dark);
+    }
+
+    .section-hint {
+        font-size: 0.8rem;
+        color: var(--gray);
+        margin: 0 0 0.6rem;
+    }
+
+    .input-group {
+        margin-bottom: 0.75rem;
+    }
+
+    .input-label {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+        font-weight: 500;
+        color: var(--dark);
+        font-size: 0.9rem;
+    }
+
+    .input-label span {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .input-label-static {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-weight: 500;
+        color: var(--dark);
+        font-size: 0.9rem;
+        margin-bottom: 0.3rem;
+    }
+
+    .notes-textarea,
+    .text-input {
+        padding: 0.5rem 0.6rem;
+        border: 1px solid var(--gray-light);
+        border-radius: var(--radius);
+        font-family: var(--font-mono);
+        font-size: 0.9rem;
+        background: var(--white);
+        color: var(--dark);
+        transition: 0.15s;
+        width: 100%;
+    }
+
+    .notes-textarea {
+        resize: vertical;
+    }
+
+    .notes-textarea:focus,
+    .text-input:focus {
+        outline: var(--focus);
+        border-color: transparent;
+    }
+
+    .button-group {
+        display: flex;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+        margin: 1rem 0 0.5rem;
+    }
+
+    .btn {
+        padding: 0.5rem 1rem;
+        font-size: 0.9rem;
+    }
+
+    .btn-danger {
+        background: #b91c1c;
+        color: #fff;
+        border: none;
+        cursor: pointer;
+        border-radius: var(--radius);
+    }
+
+    .btn-danger:hover {
+        background: #991b1b;
+    }
+
+    .btn-outline-danger {
+        background: transparent;
+        color: var(--bad);
+        border: 1px solid var(--bad);
+        border-radius: var(--radius);
+        padding: 0.35rem 0.9rem;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: 0.15s;
+    }
+
+    .btn-outline-danger:hover {
+        background: var(--bad);
+        color: var(--on-bad);
+    }
+
+    .btn-outline-danger i {
+        margin-right: 0.3rem;
+    }
+
+    .reset-note {
+        font-size: 0.75rem;
+        color: var(--gray);
+        margin-left: 0.5rem;
+    }
+
+    .empty-message {
+        text-align: center;
+        color: var(--gray);
+        padding: 1.2rem 0;
+        font-style: italic;
+        font-size: 0.88rem;
+    }
+
+    .empty-message.small {
+        padding: 0.6rem 0;
+        font-size: 0.8rem;
+    }
+
+    hr {
+        border: none;
+        border-top: 1px dashed var(--gray-light);
+        margin: 0.75rem 0;
+    }
+
+    .toast {
+        visibility: hidden;
+        min-width: 180px;
+        background-color: var(--ink);
+        color: var(--paper);
+        text-align: center;
+        border-radius: var(--radius);
+        padding: 8px 14px;
+        position: fixed;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 3000;
+        opacity: 0;
+        transition: opacity 0.25s, visibility 0.25s, transform 0.25s;
+        font-size: 0.85rem;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+    }
+
+    .toast.show {
+        visibility: visible;
+        opacity: 1;
+        transform: translateX(-50%) translateY(-4px);
+    }
+
+    .toast.toast-error {
+        background: var(--bad);
+        color: var(--on-bad);
+    }
+
+    .toast-with-action {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        min-width: 260px;
+        justify-content: space-between;
+    }
+
+    .toast-action {
+        background: transparent;
+        border: 1px solid var(--paper);
+        color: var(--paper);
+        padding: 0.2rem 0.7rem;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .toast-action:hover {
+        background: var(--paper);
+        color: var(--ink);
+    }
+
+    .modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.55);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 2000;
+        padding: 1rem;
+        box-sizing: border-box;
+    }
+
+    body.modal-open {
+        overflow: hidden;
+    }
+
+    .modal-content {
+        background: var(--field);
+        color: var(--dark);
+        padding: 18px;
+        border-radius: var(--radius-lg);
+        max-width: 600px;
+        width: 100%;
+        max-height: 88vh;
+        overflow-y: auto;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        font-size: 0.9rem;
+        position: relative;
+        border: 1px solid var(--line);
+    }
+
+    .close-modal {
+        position: absolute;
+        top: 8px;
+        right: 14px;
+        font-size: 1.6rem;
+        cursor: pointer;
+        line-height: 1;
+        color: var(--gray);
+        padding: 4px;
+        border-radius: 4px;
+    }
+
+    .close-modal:hover,
+    .close-modal:focus-visible {
+        color: var(--level-severe);
+    }
+
+    .collapse-header {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        padding: 0.35rem 0.15rem;
+        user-select: none;
+        font-weight: 500;
+        color: var(--dark);
+        border-radius: 4px;
+        transition: background 0.12s;
+    }
+
+    .collapse-header .collapse-icon {
+        font-size: 0.9rem;
+        color: var(--primary);
+    }
+
+    .collapse-header:hover {
+        background: var(--bg-soft);
+    }
+
+    .collapse-content {
+        margin-left: 1.6rem;
+        padding-left: 0.6rem;
+        border-left: 2px dashed var(--gray-light);
+        padding-top: 0.4rem;
+        padding-bottom: 0.4rem;
+    }
+
+    .level-header {
+        border-left: 4px solid var(--gray-light);
+        padding-left: 0.6rem;
+        border-radius: 4px;
+    }
+
+    .level-early {
+        border-left-color: var(--level-early);
+    }
+
+    .level-mild {
+        border-left-color: var(--level-mild);
+    }
+
+    .level-moderate {
+        border-left-color: var(--level-moderate);
+    }
+
+    .level-severe {
+        border-left-color: var(--level-severe);
+    }
+
+    .level-severe .collapse-icon {
+        color: var(--level-severe);
+    }
+
+    .level-count {
+        margin-left: auto;
+        font-size: 0.75rem;
+        font-family: var(--font-mono);
+        color: var(--gray);
+        background: var(--light);
+        padding: 0.1rem 0.5rem;
+        border-radius: 1rem;
+        border: 1px solid var(--gray-light);
+    }
+
+    .plan-items {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .plan-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: var(--white);
+        border: 1px solid var(--gray-light);
+        border-radius: var(--radius);
+        padding: 0.45rem 0.55rem;
+        font-size: 0.9rem;
+    }
+
+    .plan-item.checked {
+        background: color-mix(in srgb, var(--success) 12%, var(--field));
+        border-color: color-mix(in srgb, var(--success) 30%, var(--line));
+    }
+
+    .plan-item.checked .plan-item-text {
+        text-decoration: line-through;
+        color: var(--gray);
+    }
+
+    .plan-item-checkbox {
+        width: 1rem;
+        height: 1rem;
+        accent-color: var(--primary);
+        flex-shrink: 0;
+        cursor: pointer;
+    }
+
+    .plan-item-text {
+        flex: 1;
+        word-break: break-word;
+    }
+
+    .plan-item-edit-input {
+        flex: 1;
+        padding: 0.25rem 0.4rem;
+        border: 1px solid var(--primary);
+        border-radius: var(--radius);
+        font-size: 0.9rem;
+        font-family: inherit;
+        background: var(--white);
+        color: var(--dark);
+    }
+
+    .plan-item-actions {
+        display: flex;
+        gap: 0.3rem;
+        flex-shrink: 0;
+    }
+
+    .plan-item-actions button {
+        background: none;
+        border: none;
+        color: var(--muted);
+        cursor: pointer;
+        font-size: 0.85rem;
+        padding: 0.2rem 0.35rem;
+        border-radius: 4px;
+    }
+
+    .plan-item-actions .edit-item-btn:hover {
+        color: var(--primary);
+        background: var(--bg-soft);
+    }
+
+    .plan-item-actions .delete-item-btn:hover {
+        color: var(--level-severe);
+        background: var(--bg-soft);
+    }
+
+    .add-item-row {
+        display: flex;
+        gap: 0.5rem;
+        align-items: stretch;
+        flex-wrap: wrap;
+        margin-top: 0.3rem;
+    }
+
+    .add-item-row .add-item-input {
+        flex: 2;
+        min-width: 140px;
+    }
+
+    .suggestion-chips {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.4rem;
+        margin: 0.4rem 0 0.6rem;
+    }
+
+    .suggestion-label {
+        font-size: 0.75rem;
+        color: var(--gray);
+        margin-right: 0.15rem;
+    }
+
+    .suggestion-chip {
+        background: var(--white);
+        border: 1px dashed var(--primary);
+        color: var(--primary);
+        border-radius: 1rem;
+        padding: 0.25rem 0.7rem;
+        font-size: 0.78rem;
+        cursor: pointer;
+        transition: 0.15s;
+        font-family: inherit;
+    }
+
+    .suggestion-chip:hover,
+    .suggestion-chip:focus-visible {
+        background: var(--primary);
+        color: var(--on-accent);
+    }
+
+    .suggestion-chip::before {
+        content: "+ ";
+    }
+
+    .reasons-pinned {
+        background: color-mix(in srgb, var(--warn) 12%, var(--field));
+        border: 1px solid var(--warn);
+        border-left: 4px solid var(--warn);
+        border-radius: var(--radius-lg);
+        padding: 0.7rem 0.9rem;
+        margin: 0.6rem 0 0.75rem;
+    }
+
+    .reasons-pinned-head {
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--warn);
+        margin-bottom: 0.3rem;
+    }
+
+    .reasons-pinned-body {
+        color: var(--dark);
+        font-size: 0.9rem;
+        white-space: pre-wrap;
+        line-height: 1.5;
+    }
+
+    .mood-check {
+        background: var(--bg-soft);
+        border: 1px solid var(--gray-light);
+        border-radius: var(--radius-lg);
+        padding: 0.7rem 0.9rem;
+        margin: 0.6rem 0 0.75rem;
+    }
+
+    .mood-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.85rem;
+        margin-bottom: 0.4rem;
+        color: var(--dark);
+    }
+
+    .mood-label {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .mood-value {
+        font-family: var(--font-mono);
+        font-weight: 700;
+        color: var(--primary);
+        font-size: 1rem;
+    }
+
+    #moodSlider {
+        width: 100%;
+        accent-color: var(--primary);
+    }
+
+    .mood-scale {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.72rem;
+        color: var(--gray);
+        margin-top: 0.15rem;
+    }
+
+    .mood-history {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.3rem;
+        margin-top: 0.4rem;
+    }
+
+    .mood-chip {
+        font-size: 0.7rem;
+        padding: 0.12rem 0.45rem;
+        border-radius: 1rem;
+        background: var(--white);
+        border: 1px solid var(--gray-light);
+        color: var(--gray);
+        font-family: var(--font-mono);
+    }
+
+    .mood-chip.mood-low {
+        border-color: var(--bad);
+        color: var(--bad);
+    }
+
+    .mood-chip.mood-mid {
+        border-color: var(--warn);
+        color: var(--warn);
+    }
+
+    .mood-chip.mood-high {
+        border-color: var(--success);
+        color: var(--success);
+    }
+
+    .contacts-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        margin: 0.4rem 0 0.5rem;
+    }
+
+    .contact-row {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: var(--white);
+        border: 1px solid var(--gray-light);
+        border-radius: var(--radius);
+        padding: 0.45rem 0.6rem;
+    }
+
+    .contact-info {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 0.05rem;
+        min-width: 0;
+    }
+
+    .contact-name {
+        font-weight: 600;
+        color: var(--dark);
+    }
+
+    .contact-rel {
+        font-size: 0.75rem;
+        color: var(--gray);
+    }
+
+    .contact-phone {
+        font-size: 0.8rem;
+        font-family: var(--font-mono);
+        color: var(--dark);
+    }
+
+    .contact-actions {
+        display: flex;
+        gap: 0.25rem;
+        flex-shrink: 0;
+    }
+
+    .contact-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2rem;
+        height: 2rem;
+        border-radius: 50%;
+        border: 1px solid var(--gray-light);
+        background: var(--bg-soft);
+        color: var(--gray);
+        cursor: pointer;
+        text-decoration: none;
+        font-size: 0.85rem;
+        transition: 0.15s;
+    }
+
+    .contact-btn:hover {
+        color: var(--on-accent);
+    }
+
+    .contact-call:hover {
+        background: var(--success);
+        border-color: var(--success);
+    }
+
+    .contact-sms:hover {
+        background: var(--primary);
+        border-color: var(--primary);
+    }
+
+    .contact-edit:hover {
+        background: var(--gray-dark);
+        border-color: var(--gray-dark);
+        color: var(--paper);
+    }
+
+    .contact-del:hover {
+        background: var(--level-severe);
+        border-color: var(--level-severe);
+    }
+
+    .contact-add-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr auto;
+        gap: 0.4rem;
+        align-items: stretch;
+    }
+
+    @media (max-width: 620px) {
+        .contact-add-row {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .btn-grounding {
+        background: color-mix(in srgb, var(--success) 10%, var(--field));
+        border: 1px solid color-mix(in srgb, var(--success) 30%, var(--line));
+        color: var(--success);
+        width: 100%;
+        justify-content: center;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.55rem 1rem;
+        cursor: pointer;
+        border-radius: var(--radius);
+        font-family: inherit;
+        font-size: 0.9rem;
+    }
+
+    .btn-grounding:hover {
+        background: color-mix(in srgb, var(--success) 18%, var(--field));
+    }
+
+    .grounding-block {
+        margin: 0.75rem 0;
+    }
+
+    .grounding-steps {
+        margin: 0.3rem 0 0 1.2rem;
+        padding: 0;
+        color: var(--dark);
+    }
+
+    .grounding-steps li {
+        margin-bottom: 0.35rem;
+    }
+
+    .breathing-technique-picker {
+        display: flex;
+        gap: 0;
+        border: 1px solid var(--gray-light);
+        border-radius: var(--radius);
+        overflow: hidden;
+        width: fit-content;
+        margin: 0 auto 0.5rem;
+    }
+
+    .breathing-technique-picker .segmented-btn {
+        font-size: 0.78rem;
+        padding: 0.35rem 0.7rem;
+    }
+
+    .breathing-pacer {
+        display: flex;
+        justify-content: center;
+        padding: 1rem 0;
+    }
+
+    .breathing-circle {
+        width: 9rem;
+        height: 9rem;
+        border-radius: 50%;
+        background: radial-gradient(circle, color-mix(in srgb, var(--accent) 45%, var(--paper)), var(--accent));
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: var(--on-accent);
+        font-weight: 600;
+        font-size: 0.9rem;
+        text-align: center;
+        transform: scale(0.8);
+        transition: transform 4s ease-in-out;
+        position: relative;
+    }
+
+    .breathing-circle.inhale {
+        transform: scale(1.15);
+    }
+
+    .breathing-circle.exhale {
+        transform: scale(0.8);
+    }
+
+    .breathing-count {
+        font-size: 0.75rem;
+        opacity: 0.85;
+        font-weight: 400;
+        margin-top: 0.15rem;
+    }
+
+    .emergency-help-button {
+        position: static;
+        width: 100%;
+        margin: 0 0 1rem;
+        background: var(--bad);
+        color: var(--on-bad);
+        border: none;
+        border-radius: 2rem;
+        padding: 0.7rem 1.1rem;
+        font-weight: 700;
+        font-size: 0.9rem;
+        cursor: pointer;
+        box-shadow: 0 6px 20px rgba(185, 28, 28, 0.45);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        transition: transform 0.15s, box-shadow 0.15s;
+        animation: emergencyPulse 2.4s ease-in-out infinite;
+        font-family: inherit;
+    }
+
+    .emergency-help-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 26px rgba(185, 28, 28, 0.55);
+    }
+
+    @keyframes emergencyPulse {
+
+        0%,
+        100% {
+            box-shadow: 0 6px 20px rgba(185, 28, 28, 0.45);
+        }
+
+        50% {
+            box-shadow: 0 6px 26px rgba(185, 28, 28, 0.8);
+        }
+    }
+
+    @media (max-width: 600px) {
+        .emergency-help-button {
+            padding: 0.65rem 0.9rem;
+            font-size: 0.8rem;
+        }
+    }
+
+    .emergency-modal-content {
+        max-width: 560px;
+    }
+
+    .emergency-call-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 0.55rem;
+        margin: 0.75rem 0;
+    }
+
+    @media (max-width: 560px) {
+        .emergency-call-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .emergency-call {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.15rem;
+        padding: 0.9rem 0.5rem;
+        border-radius: var(--radius-lg);
+        text-decoration: none;
+        color: #fff;
+        text-align: center;
+        font-weight: 700;
+        transition: transform 0.12s, filter 0.12s;
+        border: 2px solid transparent;
+    }
+
+    .emergency-call:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.08);
+    }
+
+    .emergency-call i {
+        font-size: 1.4rem;
+        margin-bottom: 0.15rem;
+    }
+
+    .emergency-call-label {
+        font-size: 0.95rem;
+    }
+
+    .emergency-call-sub {
+        font-size: 0.7rem;
+        opacity: 0.9;
+        font-weight: 400;
+    }
+
+    .emergency-call-111 {
+        background: var(--bad);
+        color: var(--on-bad);
+    }
+
+    .emergency-call-1737 {
+        background: var(--accent);
+        color: var(--on-accent);
+    }
+
+    .emergency-call-tautoko {
+        background: var(--tab);
+        color: var(--on-tab);
+    }
+
+    .emergency-section-title {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--gray);
+        font-weight: 700;
+        margin: 0.6rem 0 0.35rem;
+    }
+
+    .emergency-contacts {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+    }
+
+    .emergency-contact-btn {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        background: var(--bg-soft);
+        border: 1px solid var(--gray-light);
+        border-radius: var(--radius);
+        padding: 0.55rem 0.75rem;
+        text-decoration: none;
+        color: var(--dark);
+        transition: 0.12s;
+    }
+
+    .emergency-contact-btn:hover {
+        border-color: var(--primary);
+        background: var(--white);
+    }
+
+    .emergency-contact-icon {
+        width: 2.1rem;
+        height: 2.1rem;
+        border-radius: 50%;
+        background: var(--primary);
+        color: var(--on-accent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .emergency-contact-info {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .emergency-contact-name {
+        font-weight: 600;
+    }
+
+    .emergency-contact-rel {
+        font-size: 0.75rem;
+        color: var(--gray);
+    }
+
+    .emergency-reasons {
+        background: color-mix(in srgb, var(--warn) 12%, var(--field));
+        border-radius: var(--radius-lg);
+        padding: 0.7rem 0.9rem;
+        margin: 0.6rem 0;
+        border-left: 4px solid var(--warn);
+    }
+
+    .emergency-reasons-body {
+        color: var(--dark);
+        white-space: pre-wrap;
+        line-height: 1.5;
+        font-size: 0.9rem;
+    }
+
+    #summaryOutput {
+        background: var(--bg-soft);
+        border-radius: var(--radius);
+        padding: 1rem;
+        font-family: var(--sans);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        color: var(--dark);
+        max-height: 400px;
+        overflow-y: auto;
+        margin-top: 10px;
+    }
+
+    .summary-section {
+        margin-bottom: 0.75rem;
+        padding: 0.4rem 0;
+        border-bottom: 1px solid var(--gray-light);
+    }
+
+    .summary-section:last-child {
+        border-bottom: none;
+    }
+
+    .summary-section strong {
+        display: block;
+        font-size: 0.95rem;
+        color: var(--primary);
+        margin-bottom: 0.2rem;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .summary-level {
+        display: inline-block;
+        font-weight: 600;
+        color: var(--dark);
+        margin-top: 0.3rem;
+    }
+
+    .summary-list {
+        margin: 0.2rem 0 0.4rem 1.2rem;
+        padding: 0;
+        list-style-type: disc;
+    }
+
+    .summary-list li {
+        margin-bottom: 0.15rem;
+        line-height: 1.4;
+    }
+
+    .summary-empty {
+        color: var(--gray);
+        font-style: italic;
+        font-size: 0.85rem;
+    }
+
+    .summary-text {
+        white-space: pre-wrap;
+        background: var(--white);
+        padding: 0.4rem 0.6rem;
+        border-radius: 4px;
+        margin: 0.2rem 0 0.4rem;
+        font-family: var(--font-mono);
+        font-size: 0.83rem;
+        border-left: 3px solid var(--primary);
+    }
+
+    .summary-divider {
+        border: none;
+        border-top: 1px dashed var(--gray-light);
+        margin: 0.5rem 0;
+    }
+
+    .shortcuts-list {
+        list-style: none;
+        padding: 0;
+        margin: 0.5rem 0;
+    }
+
+    .shortcuts-list li {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.35rem 0;
+        border-bottom: 1px dashed var(--gray-light);
+        font-size: 0.9rem;
+    }
+
+    .shortcuts-list li:last-child {
+        border-bottom: none;
+    }
+
+    .shortcuts-list kbd {
+        background: var(--bg-soft);
+        border: 1px solid var(--gray-light);
+        padding: 0.15rem 0.5rem;
+        border-radius: 4px;
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        min-width: 1.6rem;
+        text-align: center;
+    }
+
+    .shortcuts-list span {
+        color: var(--dark);
+    }
+
+    #printArea {
+        display: none;
+    }
+
+    @media print {
+        body * {
+            visibility: hidden !important;
+        }
+
+        #appRoot {
+            display: none !important;
+        }
+
+        #printArea,
+        #printArea * {
+            visibility: visible !important;
+        }
+
+        #printArea {
+            display: block !important;
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            padding: 1rem;
+            color: #000;
+            background: #fff;
+            font-family: var(--sans);
+        }
+
+        #printArea h1 {
+            font-size: 1.4rem;
+            margin-bottom: 0.25rem;
+        }
+
+        #printArea h2 {
+            font-size: 1.05rem;
+            margin: 0.9rem 0 0.3rem;
+            border-bottom: 1px solid #000;
+        }
+
+        body.printing-pocket #printArea {
+            padding: 0;
+        }
+
+        .pocket-card {
+            width: 8.5cm;
+            height: 5.4cm;
+            padding: 0.4cm;
+            border: 1.5px solid #000;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 8.5pt;
+            line-height: 1.3;
+            page-break-inside: avoid;
+        }
+
+        .pocket-card-head {
+            font-size: 10pt;
+            border-bottom: 1px solid #000;
+            padding-bottom: 2px;
+            margin-bottom: 4px;
+        }
+
+        .pocket-card-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2px 6px;
+            margin-bottom: 4px;
+        }
+
+        .pocket-card-cell span {
+            display: block;
+            font-size: 6.5pt;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .pocket-card-cell strong {
+            font-size: 9pt;
+        }
+
+        .pocket-card-section {
+            margin-top: 3px;
+        }
+
+        .pocket-card-section ul {
+            margin: 1px 0 0 12px;
+            padding: 0;
+        }
+
+        .pocket-card-foot {
+            font-size: 6pt;
+            margin-top: 3px;
+            color: #444;
+        }
+    }
+</style>
+
+<div id="appRoot">
+    <button class="emergency-help-button" id="emergencyHelpButton" type="button" aria-label="Open emergency help panel">
+        <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
+        <span>I need help now</span>
+    </button>
+    <div class="app-grid app-margin-top">
+        <section class="panel">
+            <div class="panel-head planner-head">
+                <h2><i class="fas fa-life-ring" aria-hidden="true"></i> Crisis Planner</h2>
+                <div class="planner-head-actions">
+                    <span class="last-saved" id="lastSavedIndicator" aria-live="polite"></span>
+                </div>
+            </div>
+
+            <div class="disclaimer">
+                <i class="fas fa-circle-info" aria-hidden="true"></i>
+                <span>Build a personal crisis plan you can lean on when things get hard.
+                    All data stays <strong>only on your device</strong> (browser storage).
+                    Nothing is sent to any server. This is not a substitute for professional
+                    care - if you are in immediate danger, call emergency services.</span>
+            </div>
+
+            <div class="input-group collapse-section resources-combined">
+                <div class="collapse-header resources-header" data-target="resourcesContent" role="button" tabindex="0"
+                    aria-expanded="false" aria-controls="resourcesContent">
+                    <i class="fas fa-chevron-right collapse-icon" id="resourcesIcon" aria-hidden="true"></i>
+                    <span><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> Crisis &amp; support
+                        resources (New Zealand)</span>
+                    <span class="collapse-hint">tap to expand</span>
+                    <label for="resourcesToggle" class="sr-only"></label>
+                    <input id="resourcesToggle" style="display: none;" type="checkbox">
+                </div>
+                <div class="collapse-content" id="resourcesContent" style="display: none;" role="region"
+                    aria-label="Crisis and support resources">
+                    <p class="section-hint">If you're feeling unsafe, in crisis, or experiencing thoughts of
+                        self-harm or suicide, please reach out immediately. All numbers are free to call from
+                        NZ phones.</p>
+
+                    <div class="resources-tabs" role="tablist" aria-label="Resource categories">
+                        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="emergency"
+                            id="tab-emergency" aria-controls="panel-emergency">Emergency</button>
+                        <button class="tab-btn" role="tab" aria-selected="false" data-tab="regional" id="tab-regional"
+                            aria-controls="panel-regional" tabindex="-1">Regional
+                            crisis</button>
+                        <button class="tab-btn" role="tab" aria-selected="false" data-tab="youth" id="tab-youth"
+                            aria-controls="panel-youth" tabindex="-1">Young people</button>
+                        <button class="tab-btn" role="tab" aria-selected="false" data-tab="specific" id="tab-specific"
+                            aria-controls="panel-specific" tabindex="-1">Specific
+                            support</button>
+                    </div>
+
+                    <div class="tab-panel active" id="panel-emergency" role="tabpanel" aria-labelledby="tab-emergency">
+                        <ul class="crisis-resources-list">
+                            <li><span class="crisis-service">Emergency Services</span> Call <a href="tel:111">111</a>
+                                if you are in immediate danger.</li>
+                            <li><span class="crisis-service">Need to Talk?</span> Call or text <a
+                                    href="tel:1737">1737</a> - free, 24/7 counselling.</li>
+                            <li><span class="crisis-service">Suicide Crisis Helpline</span> Call <a
+                                    href="tel:0508828865">0508 828 865</a> (0508 TAUTOKO) - 24/7.</li>
+                            <li><span class="crisis-service">Lifeline (NZ)</span> Call <a href="tel:0800543354">0800 543
+                                    354</a> or text 4357 - 24/7.</li>
+                            <li><span class="crisis-service">Healthline</span> Call <a href="tel:0800611116">0800 611
+                                    116</a> - health advice &amp; triage
+                                (24/7).</li>
+                        </ul>
+                    </div>
+
+                    <div class="tab-panel" id="panel-regional" role="tabpanel" aria-labelledby="tab-regional" hidden>
+                        <p class="section-hint">Urgent mental health assessment - Crisis Resolution teams.
+                        </p>
+                        <ul class="crisis-resources-list">
+                            <li><span class="crisis-service">Christchurch</span> <a href="tel:0800920092">0800
+                                    920 092</a></li>
+                            <li><span class="crisis-service">Auckland</span> <a href="tel:0800800717">0800 800
+                                    717</a></li>
+                            <li><span class="crisis-service">Wellington / Porirua / Hutt Valley</span> <a
+                                    href="tel:0800745477">0800 745 477</a></li>
+                            <li><span class="crisis-service">Waikato</span> <a href="tel:0800505050">0800 50 50
+                                    50</a></li>
+                            <li><span class="crisis-service">Otago</span> <a href="tel:0800467846">0800 467
+                                    846</a> (press 2)</li>
+                            <li><span class="crisis-service">Southland</span> <a href="tel:0800467846">0800
+                                    467 846</a> (press 1)</li>
+                        </ul>
+                    </div>
+
+                    <div class="tab-panel" id="panel-youth" role="tabpanel" aria-labelledby="tab-youth" hidden>
+                        <ul class="crisis-resources-list">
+                            <li><span class="crisis-service">What's Up (kids &amp; teens)</span> Call <a
+                                    href="tel:0800942878">0800 942 8787</a> - phone/text/chat.</li>
+                            <li><span class="crisis-service">Youthline</span> Call <a href="tel:0800376633">0800
+                                    376 633</a> or text 234. Online chat available.
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="tab-panel" id="panel-specific" role="tabpanel" aria-labelledby="tab-specific" hidden>
+                        <ul class="crisis-resources-list">
+                            <li><span class="crisis-service">Depression Helpline</span> <a href="tel:0800111757">0800
+                                    111 757</a> or text 4202.</li>
+                            <li><span class="crisis-service">Anxiety Helpline</span> <a href="tel:0800269438">0800 269
+                                    4389</a>.</li>
+                            <li><span class="crisis-service">Alcohol &amp; Drug Helpline</span> <a
+                                    href="tel:0800787797">0800 787 797</a> or text 8681.</li>
+                            <li><span class="crisis-service">Gambling Helpline</span> <a href="tel:0800654655">0800 654
+                                    655</a> or text 8006.</li>
+                            <li><span class="crisis-service">Safe to talk (sexual harm)</span> <a
+                                    href="tel:0800044334">0800 044 334</a> or text 4334.</li>
+                            <li><span class="crisis-service">Women's Refuge Crisis Line</span> <a
+                                    href="tel:0800733843">0800 733 843</a>.</li>
+                            <li><span class="crisis-service">Shine (family violence)</span> <a
+                                    href="tel:0508744633">0508 744 633</a>.</li>
+                            <li><span class="crisis-service">OUTLine NZ (Rainbow)</span> <a href="tel:0800688543">0800
+                                    688 5463</a>, 6-9pm.</li>
+                            <li><span class="crisis-service">Victim Support</span> <a href="tel:0800842846">0800
+                                    842 846</a>.</li>
+                            <li><span class="crisis-service">Rural Support Trust</span> <a href="tel:0800787254">0800
+                                    787 254</a>.</li>
+                            <li><span class="crisis-service">Poisons Centre</span> <a href="tel:0800764766">0800
+                                    764 766</a>.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="voice-tracker-layout">
+                <div class="left-column">
+
+                    <div class="input-group">
+                        <label class="input-label" for="userNameInput">
+                            <span><i class="fas fa-user" aria-hidden="true"></i> your name</span>
+                            <input class="text-input" id="userNameInput"
+                                placeholder="enter your name (used in the plan, summary, and saved PDF)" type="text"
+                                autocomplete="name">
+                        </label>
+                    </div>
+
+                    <h4 class="section-title"><i class="fas fa-layer-group" aria-hidden="true"></i> Your crisis
+                        plan</h4>
+                    <p class="section-hint">
+                        Customise each level with steps that help you de-escalate. Tick items off during a
+                        crisis (they'll appear in the handover summary). Use the pencil to edit, ✕ to remove,
+                        and the box below each level to add your own steps.
+                    </p>
+
+                    <div class="input-group collapse-section">
+                        <div class="collapse-header level-header level-early" data-target="level-early-content"
+                            role="button" tabindex="0" aria-expanded="false" aria-controls="level-early-content">
+                            <i class="fas fa-chevron-right collapse-icon" id="level-early-icon" aria-hidden="true"></i>
+                            <span><i class="fas fa-eye" aria-hidden="true"></i> Early warning signs</span>
+                            <span class="level-count" id="level-early-count"></span>
+                            <label for="level-early-toggle" class="sr-only"></label>
+                            <input id="level-early-toggle" style="display: none;" type="checkbox">
+                        </div>
+                        <div class="collapse-content level-content" id="level-early-content" style="display: none;">
+                            <div class="plan-items" id="level-early-items"></div>
+                            <div class="suggestion-chips" id="level-early-suggestions"></div>
+                            <div class="add-item-row">
+                                <input class="text-input add-item-input" data-level="early"
+                                    placeholder="add a warning sign..." type="text"
+                                    aria-label="Add an early warning sign">
+                                <button class="btn btn-secondary add-item-btn" data-level="early" type="button">
+                                    <i class="fas fa-plus" aria-hidden="true"></i> add
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="input-group collapse-section">
+                        <div class="collapse-header level-header level-mild" data-target="level-mild-content"
+                            role="button" tabindex="0" aria-expanded="false" aria-controls="level-mild-content">
+                            <i class="fas fa-chevron-right collapse-icon" id="level-mild-icon" aria-hidden="true"></i>
+                            <span><i class="fas fa-cloud-rain" aria-hidden="true"></i> Mild distress</span>
+                            <span class="level-count" id="level-mild-count"></span>
+                            <label for="level-mild-toggle" class="sr-only"></label>
+                            <input id="level-mild-toggle" style="display: none;" type="checkbox">
+                        </div>
+                        <div class="collapse-content level-content" id="level-mild-content" style="display: none;">
+                            <div class="plan-items" id="level-mild-items"></div>
+                            <div class="suggestion-chips" id="level-mild-suggestions"></div>
+                            <div class="add-item-row">
+                                <input class="text-input add-item-input" data-level="mild"
+                                    placeholder="add a coping step..." type="text" aria-label="Add a coping step">
+                                <button class="btn btn-secondary add-item-btn" data-level="mild" type="button">
+                                    <i class="fas fa-plus" aria-hidden="true"></i> add
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="input-group collapse-section">
+                        <div class="collapse-header level-header level-moderate" data-target="level-moderate-content"
+                            role="button" tabindex="0" aria-expanded="false" aria-controls="level-moderate-content">
+                            <i class="fas fa-chevron-right collapse-icon" id="level-moderate-icon"
+                                aria-hidden="true"></i>
+                            <span><i class="fas fa-bolt" aria-hidden="true"></i> Moderate crisis</span>
+                            <span class="level-count" id="level-moderate-count"></span>
+                            <label for="level-moderate-toggle" class="sr-only"></label>
+                            <input id="level-moderate-toggle" style="display: none;" type="checkbox">
+                        </div>
+                        <div class="collapse-content level-content" id="level-moderate-content" style="display: none;">
+                            <div class="plan-items" id="level-moderate-items"></div>
+                            <div class="suggestion-chips" id="level-moderate-suggestions"></div>
+                            <div class="add-item-row">
+                                <input class="text-input add-item-input" data-level="moderate"
+                                    placeholder="add an action..." type="text"
+                                    aria-label="Add a moderate crisis action">
+                                <button class="btn btn-secondary add-item-btn" data-level="moderate" type="button">
+                                    <i class="fas fa-plus" aria-hidden="true"></i> add
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="input-group collapse-section">
+                        <div class="collapse-header level-header level-severe" data-target="level-severe-content"
+                            role="button" tabindex="0" aria-expanded="false" aria-controls="level-severe-content">
+                            <i class="fas fa-chevron-right collapse-icon" id="level-severe-icon" aria-hidden="true"></i>
+                            <span><i class="fas fa-hospital" aria-hidden="true"></i> Severe emergency</span>
+                            <span class="level-count" id="level-severe-count"></span>
+                            <label for="level-severe-toggle" class="sr-only"></label>
+                            <input id="level-severe-toggle" style="display: none;" type="checkbox">
+                        </div>
+                        <div class="collapse-content level-content" id="level-severe-content" style="display: none;">
+                            <div class="plan-items" id="level-severe-items"></div>
+                            <div class="suggestion-chips" id="level-severe-suggestions"></div>
+                            <div class="add-item-row">
+                                <input class="text-input add-item-input" data-level="severe"
+                                    placeholder="add an emergency step..." type="text"
+                                    aria-label="Add a severe emergency step">
+                                <button class="btn btn-secondary add-item-btn" data-level="severe" type="button">
+                                    <i class="fas fa-plus" aria-hidden="true"></i> add
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="input-group collapse-section">
+                        <div class="collapse-header" data-target="safetyFields" role="button" tabindex="0"
+                            aria-expanded="false" aria-controls="safetyFields">
+                            <i class="fas fa-chevron-right collapse-icon" id="safetyIcon" aria-hidden="true"></i>
+                            <span><i class="fas fa-shield-heart" aria-hidden="true"></i> Safety
+                                information</span>
+                            <label for="safetyToggle" class="sr-only"></label>
+                            <input id="safetyToggle" style="display: none;" type="checkbox">
+                        </div>
+                        <div class="collapse-content" id="safetyFields" style="display: none;">
+
+                            <div class="input-group">
+                                <span class="input-label-static">
+                                    <i class="fas fa-address-book" aria-hidden="true"></i> personal
+                                    emergency contacts
+                                </span>
+                                <p class="section-hint" style="margin-top:0;">These appear as one-tap call
+                                    buttons in Emergency Mode and in your printed card.</p>
+                                <div id="contactsList" class="contacts-list"></div>
+                                <div class="contact-add-row">
+                                    <input class="text-input" id="contactName" type="text" placeholder="Name"
+                                        aria-label="Contact name">
+                                    <input class="text-input" id="contactPhone" type="tel" placeholder="Phone"
+                                        aria-label="Contact phone">
+                                    <input class="text-input" id="contactRel" type="text"
+                                        placeholder="Relationship (optional)" aria-label="Relationship">
+                                    <button class="btn btn-secondary" id="addContactBtn" type="button">
+                                        <i class="fas fa-plus" aria-hidden="true"></i> add contact
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label class="input-label" for="professionalContacts">
+                                    <span><i class="fas fa-user-doctor" aria-hidden="true"></i> GP / counsellor
+                                        /
+                                        support worker (CSW)</span>
+                                    <textarea class="notes-textarea" id="professionalContacts"
+                                        placeholder="e.g. Dr. Smith, therapist, support worker, their phone numbers..."
+                                        rows="2"></textarea>
+                                </label>
+                            </div>
+                            <div class="input-group">
+                                <label class="input-label" for="medicalInfo">
+                                    <span><i class="fas fa-notes-medical" aria-hidden="true"></i> diagnoses,
+                                        medications, allergies</span>
+                                    <textarea class="notes-textarea" id="medicalInfo" rows="2"
+                                        placeholder="e.g. depression, anxiety, sertraline 50mg, no allergies"></textarea>
+                                </label>
+                            </div>
+                            <div class="input-group">
+                                <label class="input-label" for="meansRestriction">
+                                    <span><i class="fas fa-lock" aria-hidden="true"></i> restricting access to
+                                        means</span>
+                                    <textarea class="notes-textarea" id="meansRestriction"
+                                        placeholder="e.g. medications locked away, sharps removed, friend holding car keys"
+                                        rows="2"></textarea>
+                                </label>
+                            </div>
+                            <div class="input-group">
+                                <label class="input-label" for="reasonsForLiving">
+                                    <span><i class="fas fa-heart" aria-hidden="true"></i> reasons to keep going
+                                        / what matters to me</span>
+                                    <textarea class="notes-textarea" id="reasonsForLiving" rows="3"
+                                        placeholder="e.g. my children, my dog, hope for the future, things I'm looking forward to"></textarea>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-secondary" id="viewPlanBtn2" type="button">
+                            <i class="fas fa-clipboard-list" aria-hidden="true"></i>
+                            <span>view crisis plan</span>
+                        </button>
+                        <button class="btn btn-primary" id="summaryBtn" type="button">
+                            <i class="fas fa-file-medical" aria-hidden="true"></i>
+                            <span>generate handover summary</span>
+                        </button>
+                    </div>
+                    <div class="button-group" style="margin-top: 0.5rem;">
+                        <button class="btn btn-secondary" id="printBtn" type="button">
+                            <i class="fas fa-print" aria-hidden="true"></i> print / save PDF
+                        </button>
+                        <button class="btn btn-secondary" id="printCardBtn" type="button">
+                            <i class="fas fa-id-card" aria-hidden="true"></i> print pocket card
+                        </button>
+                        <button class="btn btn-secondary" id="exportBtn" type="button">
+                            <i class="fas fa-download" aria-hidden="true"></i> export (JSON)
+                        </button>
+                        <button class="btn btn-secondary" id="importBtn" type="button">
+                            <i class="fas fa-upload" aria-hidden="true"></i> import (JSON)
+                        </button>
+                        <button class="btn btn-danger" id="resetPlanBtn" type="button">
+                            <i class="fas fa-trash-alt" aria-hidden="true"></i> reset to defaults
+                        </button>
+                    </div>
+                    <input accept=".json,application/json" id="importFile" style="display: none;" type="file">
+                </div>
+
+                <div class="right-column">
+                    <h4 class="section-title" style="color: var(--level-severe);">
+                        <i class="fas fa-triangle-exclamation" aria-hidden="true"></i> What's happening right
+                        now
+                    </h4>
+                    <p class="section-hint" style="font-weight: 500;">
+                        Use this section <strong>only when you're in crisis</strong>. Tick the items that apply,
+                        add details, and generate a handover summary to share with a supporter or crisis team.
+                    </p>
+
+                    <div class="reasons-pinned" id="reasonsPinned" hidden aria-live="polite">
+                        <div class="reasons-pinned-head">
+                            <i class="fas fa-heart" aria-hidden="true"></i> Remember why you're still here
+                        </div>
+                        <div class="reasons-pinned-body" id="reasonsPinnedBody"></div>
+                    </div>
+
+                    <div class="mood-check" id="moodCheck">
+                        <div class="mood-head">
+                            <span class="mood-label"><i class="fas fa-gauge-high" aria-hidden="true"></i> Quick
+                                check-in: how are you right now?</span>
+                            <span class="mood-value" id="moodValue" aria-live="polite">-</span>
+                        </div>
+                        <input type="range" id="moodSlider" min="1" max="10" step="1" value="5"
+                            aria-label="Mood from 1 (worst) to 10 (best)">
+                        <div class="mood-scale" aria-hidden="true">
+                            <span>1 worst</span><span>10 best</span>
+                        </div>
+                        <div class="mood-history" id="moodHistory" aria-live="polite"></div>
+                    </div>
+
+                    <div class="input-group collapse-section">
+                        <div class="collapse-header" data-target="currentStateContent" role="button" tabindex="0"
+                            aria-expanded="false" aria-controls="currentStateContent">
+                            <i class="fas fa-chevron-right collapse-icon" id="currentStateIcon" aria-hidden="true"></i>
+                            <span><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> Current
+                                state</span>
+                            <span class="level-count" id="level-now-count"></span>
+                            <label for="currentStateToggle" class="sr-only"></label>
+                            <input id="currentStateToggle" style="display: none;" type="checkbox">
+                        </div>
+                        <div class="collapse-content" id="currentStateContent" style="display: none;">
+                            <p class="section-hint">Tick anything that applies right now, and add details below.
+                                This feeds into your handover summary.</p>
+
+                            <button class="btn btn-grounding" id="groundingBtn" type="button">
+                                <i class="fas fa-spa" aria-hidden="true"></i>
+                                <span>open a grounding &amp; breathing tool</span>
+                            </button>
+
+                            <div class="now-items-wrap">
+                                <div class="plan-items" id="level-now-items"></div>
+                                <div class="suggestion-chips" id="level-now-suggestions"></div>
+                                <div class="add-item-row">
+                                    <input class="text-input add-item-input" data-level="now"
+                                        placeholder="add something that's happening right now..." type="text"
+                                        aria-label="Add something happening right now">
+                                    <button class="btn btn-secondary add-item-btn" data-level="now" type="button">
+                                        <i class="fas fa-plus" aria-hidden="true"></i> add
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="input-group" style="margin-top:0.75rem;">
+                                <label class="input-label" for="currentTriggers">
+                                    <span><i class="fas fa-bolt-lightning" aria-hidden="true"></i> current
+                                        trigger(s)</span>
+                                    <textarea class="notes-textarea" id="currentTriggers"
+                                        placeholder="what set this off, if you know..." rows="2"></textarea>
+                                </label>
+                            </div>
+                            <div class="input-group">
+                                <label class="input-label" for="whatHappened">
+                                    <span><i class="fas fa-comment-dots" aria-hidden="true"></i> what happened /
+                                        what's going on</span>
+                                    <textarea class="notes-textarea" id="whatHappened"
+                                        placeholder="describe the situation in your own words..." rows="3"></textarea>
+                                </label>
+                            </div>
+                            <div class="input-group">
+                                <label class="input-label" for="needsNow">
+                                    <span><i class="fas fa-hand-holding-heart" aria-hidden="true"></i> what I
+                                        need right now</span>
+                                    <textarea class="notes-textarea" id="needsNow"
+                                        placeholder="e.g. space, someone to listen, help getting somewhere safe..."
+                                        rows="2"></textarea>
+                                </label>
+                            </div>
+                            <div style="margin-top: 0.75rem;">
+                                <button class="btn btn-outline-danger" id="resetCurrentStateBtn" type="button">
+                                    <i class="fas fa-undo-alt" aria-hidden="true"></i> Reset current state
+                                </button>
+                                <span class="reset-note">(unchecks all items and clears notes)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+
+    <div class="modal emergency-modal" id="emergencyModal" style="display: none;" role="dialog" aria-modal="true"
+        aria-labelledby="emergencyTitle">
+        <div class="modal-content emergency-modal-content">
+            <span class="close-modal" id="closeEmergencyModal" role="button" tabindex="0"
+                aria-label="Close">&times;</span>
+            <h3 id="emergencyTitle"><i class="fas fa-life-ring" aria-hidden="true"></i> Help right now</h3>
+            <p class="section-hint">Take one breath. You don't have to solve everything - just do the next small
+                thing.</p>
+
+            <div class="emergency-call-grid">
+                <a class="emergency-call emergency-call-111" href="tel:111">
+                    <i class="fas fa-phone-volume" aria-hidden="true"></i>
+                    <span class="emergency-call-label">Call 111</span>
+                    <span class="emergency-call-sub">Emergency services</span>
+                </a>
+                <a class="emergency-call emergency-call-1737" href="tel:1737">
+                    <i class="fas fa-comment-dots" aria-hidden="true"></i>
+                    <span class="emergency-call-label">Call/text 1737</span>
+                    <span class="emergency-call-sub">24/7 counselling</span>
+                </a>
+                <a class="emergency-call emergency-call-tautoko" href="tel:0508828865">
+                    <i class="fas fa-heart-pulse" aria-hidden="true"></i>
+                    <span class="emergency-call-label">0508 828 865</span>
+                    <span class="emergency-call-sub">Suicide Crisis Helpline</span>
+                </a>
+            </div>
+
+            <div class="emergency-personal" id="emergencyPersonal" hidden>
+                <div class="emergency-section-title">Your people</div>
+                <div class="emergency-contacts" id="emergencyContacts"></div>
+            </div>
+
+            <div class="emergency-reasons" id="emergencyReasons" hidden>
+                <div class="emergency-section-title">Reasons to stay</div>
+                <div class="emergency-reasons-body" id="emergencyReasonsBody"></div>
+            </div>
+
+            <div class="button-group" style="margin-top: 0.75rem;">
+                <button class="btn btn-grounding" id="emergencyGroundingBtn" type="button">
+                    <i class="fas fa-spa" aria-hidden="true"></i> Grounding &amp; breathing
+                </button>
+                <button class="btn btn-secondary" id="emergencyPlanBtn" type="button">
+                    <i class="fas fa-clipboard-list" aria-hidden="true"></i> Show my plan
+                </button>
+                <button class="btn btn-primary" id="emergencySummaryBtn" type="button">
+                    <i class="fas fa-file-medical" aria-hidden="true"></i> Handover summary
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="summaryModal" style="display: none;" role="dialog" aria-modal="true"
+        aria-labelledby="modalTitle">
+        <div class="modal-content">
+            <span class="close-modal" id="closeSummaryModal" role="button" tabindex="0"
+                aria-label="Close">&times;</span>
+            <h3 id="modalTitle">Crisis Handover Summary</h3>
+            <p class="section-hint" id="modalHint" style="margin-top: -0.3rem;">A clean summary you can show to a crisis
+                team, support worker, or emergency mental health service.</p>
+            <div id="summaryOutput" tabindex="0" aria-live="polite"></div>
+            <div class="button-group" style="margin-top: 10px;">
+                <button class="btn btn-secondary" id="copySummaryBtn" type="button">
+                    <i class="fas fa-copy" aria-hidden="true"></i> copy to clipboard
+                </button>
+                <button class="btn btn-secondary" id="downloadSummaryBtn" type="button">
+                    <i class="fas fa-download" aria-hidden="true"></i> download as text
+                </button>
+                <button class="btn btn-secondary" id="shareSummaryBtn" type="button" hidden>
+                    <i class="fas fa-share-nodes" aria-hidden="true"></i> share
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="groundingModal" style="display: none;" role="dialog" aria-modal="true"
+        aria-labelledby="groundingTitle">
+        <div class="modal-content">
+            <span class="close-modal" id="closeGroundingModal" role="button" tabindex="0"
+                aria-label="Close">&times;</span>
+            <h3 id="groundingTitle"><i class="fas fa-spa" aria-hidden="true"></i> Grounding &amp; breathing</h3>
+            <p class="section-hint" style="margin-top: -0.3rem;">Pick whichever helps right now. There's no wrong way to
+                use these.</p>
+
+            <div class="grounding-block">
+                <h4 class="section-title" style="margin-top:0;"><i class="fas fa-wind" aria-hidden="true"></i> Breathing
+                    pacer</h4>
+                <div class="breathing-technique-picker" role="group" aria-label="Breathing technique">
+                    <button class="segmented-btn active" data-technique="calm" type="button">Calm (4-2-6)</button>
+                    <button class="segmented-btn" data-technique="box" type="button">Box (4-4-4-4)</button>
+                    <button class="segmented-btn" data-technique="478" type="button">4-7-8</button>
+                </div>
+                <div class="breathing-pacer" id="breathingPacer">
+                    <div class="breathing-circle" id="breathingCircle">
+                        <span id="breathingWord">start</span>
+                        <span class="breathing-count" id="breathingCount" aria-hidden="true"></span>
+                    </div>
+                </div>
+                <div class="button-group" style="justify-content:center;">
+                    <button class="btn btn-secondary" id="breathingToggleBtn" type="button">
+                        <i class="fas fa-play" aria-hidden="true"></i> start
+                    </button>
+                </div>
+            </div>
+
+            <hr class="summary-divider">
+
+            <div class="grounding-block">
+                <h4 class="section-title"><i class="fas fa-hand-sparkles" aria-hidden="true"></i> 5-4-3-2-1 grounding
+                </h4>
+                <p class="section-hint">Slowly notice, in your own time. You don't need to write anything down.</p>
+                <ol class="grounding-steps">
+                    <li><strong>5</strong> things you can see</li>
+                    <li><strong>4</strong> things you can touch or feel</li>
+                    <li><strong>3</strong> things you can hear</li>
+                    <li><strong>2</strong> things you can smell</li>
+                    <li><strong>1</strong> thing you can taste</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="shortcutsModal" style="display: none;" role="dialog" aria-modal="true"
+        aria-labelledby="shortcutsTitle">
+        <div class="modal-content">
+            <span class="close-modal" id="closeShortcutsModal" role="button" tabindex="0"
+                aria-label="Close">&times;</span>
+            <h3 id="shortcutsTitle">Keyboard shortcuts</h3>
+            <ul class="shortcuts-list">
+                <li><kbd>?</kbd> <span>show this help</span></li>
+                <li><kbd>Esc</kbd> <span>close any modal / cancel edit</span></li>
+                <li><kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>S</kbd> <span>save now</span></li>
+                <li><kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>P</kbd> <span>print crisis plan</span></li>
+                <li><kbd>E</kbd> <span>open emergency help</span></li>
+                <li><kbd>G</kbd> <span>open grounding tool</span></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="toast toast-with-action" id="undoToast" role="status" aria-live="polite">
+        <span id="undoToastMessage"></span>
+        <button class="toast-action" id="undoToastBtn" type="button">Undo</button>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">✓ Plan saved</div>
+</div>
+
+<div id="printArea"></div>
+
+<script>
+    (function () {
+        'use strict';
+
+        const STORAGE_KEY = 'crisis_plan_v1';
+        const QUICK_CALL_KEY = 'crisis_plan_quickcall_collapsed';
+        const MOOD_KEY = 'crisis_plan_moods_v1';
+        const RESOURCES_OPEN_KEY = 'crisis_plan_resources_open';
+        const MAX_UNDO_HISTORY = 20;
+
+        const LEVELS = [
+            { id: 'early', label: 'Early warning signs' },
+            { id: 'mild', label: 'Mild distress' },
+            { id: 'moderate', label: 'Moderate crisis' },
+            { id: 'severe', label: 'Severe emergency' }
+        ];
+
+        const NOW_ID = 'now';
+        const RENDERABLE_LEVELS = LEVELS.concat([{ id: NOW_ID, label: "What's happening right now" }]);
+
+        const DEFAULT_PLAN = {
+            levels: {
+                early: [
+                    'Sleep pattern is changing (too much or too little)',
+                    'Pulling away from people or messages',
+                    'Skipping meals or basic self-care',
+                    'Thoughts feel racing or stuck in a loop',
+                    'More irritable, or shutting down more than usual',
+                    'Losing interest in usual hobbies'
+                ],
+                mild: [
+                    'Use a grounding technique (e.g. 5-4-3-2-1 senses)',
+                    'Step outside or change environment',
+                    'Message a trusted friend or support person',
+                    'Do a low-demand comfort activity (gaming, music, etc.)',
+                    'Slow, deep breathing for a few minutes',
+                    'Write down what\u2019s going on'
+                ],
+                moderate: [
+                    'Contact my counsellor or support worker (CSW)',
+                    'Use my crisis coping card / distraction kit',
+                    'Remove myself from an overstimulating environment',
+                    'Call a trusted person and ask them to stay on the phone',
+                    'Use PRN medication if prescribed',
+                    'Go to a pre-agreed safe space'
+                ],
+                severe: [
+                    'Call Crisis Resolution',
+                    'Call 111 or go to the nearest ED',
+                    'Ask someone to stay with me, or come get me',
+                    'Remove access to means of harm, or ask someone to hold them',
+                    'Tell someone exactly what is happening right now'
+                ],
+                now: [
+                    'Having thoughts of suicide or self-harm',
+                    'Feeling unsafe right now',
+                    'Alone - no one else here with me',
+                    'Having a meltdown or shutdown',
+                    'Haven\u2019t eaten, slept, or taken meds today',
+                    'Just need someone to listen, not fix it'
+                ]
+            },
+            triggers: '',
+            whatHappened: '',
+            needsNow: '',
+            contacts: [],
+            safety: {
+                emergencyContacts: '',
+                professionalContacts: '',
+                medicalInfo: '',
+                meansRestriction: '',
+                reasonsForLiving: ''
+            },
+            userName: '',
+            updatedAt: null,
+            schemaVersion: 2
+        };
+
+        const SUGGESTIONS = {
+            early: [
+                'Avoiding messages or phone calls',
+                'Feeling numb or disconnected',
+                'Increased use of alcohol or other substances',
+                'Skin picking, hair pulling, or other repetitive habits increasing',
+                'Struggling with usual routines or self-care tasks'
+            ],
+            mild: [
+                'Use noise-cancelling headphones or earplugs',
+                'Stim / use a fidget or sensory tool',
+                'Have a warm drink or snack',
+                'Watch or listen to something familiar and comforting',
+                'Wrap up in a blanket or weighted blanket',
+                'Go for a short walk'
+            ],
+            moderate: [
+                'Move to a quiet, low-stimulation room',
+                'Text (rather than call) a trusted person',
+                'Use ear defenders / reduce lighting and noise',
+                'Follow my sensory or meltdown/shutdown plan',
+                'Cancel or postpone non-essential plans for today'
+            ],
+            severe: [
+                'Text 1737 if calling feels like too much',
+                'Have someone else make the call for me',
+                'Go to a public, safe place if I can\u2019t be alone',
+                'Give my phone or keys to someone I trust'
+            ],
+            now: [
+                'Overwhelmed by noise, light, or touch',
+                'Can\u2019t speak right now / non-verbal',
+                'Dissociating or feeling unreal',
+                'In physical pain',
+                'Scared to ask for help'
+            ]
+        };
+
+
+        const $ = (sel, root = document) => root.querySelector(sel);
+        const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+        function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+        function escapeHtml(str) {
+            if (str == null) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function getTodayDate() {
+            const d = new Date();
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function loadPlan() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                if (!stored) return clone(DEFAULT_PLAN);
+                const parsed = JSON.parse(stored);
+                const safe = (arr, fallback) => Array.isArray(arr) ? arr : clone(fallback);
+                return {
+                    levels: {
+                        early: safe(parsed.levels && parsed.levels.early, DEFAULT_PLAN.levels.early),
+                        mild: safe(parsed.levels && parsed.levels.mild, DEFAULT_PLAN.levels.mild),
+                        moderate: safe(parsed.levels && parsed.levels.moderate, DEFAULT_PLAN.levels.moderate),
+                        severe: safe(parsed.levels && parsed.levels.severe, DEFAULT_PLAN.levels.severe),
+                        now: safe(parsed.levels && parsed.levels.now, DEFAULT_PLAN.levels.now)
+                    },
+                    triggers: parsed.triggers || '',
+                    whatHappened: parsed.whatHappened || '',
+                    needsNow: parsed.needsNow || '',
+                    contacts: Array.isArray(parsed.contacts) ? parsed.contacts.map(c => ({
+                        id: c.id || newItemId(),
+                        name: String(c.name || ''),
+                        phone: String(c.phone || ''),
+                        relationship: String(c.relationship || '')
+                    })) : [],
+                    safety: Object.assign({}, DEFAULT_PLAN.safety, parsed.safety || {}),
+                    userName: typeof parsed.userName === 'string' ? parsed.userName : '',
+                    updatedAt: parsed.updatedAt || null,
+                    schemaVersion: 2
+                };
+            } catch (e) {
+                console.error('Failed to load plan:', e);
+                alert('Could not read your plan from storage. Storage may be full or corrupted.');
+                return clone(DEFAULT_PLAN);
+            }
+        }
+
+        function savePlan() {
+            plan.updatedAt = new Date().toISOString();
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(plan));
+            } catch (e) {
+                console.error('Failed to save plan:', e);
+                showToast('Could not save - storage full or disabled', true);
+                return;
+            }
+            updateLastSavedIndicator();
+        }
+
+        let plan = loadPlan();
+        let nextIdCounter = 0;
+        function newItemId() {
+            nextIdCounter += 1;
+            return 'item-' + Date.now() + '-' + nextIdCounter;
+        }
+
+        function normalizeLevels() {
+            RENDERABLE_LEVELS.forEach(lvl => {
+                plan.levels[lvl.id] = (plan.levels[lvl.id] || []).map(item => {
+                    if (typeof item === 'string') return { id: newItemId(), text: item, checked: false };
+                    if (!item.id) item.id = newItemId();
+                    if (typeof item.checked !== 'boolean') item.checked = false;
+                    if (typeof item.text !== 'string') item.text = String(item.text || '');
+                    return item;
+                });
+            });
+        }
+        normalizeLevels();
+
+        const toastEl = $('#toast');
+        let toastTimer = null;
+        function showToast(message = 'Plan saved', isError = false) {
+            if (!toastEl) return;
+            toastEl.textContent = (isError ? '\u26A0 ' : '\u2713 ') + message;
+            toastEl.classList.toggle('toast-error', !!isError);
+            toastEl.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+        }
+
+        const undoToast = $('#undoToast');
+        const undoToastMessage = $('#undoToastMessage');
+        const undoToastBtn = $('#undoToastBtn');
+        let undoStack = [];
+        let undoTimer = null;
+
+        function pushUndo(label, restoreFn) {
+            undoStack.push({ label, restoreFn, timestamp: Date.now() });
+            if (undoStack.length > MAX_UNDO_HISTORY) undoStack.shift();
+            showUndoToast(label);
+        }
+
+        function showUndoToast(label) {
+            if (!undoToast) return;
+            undoToastMessage.textContent = label;
+            undoToast.classList.add('show');
+            clearTimeout(undoTimer);
+            undoTimer = setTimeout(() => {
+                undoToast.classList.remove('show');
+                undoStack = [];
+            }, 6000);
+        }
+
+        if (undoToastBtn) {
+            undoToastBtn.addEventListener('click', () => {
+                const entry = undoStack.pop();
+                if (!entry) return;
+                try {
+                    entry.restoreFn();
+                    savePlan();
+                    renderAllLevels();
+                    renderAllSuggestions();
+                    renderContacts();
+                    renderEmergencyPanel();
+                    showToast('Restored');
+                } catch (e) {
+                    console.error(e);
+                    showToast('Could not undo', true);
+                }
+                undoToast.classList.remove('show');
+            });
+        }
+
+        function setupCollapsible(toggleId, contentEl, iconId, opts = {}) {
+            if (!contentEl) return;
+            const toggle = document.getElementById(toggleId);
+            const icon = document.getElementById(iconId);
+            const header = contentEl.previousElementSibling;
+            if (!toggle || !icon || !header) return;
+
+            const setOpen = (open, silent) => {
+                toggle.checked = open;
+                contentEl.style.display = open ? 'block' : 'none';
+                icon.classList.toggle('fa-chevron-right', !open);
+                icon.classList.toggle('fa-chevron-down', open);
+                header.setAttribute('aria-expanded', String(open));
+                const hint = header.querySelector('.collapse-hint');
+                if (hint) hint.textContent = open ? 'tap to collapse' : 'tap to expand';
+                if (!silent && opts.onChange) opts.onChange(open);
+            };
+
+            header.addEventListener('click', (e) => {
+                if (e.target.closest('.add-item-row') || e.target.tagName === 'INPUT') return;
+                if (e.target.closest('a')) return;
+                setOpen(!toggle.checked);
+            });
+            header.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setOpen(!toggle.checked);
+                }
+            });
+            if (opts.startOpen) setOpen(true, true);
+        }
+
+        LEVELS.forEach(lvl => {
+            setupCollapsible(
+                `level-${lvl.id}-toggle`,
+                document.getElementById(`level-${lvl.id}-content`),
+                `level-${lvl.id}-icon`
+            );
+        });
+        setupCollapsible('safetyToggle', document.getElementById('safetyFields'), 'safetyIcon');
+        setupCollapsible('currentStateToggle', document.getElementById('currentStateContent'), 'currentStateIcon');
+
+        setupCollapsible(
+            'resourcesToggle',
+            document.getElementById('resourcesContent'),
+            'resourcesIcon',
+            {
+                startOpen: localStorage.getItem(RESOURCES_OPEN_KEY) === '1',
+                onChange: (open) => localStorage.setItem(RESOURCES_OPEN_KEY, open ? '1' : '0')
+            }
+        );
+
+        const tabButtons = $$('.tab-btn');
+        tabButtons.forEach(btn => {
+            btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+            btn.addEventListener('keydown', (e) => {
+                const idx = tabButtons.indexOf(btn);
+                if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    const dir = e.key === 'ArrowRight' ? 1 : -1;
+                    const next = tabButtons[(idx + dir + tabButtons.length) % tabButtons.length];
+                    next.focus();
+                    activateTab(next.dataset.tab);
+                }
+            });
+        });
+        function activateTab(name) {
+            tabButtons.forEach(b => {
+                const active = b.dataset.tab === name;
+                b.classList.toggle('active', active);
+                b.setAttribute('aria-selected', String(active));
+                b.tabIndex = active ? 0 : -1;
+            });
+            $$('.tab-panel').forEach(p => {
+                const isActive = p.id === `panel-${name}`;
+                p.classList.toggle('active', isActive);
+                p.hidden = !isActive;
+            });
+        }
+
+        const quickCallBar = $('#quickCallBar');
+        const quickCallToggle = $('#quickCallToggle');
+        if (quickCallBar && quickCallToggle) {
+            const collapsed = localStorage.getItem(QUICK_CALL_KEY) === '1';
+            quickCallBar.classList.toggle('collapsed', collapsed);
+            quickCallToggle.addEventListener('click', () => {
+                const nowCollapsed = !quickCallBar.classList.contains('collapsed');
+                quickCallBar.classList.toggle('collapsed', nowCollapsed);
+                localStorage.setItem(QUICK_CALL_KEY, nowCollapsed ? '1' : '0');
+            });
+        }
+
+        const lastSavedEl = $('#lastSavedIndicator');
+        function updateLastSavedIndicator() {
+            if (!lastSavedEl) return;
+            if (!plan.updatedAt) { lastSavedEl.textContent = ''; return; }
+            const d = new Date(plan.updatedAt);
+            lastSavedEl.textContent = `Saved ${d.toLocaleTimeString('en-NZ', { hour: '2-digit', minute: '2-digit' })}`;
+        }
+
+        function renderSuggestions(levelId) {
+            const wrap = document.getElementById(`level-${levelId}-suggestions`);
+            if (!wrap) return;
+            const list = SUGGESTIONS[levelId] || [];
+            const existing = new Set(plan.levels[levelId].map(i => i.text.trim().toLowerCase()));
+            wrap.innerHTML = '';
+            const remaining = list.filter(s => !existing.has(s.trim().toLowerCase()));
+            if (!remaining.length) return;
+
+            const label = document.createElement('span');
+            label.className = 'suggestion-label';
+            label.textContent = 'Quick add:';
+            wrap.appendChild(label);
+
+            remaining.forEach(s => {
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = 'suggestion-chip';
+                chip.textContent = s;
+                chip.addEventListener('click', () => {
+                    plan.levels[levelId].push({ id: newItemId(), text: s, checked: true });
+                    savePlan();
+                    renderLevel(levelId);
+                    renderSuggestions(levelId);
+                });
+                wrap.appendChild(chip);
+            });
+        }
+        function renderAllSuggestions() {
+            RENDERABLE_LEVELS.forEach(lvl => renderSuggestions(lvl.id));
+        }
+
+        function renderLevel(levelId) {
+            const container = document.getElementById(`level-${levelId}-items`);
+            if (!container) return;
+            const items = plan.levels[levelId];
+            container.innerHTML = '';
+
+            if (!items.length) {
+                const empty = document.createElement('div');
+                empty.className = 'empty-message';
+                empty.textContent = 'no steps yet - add one below.';
+                container.appendChild(empty);
+            }
+
+            items.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'plan-item' + (item.checked ? ' checked' : '');
+                row.dataset.id = item.id;
+
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.className = 'plan-item-checkbox';
+                checkbox.checked = !!item.checked;
+                checkbox.setAttribute('aria-label', item.text);
+                checkbox.addEventListener('change', () => {
+                    item.checked = checkbox.checked;
+                    row.classList.toggle('checked', item.checked);
+                    savePlan();
+                    updateLevelCount(levelId);
+                    renderEmergencyPanel();
+                });
+
+                const text = document.createElement('span');
+                text.className = 'plan-item-text';
+                text.textContent = item.text;
+
+                const actions = document.createElement('div');
+                actions.className = 'plan-item-actions';
+
+                const editBtn = document.createElement('button');
+                editBtn.type = 'button';
+                editBtn.className = 'edit-item-btn';
+                editBtn.title = 'Edit';
+                editBtn.setAttribute('aria-label', 'Edit: ' + item.text);
+                editBtn.innerHTML = '<i class="fas fa-pencil" aria-hidden="true"></i>';
+                editBtn.addEventListener('click', () => beginEdit(levelId, item, row, text));
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.type = 'button';
+                deleteBtn.className = 'delete-item-btn';
+                deleteBtn.title = 'Remove';
+                deleteBtn.setAttribute('aria-label', 'Remove: ' + item.text);
+                deleteBtn.innerHTML = '<i class="fas fa-times" aria-hidden="true"></i>';
+                deleteBtn.addEventListener('click', () => {
+                    const idx = plan.levels[levelId].findIndex(i => i.id === item.id);
+                    const removed = plan.levels[levelId][idx];
+                    plan.levels[levelId] = plan.levels[levelId].filter(i => i.id !== item.id);
+                    savePlan();
+                    renderLevel(levelId);
+                    renderSuggestions(levelId);
+                    pushUndo(`Removed "${truncate(removed.text, 30)}"`, () => {
+                        plan.levels[levelId].splice(idx, 0, removed);
+                    });
+                });
+
+                actions.appendChild(editBtn);
+                actions.appendChild(deleteBtn);
+
+                row.appendChild(checkbox);
+                row.appendChild(text);
+                row.appendChild(actions);
+                container.appendChild(row);
+            });
+
+            updateLevelCount(levelId);
+        }
+
+        function truncate(s, n) {
+            s = String(s || '');
+            return s.length > n ? s.slice(0, n - 1) + '\u2026' : s;
+        }
+
+        function beginEdit(levelId, item, row, textEl) {
+            const original = item.text;
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'plan-item-edit-input';
+            input.value = item.text;
+            row.replaceChild(input, textEl);
+            input.focus();
+            input.select();
+
+            let committed = false;
+            const commit = () => {
+                if (committed) return;
+                committed = true;
+                const val = input.value.trim();
+                if (val && val !== original) {
+                    item.text = val;
+                    savePlan();
+                }
+                renderLevel(levelId);
+                renderSuggestions(levelId);
+            };
+            const cancel = () => {
+                if (committed) return;
+                committed = true;
+                renderLevel(levelId);
+            };
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') { e.preventDefault(); commit(); }
+                else if (e.key === 'Escape') { e.preventDefault(); cancel(); }
+            });
+            input.addEventListener('blur', commit);
+        }
+
+        function updateLevelCount(levelId) {
+            const items = plan.levels[levelId];
+            const checked = items.filter(i => i.checked).length;
+            const el = document.getElementById(`level-${levelId}-count`);
+            if (el) el.textContent = items.length ? `${checked}/${items.length}` : '';
+        }
+
+        function renderAllLevels() {
+            RENDERABLE_LEVELS.forEach(lvl => renderLevel(lvl.id));
+        }
+
+        $$('.add-item-btn').forEach(btn => {
+            btn.addEventListener('click', () => addItemFromInput(btn.dataset.level));
+        });
+        $$('.add-item-input').forEach(input => {
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') { e.preventDefault(); addItemFromInput(input.dataset.level); }
+            });
+        });
+        function addItemFromInput(levelId) {
+            const input = document.querySelector(`.add-item-input[data-level="${levelId}"]`);
+            if (!input) return;
+            const val = input.value.trim();
+            if (!val) return;
+            plan.levels[levelId].push({ id: newItemId(), text: val, checked: false });
+            input.value = '';
+            savePlan();
+            renderLevel(levelId);
+            renderSuggestions(levelId);
+        }
+
+        const userNameEl = $('#userNameInput');
+        const originalPageTitle = document.title;
+        function updatePageTitle() {
+            const name = (plan.userName || '').trim();
+            document.title = name ? `Crisis Planner - ${name}` : originalPageTitle;
+        }
+
+        const triggersEl = $('#currentTriggers');
+        const whatHappenedEl = $('#whatHappened');
+        const needsNowEl = $('#needsNow');
+        const professionalContactsEl = $('#professionalContacts');
+        const medicalInfoEl = $('#medicalInfo');
+        const meansRestrictionEl = $('#meansRestriction');
+        const reasonsForLivingEl = $('#reasonsForLiving');
+
+        function loadTextFields() {
+            if (userNameEl) userNameEl.value = plan.userName || '';
+            updatePageTitle();
+            if (triggersEl) triggersEl.value = plan.triggers || '';
+            if (whatHappenedEl) whatHappenedEl.value = plan.whatHappened || '';
+            if (needsNowEl) needsNowEl.value = plan.needsNow || '';
+            if (professionalContactsEl) professionalContactsEl.value = plan.safety.professionalContacts || '';
+            if (medicalInfoEl) medicalInfoEl.value = plan.safety.medicalInfo || '';
+            if (meansRestrictionEl) meansRestrictionEl.value = plan.safety.meansRestriction || '';
+            if (reasonsForLivingEl) reasonsForLivingEl.value = plan.safety.reasonsForLiving || '';
+            updateReasonsPinned();
+        }
+
+        let saveTimeout = null;
+        function debouncedSave() {
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(savePlan, 400);
+        }
+
+        [
+            [triggersEl, 'triggers'],
+            [whatHappenedEl, 'whatHappened'],
+            [needsNowEl, 'needsNow']
+        ].forEach(([el, key]) => {
+            if (!el) return;
+            el.addEventListener('input', () => {
+                plan[key] = el.value;
+                debouncedSave();
+            });
+        });
+
+        if (userNameEl) {
+            userNameEl.addEventListener('input', () => {
+                plan.userName = userNameEl.value;
+                updatePageTitle();
+                debouncedSave();
+            });
+        }
+
+        [
+            [professionalContactsEl, 'professionalContacts'],
+            [medicalInfoEl, 'medicalInfo'],
+            [meansRestrictionEl, 'meansRestriction'],
+            [reasonsForLivingEl, 'reasonsForLiving']
+        ].forEach(([el, key]) => {
+            if (!el) return;
+            el.addEventListener('input', () => {
+                plan.safety[key] = el.value;
+                if (key === 'reasonsForLiving') updateReasonsPinned();
+                debouncedSave();
+            });
+        });
+
+        const reasonsPinned = $('#reasonsPinned');
+        const reasonsPinnedBody = $('#reasonsPinnedBody');
+        function updateReasonsPinned() {
+            if (!reasonsPinned || !reasonsPinnedBody) return;
+            const text = (plan.safety.reasonsForLiving || '').trim();
+            if (!text) { reasonsPinned.hidden = true; reasonsPinnedBody.textContent = ''; return; }
+            reasonsPinned.hidden = false;
+            reasonsPinnedBody.textContent = text;
+        }
+
+        const contactsList = $('#contactsList');
+        const addContactBtn = $('#addContactBtn');
+        const contactName = $('#contactName');
+        const contactPhone = $('#contactPhone');
+        const contactRel = $('#contactRel');
+
+        function renderContacts() {
+            if (!contactsList) return;
+            contactsList.innerHTML = '';
+            if (!plan.contacts.length) {
+                const empty = document.createElement('div');
+                empty.className = 'empty-message small';
+                empty.textContent = 'no personal contacts yet - add one below.';
+                contactsList.appendChild(empty);
+                return;
+            }
+            plan.contacts.forEach(c => {
+                const row = document.createElement('div');
+                row.className = 'contact-row';
+                const tel = c.phone.replace(/\s+/g, '');
+                row.innerHTML = `
+                    <div class="contact-info">
+                        <span class="contact-name">${escapeHtml(c.name || '(no name)')}</span>
+                        ${c.relationship ? `<span class="contact-rel">${escapeHtml(c.relationship)}</span>` : ''}
+                        <span class="contact-phone">${escapeHtml(c.phone || '')}</span>
+                    </div>
+                `;
+                const actions = document.createElement('div');
+                actions.className = 'contact-actions';
+                if (c.phone) {
+                    const call = document.createElement('a');
+                    call.className = 'contact-btn contact-call';
+                    call.href = 'tel:' + tel;
+                    call.title = 'Call';
+                    call.setAttribute('aria-label', `Call ${c.name || c.phone}`);
+                    call.innerHTML = '<i class="fas fa-phone" aria-hidden="true"></i>';
+                    actions.appendChild(call);
+                    const sms = document.createElement('a');
+                    sms.className = 'contact-btn contact-sms';
+                    sms.href = 'sms:' + tel;
+                    sms.title = 'Text';
+                    sms.setAttribute('aria-label', `Text ${c.name || c.phone}`);
+                    sms.innerHTML = '<i class="fas fa-comment" aria-hidden="true"></i>';
+                    actions.appendChild(sms);
+                }
+                const edit = document.createElement('button');
+                edit.type = 'button';
+                edit.className = 'contact-btn contact-edit';
+                edit.title = 'Edit';
+                edit.setAttribute('aria-label', `Edit ${c.name || 'contact'}`);
+                edit.innerHTML = '<i class="fas fa-pencil" aria-hidden="true"></i>';
+                edit.addEventListener('click', () => editContact(c));
+                actions.appendChild(edit);
+
+                const del = document.createElement('button');
+                del.type = 'button';
+                del.className = 'contact-btn contact-del';
+                del.title = 'Remove';
+                del.setAttribute('aria-label', `Remove ${c.name || 'contact'}`);
+                del.innerHTML = '<i class="fas fa-times" aria-hidden="true"></i>';
+                del.addEventListener('click', () => {
+                    const idx = plan.contacts.findIndex(x => x.id === c.id);
+                    const removed = plan.contacts[idx];
+                    plan.contacts.splice(idx, 1);
+                    savePlan();
+                    renderContacts();
+                    renderEmergencyPanel();
+                    pushUndo(`Removed ${removed.name || 'contact'}`, () => {
+                        plan.contacts.splice(idx, 0, removed);
+                    });
+                });
+                actions.appendChild(del);
+
+                row.appendChild(actions);
+                contactsList.appendChild(row);
+            });
+        }
+
+        function editContact(c) {
+            const name = prompt('Name:', c.name || '');
+            if (name === null) return;
+            const phone = prompt('Phone:', c.phone || '');
+            if (phone === null) return;
+            const rel = prompt('Relationship (optional):', c.relationship || '');
+            if (rel === null) return;
+            c.name = name.trim();
+            c.phone = phone.trim();
+            c.relationship = rel.trim();
+            savePlan();
+            renderContacts();
+            renderEmergencyPanel();
+        }
+
+        if (addContactBtn) {
+            addContactBtn.addEventListener('click', () => {
+                const name = contactName.value.trim();
+                const phone = contactPhone.value.trim();
+                const rel = contactRel.value.trim();
+                if (!name && !phone) return;
+                plan.contacts.push({ id: newItemId(), name, phone, relationship: rel });
+                contactName.value = '';
+                contactPhone.value = '';
+                contactRel.value = '';
+                savePlan();
+                renderContacts();
+                renderEmergencyPanel();
+                showToast('Contact added');
+            });
+        }
+        [contactName, contactPhone, contactRel].forEach((el, i, arr) => {
+            if (!el) return;
+            el.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (i === arr.length - 1 || !arr[i + 1].value) addContactBtn.click();
+                    else arr[i + 1].focus();
+                }
+            });
+        });
+
+        const moodSlider = $('#moodSlider');
+        const moodValue = $('#moodValue');
+        const moodHistory = $('#moodHistory');
+
+        function loadMoods() {
+            try { return JSON.parse(localStorage.getItem(MOOD_KEY) || '[]'); }
+            catch (e) { return []; }
+        }
+        function saveMoods(moods) {
+            try { localStorage.setItem(MOOD_KEY, JSON.stringify(moods.slice(-30))); }
+            catch (e) { console.error(e); }
+        }
+        let moods = loadMoods();
+
+        function renderMoodHistory() {
+            if (!moodHistory) return;
+            if (!moods.length) { moodHistory.textContent = ''; return; }
+            moodHistory.innerHTML = moods.slice(-7).map(m => {
+                const d = new Date(m.t);
+                const label = d.toLocaleDateString('en-NZ', { day: 'numeric', month: 'short' });
+                const cls = m.v <= 3 ? 'mood-low' : m.v <= 6 ? 'mood-mid' : 'mood-high';
+                return `<span class="mood-chip ${cls}" title="${label}">${label}: ${m.v}</span>`;
+            }).join('');
+        }
+        renderMoodHistory();
+
+        if (moodSlider) {
+            moodSlider.addEventListener('input', () => {
+                moodValue.textContent = moodSlider.value + '/10';
+            });
+            moodSlider.addEventListener('change', () => {
+                const v = parseInt(moodSlider.value, 10);
+                moods.push({ t: Date.now(), v });
+                saveMoods(moods);
+                renderMoodHistory();
+                showToast('Check-in saved');
+            });
+        }
+
+        $('#resetPlanBtn').addEventListener('click', () => {
+            const confirmText = prompt('Type RESET to confirm resetting the whole plan to defaults. This cannot be undone.');
+            if (confirmText !== 'RESET') {
+                if (confirmText !== null) showToast('Reset cancelled');
+                return;
+            }
+            plan = clone(DEFAULT_PLAN);
+            normalizeLevels();
+            savePlan();
+            renderAllLevels();
+            renderAllSuggestions();
+            renderContacts();
+            renderEmergencyPanel();
+            loadTextFields();
+            showToast('Plan reset to defaults');
+        });
+
+        $('#resetCurrentStateBtn').addEventListener('click', () => {
+            if (!confirm('Reset only the "What\'s happening right now" section?')) return;
+            plan.levels.now.forEach(item => { item.checked = false; });
+            plan.triggers = '';
+            plan.whatHappened = '';
+            plan.needsNow = '';
+            loadTextFields();
+            savePlan();
+            renderLevel('now');
+            renderSuggestions('now');
+            showToast('Current state reset');
+        });
+
+        $('#exportBtn').addEventListener('click', () => {
+            const payload = Object.assign({}, plan, { exportedAt: new Date().toISOString(), app: 'crisis-planner' });
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `crisis-plan-${getTodayDate()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Exported');
+        });
+
+        $('#importBtn').addEventListener('click', () => $('#importFile').click());
+        $('#importFile').addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const imported = JSON.parse(ev.target.result);
+                    if (!imported || typeof imported !== 'object' || !imported.levels) {
+                        alert('This doesn\u2019t look like a crisis plan file.');
+                        return;
+                    }
+                    if (!confirm('This will replace your current plan. Continue?')) return;
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(imported));
+                    plan = loadPlan();
+                    normalizeLevels();
+                    savePlan();
+                    renderAllLevels();
+                    renderAllSuggestions();
+                    renderContacts();
+                    renderEmergencyPanel();
+                    loadTextFields();
+                    showToast('Plan imported');
+                } catch (err) {
+                    alert('Failed to import: invalid JSON file.');
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        });
+
+        const summaryModal = $('#summaryModal');
+        const summaryOutput = $('#summaryOutput');
+        const copySummaryBtn = $('#copySummaryBtn');
+        const downloadSummaryBtn = $('#downloadSummaryBtn');
+        const shareSummaryBtn = $('#shareSummaryBtn');
+        const modalTitleEl = $('#modalTitle');
+        const modalHintEl = $('#modalHint');
+        const closeSummaryModal = $('#closeSummaryModal');
+        let currentDownloadPrefix = 'crisis-summary';
+        let lastModalFocus = null;
+
+        function openModal(el, opener) {
+            if (!el) return;
+            lastModalFocus = opener || document.activeElement;
+            el.style.display = 'flex';
+            document.body.classList.add('modal-open');
+            const focusable = el.querySelector('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+            if (focusable) setTimeout(() => focusable.focus(), 30);
+        }
+        function closeModal(el) {
+            if (!el) return;
+            el.style.display = 'none';
+            if (!$$('.modal').some(m => m.style.display === 'flex')) {
+                document.body.classList.remove('modal-open');
+            }
+            if (lastModalFocus && typeof lastModalFocus.focus === 'function') {
+                try { lastModalFocus.focus(); } catch (e) { }
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Tab') return;
+            const openModals = $$('.modal').filter(m => m.style.display === 'flex');
+            if (!openModals.length) return;
+            const modal = openModals[openModals.length - 1];
+            const focusables = $$('a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])', modal)
+                .filter(el => el.offsetParent !== null);
+            if (!focusables.length) return;
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        });
+
+        function buildSummaryHTML() {
+            const now = new Date();
+            let html = '';
+            const nameSuffix = (plan.userName || '').trim() ? `: ${escapeHtml(plan.userName.trim())}` : '';
+            html += `<div class="summary-section"><strong>CRISIS HANDOVER SUMMARY${nameSuffix}</strong><br>`;
+            html += `Generated: ${now.toLocaleString('en-NZ')}</div>`;
+            html += `<hr class="summary-divider">`;
+
+            html += `<div class="summary-section"><strong>WHAT IS HAPPENING NOW</strong><br>`;
+            const checkedNow = plan.levels[NOW_ID].filter(i => i.checked);
+            if (checkedNow.length) {
+                html += `<ul class="summary-list">`;
+                checkedNow.forEach(i => { html += `<li>${escapeHtml(i.text)}</li>`; });
+                html += `</ul>`;
+            } else {
+                html += `<span class="summary-empty">(nothing ticked on the "what's happening right now" checklist)</span><br>`;
+            }
+            html += `Trigger(s): ${escapeHtml(plan.triggers) || 'not specified'}<br>`;
+            html += `What happened: ${escapeHtml(plan.whatHappened) || 'not specified'}</div>`;
+
+            html += `<div class="summary-section"><strong>WHAT I HAVE ALREADY DONE TO HELP MYSELF</strong><br>`;
+            let anyChecked = false;
+            LEVELS.forEach(lvl => {
+                const checkedItems = plan.levels[lvl.id].filter(i => i.checked);
+                if (checkedItems.length) {
+                    anyChecked = true;
+                    html += `<span class="summary-level">${escapeHtml(lvl.label)}:</span>`;
+                    html += `<ul class="summary-list">`;
+                    checkedItems.forEach(i => { html += `<li>${escapeHtml(i.text)}</li>`; });
+                    html += `</ul>`;
+                }
+            });
+            if (!anyChecked) html += `<span class="summary-empty">(nothing ticked off yet)</span>`;
+            html += `</div>`;
+
+            html += `<div class="summary-section"><strong>WHAT I NEED FROM YOU</strong><br>`;
+            html += `${escapeHtml(plan.needsNow) || 'not specified'}</div>`;
+
+            html += `<div class="summary-section"><strong>SAFETY INFORMATION</strong><br>`;
+            if (plan.contacts.length) {
+                html += `<strong>Personal contacts:</strong><br>`;
+                html += `<ul class="summary-list">`;
+                plan.contacts.forEach(c => {
+                    html += `<li>${escapeHtml(c.name || '(no name)')}${c.relationship ? ` (${escapeHtml(c.relationship)})` : ''}${c.phone ? ` - ${escapeHtml(c.phone)}` : ''}</li>`;
+                });
+                html += `</ul>`;
+            }
+            html += `<strong>GP / therapist / support worker:</strong><br>`;
+            html += `<div class="summary-text">${escapeHtml(plan.safety.professionalContacts) || 'not specified'}</div>`;
+            html += `<strong>Diagnoses, medications, allergies:</strong><br>`;
+            html += `<div class="summary-text">${escapeHtml(plan.safety.medicalInfo) || 'not specified'}</div>`;
+            html += `<strong>Means restriction in place:</strong><br>`;
+            html += `<div class="summary-text">${escapeHtml(plan.safety.meansRestriction) || 'not specified'}</div>`;
+            html += `<strong>Reasons to keep going:</strong><br>`;
+            html += `<div class="summary-text">${escapeHtml(plan.safety.reasonsForLiving) || 'not specified'}</div>`;
+            html += `</div>`;
+            return html;
+        }
+
+        function buildPlanViewHTML() {
+            const now = new Date();
+            let html = '';
+            const nameSuffix = (plan.userName || '').trim() ? `: ${escapeHtml(plan.userName.trim())}` : '';
+            html += `<div class="summary-section"><strong>MY CRISIS PLAN${nameSuffix}</strong><br>`;
+            html += `Generated: ${now.toLocaleString('en-NZ')}</div>`;
+            html += `<hr class="summary-divider">`;
+
+            html += `<div class="summary-section"><strong>COMPLETED STEPS (by level)</strong><br>`;
+            let anyCompleted = false;
+            LEVELS.forEach(lvl => {
+                const checkedItems = plan.levels[lvl.id].filter(i => i.checked);
+                if (checkedItems.length) {
+                    anyCompleted = true;
+                    html += `<span class="summary-level">${escapeHtml(lvl.label)}:</span>`;
+                    html += `<ul class="summary-list">`;
+                    checkedItems.forEach(i => { html += `<li>${escapeHtml(i.text)}</li>`; });
+                    html += `</ul>`;
+                }
+            });
+            if (!anyCompleted) html += `<span class="summary-empty">No steps completed yet.</span>`;
+            html += `</div>`;
+
+            html += `<div class="summary-section"><strong>SAFETY INFORMATION</strong><br>`;
+            if (plan.contacts.length) {
+                html += `<strong>Personal contacts:</strong><br>`;
+                html += `<ul class="summary-list">`;
+                plan.contacts.forEach(c => {
+                    html += `<li>${escapeHtml(c.name || '(no name)')}${c.relationship ? ` (${escapeHtml(c.relationship)})` : ''}${c.phone ? ` - ${escapeHtml(c.phone)}` : ''}</li>`;
+                });
+                html += `</ul>`;
+            }
+            html += `<strong>GP / therapist / support worker:</strong><br>`;
+            html += `<div class="summary-text">${escapeHtml(plan.safety.professionalContacts) || 'not specified'}</div>`;
+            html += `<strong>Diagnoses, medications, allergies:</strong><br>`;
+            html += `<div class="summary-text">${escapeHtml(plan.safety.medicalInfo) || 'not specified'}</div>`;
+            html += `<strong>Means restriction in place:</strong><br>`;
+            html += `<div class="summary-text">${escapeHtml(plan.safety.meansRestriction) || 'not specified'}</div>`;
+            html += `<strong>Reasons to keep going:</strong><br>`;
+            html += `<div class="summary-text">${escapeHtml(plan.safety.reasonsForLiving) || 'not specified'}</div>`;
+            html += `</div>`;
+            return html;
+        }
+
+        function openSummary(kind) {
+            if (kind === 'plan') {
+                modalTitleEl.textContent = 'Your Crisis Plan';
+                modalHintEl.textContent = 'Completed steps and safety information - for a quick look or to show someone.';
+                summaryOutput.innerHTML = buildPlanViewHTML();
+                currentDownloadPrefix = 'crisis-plan';
+            } else {
+                modalTitleEl.textContent = 'Crisis Handover Summary';
+                modalHintEl.textContent = 'A clean summary you can show to a crisis team, support worker, or emergency mental health service.';
+                summaryOutput.innerHTML = buildSummaryHTML();
+                currentDownloadPrefix = 'crisis-summary';
+            }
+            openModal(summaryModal);
+            if (shareSummaryBtn) shareSummaryBtn.hidden = !navigator.share;
+        }
+
+        $('#summaryBtn').addEventListener('click', () => openSummary('summary'));
+        const viewPlanBtn = $('#viewPlanBtn2');
+        if (viewPlanBtn) viewPlanBtn.addEventListener('click', () => openSummary('plan'));
+
+        closeSummaryModal.addEventListener('click', () => closeModal(summaryModal));
+        closeSummaryModal.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); closeModal(summaryModal); }
+        });
+        summaryModal.addEventListener('click', (e) => { if (e.target === summaryModal) closeModal(summaryModal); });
+
+        function htmlToPlainText(html) {
+            const root = document.createElement('div');
+            root.innerHTML = html;
+
+            const BLOCK_TAGS = new Set([
+                'ADDRESS', 'ARTICLE', 'ASIDE', 'BLOCKQUOTE', 'DETAILS', 'DIV',
+                'DL', 'DD', 'DT', 'FIELDSET', 'FIGCAPTION', 'FIGURE', 'FOOTER',
+                'FORM', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'HEADER', 'HR',
+                'MAIN', 'NAV', 'OL', 'P', 'PRE', 'SECTION', 'TABLE',
+                'TBODY', 'TD', 'TFOOT', 'TH', 'THEAD', 'TR', 'UL'
+            ]);
+
+            function walk(node) {
+                let out = '';
+                for (const child of node.childNodes) {
+                    if (child.nodeType === Node.TEXT_NODE) {
+                        out += child.nodeValue;
+                        continue;
+                    }
+                    if (child.nodeType !== Node.ELEMENT_NODE) continue;
+
+                    const tag = child.tagName;
+
+                    if (tag === 'BR') {
+                        out += '\n';
+                        continue;
+                    }
+                    if (tag === 'HR') {
+                        if (out && !out.endsWith('\n')) out += '\n';
+                        out += '\u2500'.repeat(50) + '\n';
+                        continue;
+                    }
+                    if (tag === 'LI') {
+                        const inner = walk(child).trim();
+                        if (out && !out.endsWith('\n')) out += '\n';
+                        out += '\u2022 ' + inner + '\n';
+                        continue;
+                    }
+
+                    out += walk(child);
+                    if (BLOCK_TAGS.has(tag) && out && !out.endsWith('\n')) {
+                        out += '\n';
+                    }
+                }
+                return out;
+            }
+
+            let text = walk(root);
+            return text
+                .replace(/[ \t]+\n/g, '\n')
+                .replace(/\n{3,}/g, '\n\n')
+                .trim();
+        }
+
+        function summaryText() {
+            return htmlToPlainText(summaryOutput.innerHTML);
+        }
+
+        copySummaryBtn.addEventListener('click', () => {
+            const text = summaryText();
+            if (!text) return;
+            navigator.clipboard.writeText(text).then(() => showToast('Summary copied')).catch(() => alert('Could not copy text.'));
+        });
+        downloadSummaryBtn.addEventListener('click', () => {
+            const text = summaryText();
+            if (!text) return;
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${currentDownloadPrefix}-${getTodayDate()}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+        if (shareSummaryBtn) {
+            shareSummaryBtn.addEventListener('click', async () => {
+                const text = summaryText();
+                if (!text) return;
+                try {
+                    await navigator.share({ title: 'Crisis plan', text });
+                } catch (e) { }
+            });
+        }
+
+        const emergencyHelpButton = $('#emergencyHelpButton');
+        const emergencyModal = $('#emergencyModal');
+        const closeEmergencyModal = $('#closeEmergencyModal');
+        const emergencyContacts = $('#emergencyContacts');
+        const emergencyPersonal = $('#emergencyPersonal');
+        const emergencyReasons = $('#emergencyReasons');
+        const emergencyReasonsBody = $('#emergencyReasonsBody');
+
+        function renderEmergencyPanel() {
+            if (!emergencyContacts) return;
+            emergencyContacts.innerHTML = '';
+            if (plan.contacts.length) {
+                emergencyPersonal.hidden = false;
+                plan.contacts.forEach(c => {
+                    if (!c.phone) return;
+                    const a = document.createElement('a');
+                    a.className = 'emergency-contact-btn';
+                    a.href = 'tel:' + c.phone.replace(/\s+/g, '');
+                    a.innerHTML = `
+                        <span class="emergency-contact-icon"><i class="fas fa-phone" aria-hidden="true"></i></span>
+                        <span class="emergency-contact-info">
+                            <span class="emergency-contact-name">${escapeHtml(c.name || c.phone)}</span>
+                            ${c.relationship ? `<span class="emergency-contact-rel">${escapeHtml(c.relationship)}</span>` : ''}
+                        </span>
+                    `;
+                    emergencyContacts.appendChild(a);
+                });
+            } else {
+                emergencyPersonal.hidden = true;
+            }
+            const reasons = (plan.safety.reasonsForLiving || '').trim();
+            if (reasons) {
+                emergencyReasons.hidden = false;
+                emergencyReasonsBody.textContent = reasons;
+            } else {
+                emergencyReasons.hidden = true;
+            }
+        }
+
+        if (emergencyHelpButton) {
+            emergencyHelpButton.addEventListener('click', () => {
+                renderEmergencyPanel();
+                openModal(emergencyModal);
+            });
+        }
+        closeEmergencyModal.addEventListener('click', () => closeModal(emergencyModal));
+        closeEmergencyModal.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); closeModal(emergencyModal); }
+        });
+        emergencyModal.addEventListener('click', (e) => { if (e.target === emergencyModal) closeModal(emergencyModal); });
+
+        $('#emergencyGroundingBtn').addEventListener('click', () => {
+            closeModal(emergencyModal);
+            openGrounding();
+        });
+        $('#emergencyPlanBtn').addEventListener('click', () => {
+            closeModal(emergencyModal);
+            openSummary('plan');
+        });
+        $('#emergencySummaryBtn').addEventListener('click', () => {
+            closeModal(emergencyModal);
+            openSummary('summary');
+        });
+
+        const groundingModal = $('#groundingModal');
+        const closeGroundingModal = $('#closeGroundingModal');
+        const breathingCircle = $('#breathingCircle');
+        const breathingWord = $('#breathingWord');
+        const breathingCount = $('#breathingCount');
+        const breathingToggleBtn = $('#breathingToggleBtn');
+        let breathingTimer = null;
+        let breathingRunning = false;
+        let breathingTechnique = 'calm';
+
+        const TECHNIQUES = {
+            calm: [
+                { word: 'breathe in', ms: 4000, cls: 'inhale' },
+                { word: 'hold', ms: 2000, cls: 'inhale' },
+                { word: 'breathe out', ms: 6000, cls: 'exhale' }
+            ],
+            box: [
+                { word: 'breathe in', ms: 4000, cls: 'inhale' },
+                { word: 'hold', ms: 4000, cls: 'inhale' },
+                { word: 'breathe out', ms: 4000, cls: 'exhale' },
+                { word: 'hold', ms: 4000, cls: 'exhale' }
+            ],
+            '478': [
+                { word: 'breathe in', ms: 4000, cls: 'inhale' },
+                { word: 'hold', ms: 7000, cls: 'inhale' },
+                { word: 'breathe out', ms: 8000, cls: 'exhale' }
+            ]
+        };
+
+        function stopBreathing() {
+            breathingRunning = false;
+            clearTimeout(breathingTimer);
+            clearInterval(breathingTimer);
+            breathingTimer = null;
+            breathingCircle.classList.remove('inhale', 'exhale');
+            breathingWord.textContent = 'start';
+            if (breathingCount) breathingCount.textContent = '';
+            breathingToggleBtn.innerHTML = '<i class="fas fa-play" aria-hidden="true"></i> start';
+        }
+
+        function startBreathing() {
+            breathingRunning = true;
+            breathingToggleBtn.innerHTML = '<i class="fas fa-pause" aria-hidden="true"></i> stop';
+            const cycle = TECHNIQUES[breathingTechnique] || TECHNIQUES.calm;
+            let step = 0;
+            function runStep() {
+                if (!breathingRunning) return;
+                const s = cycle[step % cycle.length];
+                breathingWord.textContent = s.word;
+                breathingCircle.classList.remove('inhale', 'exhale');
+                breathingCircle.classList.add(s.cls);
+                const totalSec = Math.round(s.ms / 1000);
+                let remaining = totalSec;
+                if (breathingCount) breathingCount.textContent = remaining;
+                clearInterval(breathingTimer);
+                breathingTimer = setInterval(() => {
+                    remaining -= 1;
+                    if (breathingCount) breathingCount.textContent = remaining > 0 ? remaining : '';
+                    if (remaining <= 0) clearInterval(breathingTimer);
+                }, 1000);
+                step += 1;
+                setTimeout(() => {
+                    if (!breathingRunning) return;
+                    runStep();
+                }, s.ms);
+            }
+            runStep();
+        }
+
+        if (breathingToggleBtn) {
+            breathingToggleBtn.addEventListener('click', () => {
+                if (breathingRunning) stopBreathing(); else startBreathing();
+            });
+        }
+        $$('.segmented-btn[data-technique]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                breathingTechnique = btn.dataset.technique;
+                $$('.segmented-btn[data-technique]').forEach(b => {
+                    const active = b === btn;
+                    b.classList.toggle('active', active);
+                    b.setAttribute('aria-pressed', String(active));
+                });
+                if (breathingRunning) { stopBreathing(); startBreathing(); }
+            });
+        });
+
+        function openGrounding() {
+            openModal(groundingModal);
+        }
+        $('#groundingBtn').addEventListener('click', openGrounding);
+        closeGroundingModal.addEventListener('click', () => { stopBreathing(); closeModal(groundingModal); });
+        closeGroundingModal.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); stopBreathing(); closeModal(groundingModal); }
+        });
+        groundingModal.addEventListener('click', (e) => {
+            if (e.target === groundingModal) { stopBreathing(); closeModal(groundingModal); }
+        });
+
+        const shortcutsModal = $('#shortcutsModal');
+        const closeShortcutsModal = $('#closeShortcutsModal');
+        closeShortcutsModal.addEventListener('click', () => closeModal(shortcutsModal));
+        closeShortcutsModal.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); closeModal(shortcutsModal); }
+        });
+        shortcutsModal.addEventListener('click', (e) => { if (e.target === shortcutsModal) closeModal(shortcutsModal); });
+
+        document.addEventListener('keydown', (e) => {
+            const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
+            if (e.key === 'Escape') {
+                const open = $$('.modal').filter(m => m.style.display === 'flex');
+                if (open.length) {
+                    const m = open[open.length - 1];
+                    if (m === groundingModal) stopBreathing();
+                    closeModal(m);
+                }
+                return;
+            }
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+                e.preventDefault();
+                savePlan();
+                showToast('Saved');
+                return;
+            }
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
+                e.preventDefault();
+                $('#printBtn').click();
+                return;
+            }
+            if (typing) return;
+            if (e.key === '?') {
+                e.preventDefault();
+                openModal(shortcutsModal);
+            } else if (e.key.toLowerCase() === 'e' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                renderEmergencyPanel();
+                openModal(emergencyModal);
+            } else if (e.key.toLowerCase() === 'g' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                openGrounding();
+            }
+        });
+
+        const printBtn = $('#printBtn');
+        const printArea = $('#printArea');
+        const printCardBtn = $('#printCardBtn');
+
+        function buildPrintHTML(pocket) {
+            const now = new Date();
+            const name = (plan.userName || '').trim();
+            if (pocket) {
+                let html = `<div class="pocket-card">`;
+                html += `<div class="pocket-card-head"><strong>Crisis plan</strong>${name ? ` - ${escapeHtml(name)}` : ''}</div>`;
+                html += `<div class="pocket-card-grid">`;
+                html += `<div class="pocket-card-cell"><span>Emergency</span><strong>111</strong></div>`;
+                html += `<div class="pocket-card-cell"><span>Need to talk</span><strong>1737</strong></div>`;
+                html += `<div class="pocket-card-cell"><span>Tautoko</span><strong>0508 828 865</strong></div>`;
+                html += `<div class="pocket-card-cell"><span>Lifeline</span><strong>0800 543 354</strong></div>`;
+                html += `</div>`;
+                if (plan.contacts.length) {
+                    html += `<div class="pocket-card-section"><strong>My people</strong><ul>`;
+                    plan.contacts.forEach(c => {
+                        if (c.name || c.phone) html += `<li>${escapeHtml(c.name || '(no name)')}${c.phone ? ` - ${escapeHtml(c.phone)}` : ''}</li>`;
+                    });
+                    html += `</ul></div>`;
+                }
+                if (plan.safety.professionalContacts) {
+                    html += `<div class="pocket-card-section"><strong>GP / worker</strong><div>${escapeHtml(plan.safety.professionalContacts)}</div></div>`;
+                }
+                if (plan.safety.reasonsForLiving) {
+                    html += `<div class="pocket-card-section"><strong>Reasons to keep going</strong><div>${escapeHtml(plan.safety.reasonsForLiving)}</div></div>`;
+                }
+                html += `<div class="pocket-card-foot">Printed ${escapeHtml(now.toLocaleDateString('en-NZ'))}</div>`;
+                html += `</div>`;
+                return html;
+            }
+
+            const heading = name ? `My Crisis Plan - ${escapeHtml(name)}` : 'My Crisis Plan';
+            let html = `<h1>${heading}</h1><p>Printed: ${escapeHtml(now.toLocaleString('en-NZ'))}</p><hr>`;
+            LEVELS.forEach(lvl => {
+                html += `<h2>${escapeHtml(lvl.label)}</h2>`;
+                const items = plan.levels[lvl.id];
+                if (items.length) html += '<ul>' + items.map(i => `<li>${escapeHtml(i.text)}</li>`).join('') + '</ul>';
+                else html += '<p><em>No steps added yet.</em></p>';
+            });
+            html += '<h2>Safety information</h2>';
+            if (plan.contacts.length) {
+                html += `<p><strong>Personal contacts:</strong></p><ul>`;
+                plan.contacts.forEach(c => {
+                    html += `<li>${escapeHtml(c.name || '(no name)')}${c.relationship ? ` (${escapeHtml(c.relationship)})` : ''}${c.phone ? ` - ${escapeHtml(c.phone)}` : ''}</li>`;
+                });
+                html += `</ul>`;
+            }
+            html += `<p><strong>GP / therapist / support worker:</strong><br>${escapeHtml(plan.safety.professionalContacts) || 'not specified'}</p>`;
+            html += `<p><strong>Diagnoses, medications, allergies:</strong><br>${escapeHtml(plan.safety.medicalInfo) || 'not specified'}</p>`;
+            html += `<p><strong>Means restriction in place:</strong><br>${escapeHtml(plan.safety.meansRestriction) || 'not specified'}</p>`;
+            html += `<p><strong>Reasons to keep going:</strong><br>${escapeHtml(plan.safety.reasonsForLiving) || 'not specified'}</p>`;
+            return html;
+        }
+
+        function doPrint(pocket) {
+            updatePageTitle();
+            printArea.innerHTML = buildPrintHTML(pocket);
+            if (pocket) document.body.classList.add('printing-pocket');
+            setTimeout(() => {
+                window.print();
+                setTimeout(() => document.body.classList.remove('printing-pocket'), 1000);
+            }, 100);
+        }
+
+        if (printBtn) printBtn.addEventListener('click', () => doPrint(false));
+        if (printCardBtn) printCardBtn.addEventListener('click', () => doPrint(true));
+
+        loadTextFields();
+        renderAllLevels();
+        renderAllSuggestions();
+        renderContacts();
+        renderEmergencyPanel();
+        updateLastSavedIndicator();
+    })();
+</script>

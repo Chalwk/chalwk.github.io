@@ -3,20 +3,32 @@
 - id: education
   title: Education
   url: /education/
-  description: Educational Content
+  description: >
+    Longer reference pages on topics I have researched or lived with, such as autism, keeping
+    spiders, and publishing a site on GitHub Pages.
+
 - id: guides
   title: Guides
   url: /guides/
-  description: Guides
+  description: >
+    Practical how-tos and references, mostly for Halo server hosting and modding (SAPP, Phasor,
+    Chimera), plus programming and Markdown basics.
+
 # - id: journals
 #   title: Journals
 #   url: /journals/
-#   description: Journals
+#   description: "Dated notes on projects, routine, and whatever I am working through, newest first."
+
 - id: tools
-  title: Web Apps & tools
+  title: Tools
   url: /tools/
-  description: Small standalone web tools and games
+  description: >
+    Small tools that run in your browser and keep their data on your device. Mostly autism and
+    wellbeing trackers, planners, and everyday utilities.
+
 - id: policies
-  title: EULA & Privacy Policies
+  title: Policies
   url: /policies/
-  description: EULA & Privacy Policies for my web and mobile apps and tools
+  description: >
+    The EULA and privacy policy for each of my web and mobile apps, plus the community rules. If
+    your question isn't answered in the relevant document, email chalwk.dev@gmail.com."
