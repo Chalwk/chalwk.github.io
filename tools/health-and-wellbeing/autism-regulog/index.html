@@ -8,20 +8,6 @@ pwa: true
 
 <!-- Copyright (c) 2024-2026. Jericho Crosby (Chalwk). All Rights Reserved. -->
 
-<script>
-    (function () {
-        try {
-            var t = localStorage.getItem("autism-regulog-theme");
-            if (t !== "dark" && t !== "light") {
-                t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-            }
-            document.documentElement.setAttribute("data-theme", t);
-        } catch (e) {
-            document.documentElement.setAttribute("data-theme", "light");
-        }
-    })();
-</script>
-
 <style>
     :root {
         color-scheme: light;
@@ -144,58 +130,6 @@ pwa: true
         clip: rect(0, 0, 0, 0);
         white-space: nowrap;
         border: 0;
-    }
-
-    kbd {
-        display: inline-block;
-        padding: 1px 6px;
-        border-radius: 4px;
-        background: var(--panel-2);
-        border: 1px solid var(--border);
-        font-family: var(--mono);
-        font-size: 0.8em;
-        color: var(--text);
-    }
-
-    .app-header {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 16px;
-        flex-wrap: wrap;
-        padding: 8px 4px 0;
-    }
-
-    .app-tools {
-        display: flex;
-        gap: 8px;
-        flex-shrink: 0;
-    }
-
-    .icon-btn {
-        width: 44px;
-        height: 44px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 50%;
-        border: 1px solid var(--border);
-        background: var(--panel);
-        color: var(--text);
-        font-size: 1.05rem;
-        cursor: pointer;
-        transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
-        box-shadow: var(--shadow-sm);
-    }
-
-    .icon-btn:hover {
-        background: var(--accent-soft);
-        border-color: var(--accent);
-        transform: translateY(-1px);
-    }
-
-    .icon-btn:active {
-        transform: translateY(0);
     }
 
     .panel {
@@ -1223,50 +1157,6 @@ pwa: true
         font-size: 1.15rem;
     }
 
-    .field {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        font-size: 0.92rem;
-        font-weight: 600;
-        color: var(--text);
-    }
-
-    .field input {
-        padding: 10px 12px;
-        border-radius: var(--radius-xs);
-        border: 1px solid var(--border);
-        background: var(--panel-2);
-        color: var(--text);
-        font-family: inherit;
-        font-size: 0.98rem;
-        font-weight: 400;
-        outline: none;
-        transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .field input:focus {
-        border-color: var(--accent);
-        box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
-    }
-
-    .checkbox {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        font-size: 0.94rem;
-        cursor: pointer;
-        color: var(--text);
-    }
-
-    .checkbox input {
-        width: 18px;
-        height: 18px;
-        accent-color: var(--accent);
-        cursor: pointer;
-        flex-shrink: 0;
-    }
-
     .dialog-actions {
         display: flex;
         gap: 10px;
@@ -1274,21 +1164,6 @@ pwa: true
         padding: 0;
         margin: 4px 0 0;
         list-style: none;
-    }
-
-    .help-list {
-        margin: 0;
-        padding-left: 22px;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        font-size: 0.94rem;
-        line-height: 1.5;
-    }
-
-    .help-list li::marker {
-        color: var(--accent);
-        font-weight: 700;
     }
 
     .toast-region {
@@ -1363,35 +1238,9 @@ pwa: true
 
         .symptom:hover,
         .suggestion:hover,
-        .hist-item:hover,
-        .icon-btn:hover {
+        .hist-item:hover {
             transform: none;
         }
-    }
-
-    [data-motion="reduced"] *,
-    [data-motion="reduced"] *::before,
-    [data-motion="reduced"] *::after {
-        animation-duration: 0.001ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.001ms !important;
-    }
-
-    [data-motion="reduced"] .symptom:hover,
-    [data-motion="reduced"] .suggestion:hover,
-    [data-motion="reduced"] .hist-item:hover,
-    [data-motion="reduced"] .icon-btn:hover {
-        transform: none;
-    }
-
-    [data-motion="reduced"] .panel,
-    [data-motion="reduced"] .suggestion,
-    [data-motion="reduced"] .hist-item {
-        box-shadow: none;
-    }
-
-    [data-motion="reduced"] .panel:hover {
-        box-shadow: none;
     }
 
     button:focus-visible,
@@ -1410,11 +1259,6 @@ pwa: true
 
         .panel {
             padding: 18px 16px;
-        }
-
-        .icon-btn {
-            width: 40px;
-            height: 40px;
         }
 
         .actions-row .btn,
@@ -1469,23 +1313,6 @@ pwa: true
 </style>
 
 <div class="app-shell" id="app">
-
-    <header class="app-header">
-        <div class="app-tools" role="group" aria-label="App tools">
-            <button class="icon-btn" id="theme-btn" type="button" aria-pressed="false" title="Toggle dark mode">
-                <span aria-hidden="true" id="theme-icon">🌙</span>
-                <span class="sr-only">Toggle dark mode</span>
-            </button>
-            <button class="icon-btn" id="help-btn" type="button" title="Quick help">
-                <span aria-hidden="true">?</span>
-                <span class="sr-only">Quick help</span>
-            </button>
-            <button class="icon-btn" id="open-settings" type="button" title="Settings">
-                <span aria-hidden="true">⚙</span>
-                <span class="sr-only">Settings</span>
-            </button>
-        </div>
-    </header>
 
     <section class="panel" id="symptom-panel" aria-labelledby="symptom-heading">
         <div class="panel-head">
@@ -1582,7 +1409,7 @@ pwa: true
 
     <section class="panel" id="toolkit-panel" aria-labelledby="toolkit-heading">
         <div class="panel-head">
-            <h2 id="toolkit-heading">⭐ My toolkit</h2>
+            <h2 id="toolkit-heading">My toolkit</h2>
             <p class="muted">
                 Strategies you have starred, so the ones that actually work for you are easy to find again.
             </p>
@@ -1629,58 +1456,6 @@ pwa: true
 
 </div>
 
-<dialog id="settings-dialog" aria-labelledby="settings-title">
-    <form class="dialog-form" method="dialog">
-        <h3 id="settings-title">Settings</h3>
-
-        <label class="field">
-            <span>Maximum saved entries</span>
-            <input id="max-history" type="number" min="5" max="10000" step="5" />
-        </label>
-
-        <label class="checkbox">
-            <input id="enable-notifications" type="checkbox" />
-            <span>Gentle in-page check-in reminders</span>
-        </label>
-
-        <label class="checkbox">
-            <input id="enable-sounds" type="checkbox" />
-            <span>Soft interface sounds</span>
-        </label>
-
-        <label class="checkbox">
-            <input id="reduce-motion" type="checkbox" />
-            <span>Reduce motion &amp; simplify visuals</span>
-        </label>
-
-        <p class="muted small" style="margin:0">
-            Your data never leaves this device. Use Export to back it up, Import to merge a backup in.
-        </p>
-
-        <menu class="dialog-actions">
-            <button class="btn secondary" value="cancel">Close</button>
-            <button class="btn primary" id="save-settings" value="save">Save</button>
-        </menu>
-    </form>
-</dialog>
-
-<dialog id="help-dialog" aria-labelledby="help-title">
-    <form class="dialog-form" method="dialog">
-        <h3 id="help-title">Quick help</h3>
-        <ol class="help-list">
-            <li>Pick anything in <strong>Step 1</strong> that matches how you feel. Intensity is optional.</li>
-            <li>Press <strong>Analyze</strong> for coping ideas, or <strong>Save entry</strong> to keep a record.</li>
-            <li>Look at <strong>Step 3</strong> after a few entries to see your patterns.</li>
-            <li>Export a backup now and then - clearing your browser data will erase your history.</li>
-        </ol>
-        <p class="muted small" style="margin:0">
-            Tip: press <kbd>/</kbd> to jump to the search box, and <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to analyze.
-        </p>
-        <menu class="dialog-actions">
-            <button class="btn secondary" value="close">Close</button>
-        </menu>
-    </form>
-</dialog>
 
 <dialog id="confirm-dialog" aria-labelledby="confirm-title">
     <form class="dialog-form" method="dialog">
@@ -1701,10 +1476,8 @@ pwa: true
     (() => {
         "use strict";
         const STORAGE_KEY = "autism-regulog-history-v3";
-        const SETTINGS_KEY = "autism-regulog-settings-v3";
-        const THEME_KEY = "autism-regulog-theme";
         const TOOLKIT_KEY = "autism-regulog-toolkit-v1";
-        const DEFAULT_MAX_HISTORY = 200;
+        const MAX_HISTORY_ENTRIES = 200;
         const HISTORY_PAGE_SIZE = 10;
         const STRATEGY_PREVIEW_COUNT = 3;
         const SUGGESTION_PREVIEW_COUNT = 4;
@@ -1991,8 +1764,8 @@ pwa: true
             }[m]));
         }
 
-        function escapeCsv(s) {
-            return String(s).replace(/"/g, '""');
+        function csvCell(value) {
+            return `"${String(value ?? "").replace(/"/g, '""')}"`;
         }
 
         const symptomListEl = el("#symptom-list");
@@ -2016,57 +1789,18 @@ pwa: true
         const exportJsonBtn = el("#export-json-btn");
         const importJsonBtn = el("#import-json-btn");
         const fileInput = el("#file-input");
-        const settingsDialog = el("#settings-dialog");
-        const helpDialog = el("#help-dialog");
-        const openSettingsBtn = el("#open-settings");
-        const helpBtn = el("#help-btn");
-        const themeBtn = el("#theme-btn");
-        const themeIcon = el("#theme-icon");
-        const maxHistoryInput = el("#max-history");
-        const enableNotifications = el("#enable-notifications");
-        const enableSounds = el("#enable-sounds");
-        const reduceMotionEl = el("#reduce-motion");
-        const closeHelpBtn = el("#close-help");
         const tagChart = el("#tag-chart");
         const symptomChart = el("#symptom-chart");
         const copyResultsBtn = el("#copy-results-btn");
         const toastRegion = el("#toast-region");
 
-        function loadSettings() {
-            try {
-                const raw = localStorage.getItem(SETTINGS_KEY);
-                const parsed = raw ? JSON.parse(raw) : {};
-                return {
-                    maxHistory: parsed.maxHistory || DEFAULT_MAX_HISTORY,
-                    enableNotifications: !!parsed.enableNotifications,
-                    enableSounds: !!parsed.enableSounds,
-                    reduceMotion: !!parsed.reduceMotion
-                };
-            } catch (e) {
-                return {
-                    maxHistory: DEFAULT_MAX_HISTORY,
-                    enableNotifications: false,
-                    enableSounds: false,
-                    reduceMotion: false
-                };
-            }
-        }
-
-        function saveSettings(obj) {
-            try {
-                localStorage.setItem(SETTINGS_KEY, JSON.stringify(obj));
-            } catch (e) { }
-        }
-
-        function applyMotionPref(reduced) {
-            document.documentElement.setAttribute("data-motion", reduced ? "reduced" : "full");
-        }
-
         function loadToolkit() {
             try {
                 const raw = localStorage.getItem(TOOLKIT_KEY);
                 const parsed = raw ? JSON.parse(raw) : [];
-                return Array.isArray(parsed) ? parsed : [];
+                return Array.isArray(parsed)
+                    ? parsed.filter(item => item && typeof item.strategy === "string")
+                    : [];
             } catch (e) {
                 return [];
             }
@@ -2075,7 +1809,12 @@ pwa: true
         function saveToolkit(arr) {
             try {
                 localStorage.setItem(TOOLKIT_KEY, JSON.stringify(arr));
-            } catch (e) { }
+                return true;
+            } catch (e) {
+                console.error("Failed to save toolkit", e);
+                toast("Could not update your toolkit. Browser storage may be full or unavailable.", { tone: "error" });
+                return false;
+            }
         }
 
         function isInToolkit(strategy) {
@@ -2090,7 +1829,7 @@ pwa: true
             } else {
                 arr.unshift({ strategy, tagName, addedAt: Date.now() });
             }
-            saveToolkit(arr);
+            if (!saveToolkit(arr)) return null;
             renderToolkit();
             return idx < 0;
         }
@@ -2116,46 +1855,11 @@ pwa: true
             });
             els(".toolkit-remove", toolkitListEl).forEach(btn => {
                 btn.addEventListener("click", () => {
-                    toggleToolkit(btn.dataset.strategy);
-                    toast("Removed from toolkit.");
+                    const removed = toggleToolkit(btn.dataset.strategy);
+                    if (removed === null) return;
+                    toast("Removed from toolkit.", { tone: "success" });
                 });
             });
-        }
-
-        function computeStreak(history) {
-            if (!history.length) return 0;
-            const days = new Set(history.map(h => new Date(h.ts).toDateString()));
-            const today = new Date();
-            const todayStr = today.toDateString();
-            const yesterday = new Date(today);
-            yesterday.setDate(yesterday.getDate() - 1);
-            let cursor = days.has(todayStr) ? today : (days.has(yesterday.toDateString()) ? yesterday : null);
-            if (!cursor) return 0;
-            let streak = 0;
-            const d = new Date(cursor);
-            while (days.has(d.toDateString())) {
-                streak++;
-                d.setDate(d.getDate() - 1);
-            }
-            return streak;
-        }
-
-        function applyTheme(theme) {
-            document.documentElement.setAttribute("data-theme", theme);
-            try { localStorage.setItem(THEME_KEY, theme); } catch (e) { }
-            if (themeIcon) themeIcon.textContent = theme === "dark" ? "☀" : "🌙";
-            if (themeBtn) {
-                themeBtn.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
-                themeBtn.title = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
-            }
-            requestAnimationFrame(() => {
-                drawTagChart();
-                drawSymptomChart();
-            });
-        }
-
-        function getCurrentTheme() {
-            return document.documentElement.getAttribute("data-theme") || "light";
         }
 
         function toast(message, opts = {}) {
@@ -2170,6 +1874,29 @@ pwa: true
                 node.classList.add("toast-out");
                 setTimeout(() => node.remove(), 250);
             }, ttl);
+        }
+
+        async function copyText(value) {
+            try {
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+                    await navigator.clipboard.writeText(String(value));
+                    return true;
+                }
+
+                const field = document.createElement("textarea");
+                field.value = String(value);
+                field.setAttribute("readonly", "");
+                field.style.position = "fixed";
+                field.style.opacity = "0";
+                field.style.pointerEvents = "none";
+                document.body.appendChild(field);
+                field.select();
+                const copied = document.execCommand("copy");
+                field.remove();
+                return copied;
+            } catch (e) {
+                return false;
+            }
         }
 
         const confirmDialogEl = el("#confirm-dialog");
@@ -2196,26 +1923,6 @@ pwa: true
             });
         }
 
-        let audioCtx = null;
-        function playSound(kind = "click") {
-            if (!loadSettings().enableSounds) return;
-            try {
-                audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-                const o = audioCtx.createOscillator();
-                const g = audioCtx.createGain();
-                o.type = "sine";
-                o.frequency.value = kind === "error" ? 220 : kind === "success" ? 620 : 440;
-                g.gain.value = 0.045;
-                o.connect(g);
-                g.connect(audioCtx.destination);
-                const now = audioCtx.currentTime;
-                g.gain.setValueAtTime(0.045, now);
-                g.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
-                o.start(now);
-                o.stop(now + 0.2);
-            } catch (e) { /* silently ignore */ }
-        }
-
         let activeGroup = "all";
 
         function renderGroupFilter() {
@@ -2237,7 +1944,6 @@ pwa: true
                         c.setAttribute("aria-pressed", isActive ? "true" : "false");
                     });
                     renderSymptomList(searchInput.value);
-                    playSound("click");
                 });
                 groupFilterEl.appendChild(btn);
             });
@@ -2335,7 +2041,6 @@ pwa: true
                     const cb = el(`#sym-${CSS.escape(item.id)}`, symptomListEl);
                     if (cb) cb.checked = false;
                     updateSelectionSummary();
-                    playSound("click");
                 });
                 selectionSummaryEl.appendChild(chip);
             });
@@ -2393,6 +2098,7 @@ pwa: true
 
         function analyze(selected) {
             if (!selected || selected.length === 0) {
+                lastAnalysis = null;
                 resultSummary.innerHTML =
                     `Nothing is selected yet. Pick anything that fits in <strong>Step 1</strong>, then press Analyze.`;
                 suggestionsEl.innerHTML = "";
@@ -2625,34 +2331,68 @@ pwa: true
             }
         }
 
+        function normalizeHistoryEntry(entry) {
+            if (!entry || typeof entry !== "object") return null;
+
+            const ts = Number(entry.ts);
+            if (!Number.isFinite(ts) || ts <= 0 || ts > 8.64e15 || !Array.isArray(entry.symptoms)) return null;
+
+            const symptoms = entry.symptoms
+                .filter(item => item && typeof item.id === "string" && item.id.trim().length > 0)
+                .map(item => {
+                    const weight = Number(item.weight);
+                    return {
+                        id: item.id.trim().slice(0, 100),
+                        weight: Number.isFinite(weight) ? Math.min(3, Math.max(1, Math.round(weight))) : 2
+                    };
+                });
+
+            if (!symptoms.length) return null;
+
+            return {
+                ts,
+                symptoms,
+                summary: typeof entry.summary === "string" ? entry.summary.slice(0, 500) : "",
+                summaryName: typeof entry.summaryName === "string" ? entry.summaryName.slice(0, 500) : "",
+                note: typeof entry.note === "string" ? entry.note.slice(0, 500) : ""
+            };
+        }
+
         function loadHistory() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 const parsed = raw ? JSON.parse(raw) : [];
-                return Array.isArray(parsed) ? parsed : [];
+                if (!Array.isArray(parsed)) return [];
+                return parsed.map(normalizeHistoryEntry).filter(Boolean);
             } catch (e) {
                 console.error("Failed to load history", e);
                 return [];
             }
         }
 
-        function saveHistory(arr) {
+        function saveHistory(entries) {
+            const safeEntries = (Array.isArray(entries) ? entries : [])
+                .map(normalizeHistoryEntry)
+                .filter(Boolean)
+                .sort((a, b) => b.ts - a.ts)
+                .slice(0, MAX_HISTORY_ENTRIES);
+
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(arr || []));
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(safeEntries));
             } catch (e) {
                 console.error("Failed to save history", e);
-                toast("Could not save - storage may be full.", { tone: "error" });
+                toast("Could not save. Browser storage may be full or unavailable.", { tone: "error" });
+                return false;
             }
+
             renderHistory();
+            return true;
         }
 
         function pushHistory(entry) {
-            const settings = loadSettings();
             const arr = loadHistory();
             arr.unshift(entry);
-            const limit = settings.maxHistory || DEFAULT_MAX_HISTORY;
-            if (arr.length > limit) arr.length = limit;
-            saveHistory(arr);
+            return saveHistory(arr);
         }
 
         let historyVisibleCount = HISTORY_PAGE_SIZE;
@@ -2666,6 +2406,7 @@ pwa: true
                 historyList.innerHTML = `<div class="muted empty-state">No saved entries yet. Your check-ins will show up here.</div>`;
                 drawTagChart();
                 drawSymptomChart();
+                updatePatternInsights();
                 return;
             }
 
@@ -2690,7 +2431,7 @@ pwa: true
                     </div>
                     <div class="hist-metadata">
                         <div class="hist-summary">${escapeHtml(h.summaryName || h.summary || "")}</div>
-                        <button class="btn ghost small delete-entry" data-idx="${idx}" type="button" aria-label="Delete entry from ${fmtDate(h.ts)}">Delete</button>
+                        <button class="btn ghost small delete-entry" data-ts="${h.ts}" type="button" aria-label="Delete entry from ${fmtDate(h.ts)}">Delete</button>
                     </div>
                 `;
                 historyList.appendChild(item);
@@ -2711,63 +2452,69 @@ pwa: true
 
             els(".delete-entry", historyList).forEach(btn => {
                 btn.addEventListener("click", async ev => {
-                    const idx = Number(btn.dataset.idx);
+                    const timestamp = Number(btn.dataset.ts);
                     const ok = await confirmDialog("Delete this saved entry? This cannot be undone.", {
                         title: "Delete entry",
                         okText: "Delete"
                     });
                     if (!ok) return;
                     const fresh = loadHistory();
-                    fresh.splice(idx, 1);
+                    const index = fresh.findIndex(entry => entry.ts === timestamp);
+                    if (index < 0) {
+                        toast("That entry is no longer in your history.", { tone: "error" });
+                        return;
+                    }
+                    fresh.splice(index, 1);
                     saveHistory(fresh);
-                    playSound("click");
                     toast("Entry deleted.");
                 });
             });
 
             drawTagChart();
             drawSymptomChart();
+            updatePatternInsights();
         }
 
         function downloadBlob(content, filename, type) {
             const blob = new Blob([content], { type });
             const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            URL.revokeObjectURL(url);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = filename;
+            link.hidden = true;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
 
         function exportCSV() {
-            const arr = loadHistory();
-            if (!arr.length) {
+            const entries = loadHistory();
+            if (!entries.length) {
                 toast("Nothing to export yet.", { tone: "error" });
                 return;
             }
+
             const header = ["timestamp", "human_time", "selected_symptoms", "weights", "top_patterns", "note"];
-            const rows = arr.map(item => {
-                const labels = item.symptoms.map(s => {
-                    const sym = SYMPTOMS.find(x => x.id === s.id);
-                    return sym ? sym.label : s.id;
+            const rows = entries.map(entry => {
+                const labels = entry.symptoms.map(item => {
+                    const symptom = SYMPTOMS.find(candidate => candidate.id === item.id);
+                    return symptom ? symptom.label : item.id;
                 }).join("|");
-                const weights = item.symptoms.map(s => s.weight).join("|");
-                const top = item.summaryName || item.summary || "";
-                const iso = new Date(item.ts).toISOString();
+                const weights = entry.symptoms.map(item => item.weight).join("|");
                 return [
-                    iso,
-                    `"${fmtDate(item.ts)}"`,
-                    `"${escapeCsv(labels)}"`,
-                    `"${escapeCsv(weights)}"`,
-                    `"${escapeCsv(top)}"`,
-                    `"${escapeCsv(item.note || "")}"`
-                ];
+                    new Date(entry.ts).toISOString(),
+                    fmtDate(entry.ts),
+                    labels,
+                    weights,
+                    entry.summaryName || entry.summary,
+                    entry.note
+                ].map(csvCell);
             });
-            const csv = [header.join(","), ...rows.map(r => r.join(","))].join("\n");
-            downloadBlob(csv, `autism-regulog-history-${new Date().toISOString().slice(0, 10)}.csv`, "text/csv");
-            toast("CSV exported.");
+
+            const csv = "\uFEFF" + [header.map(csvCell).join(","), ...rows.map(row => row.join(","))].join("\r\n");
+            downloadBlob(csv, `autism-regulog-history-${new Date().toISOString().slice(0, 10)}.csv`, "text/csv;charset=utf-8");
+            toast("CSV exported.", { tone: "success" });
         }
 
         function exportJSON() {
@@ -2781,26 +2528,41 @@ pwa: true
             toast("JSON exported.");
         }
 
-        function importJSONFile(file) {
-            const reader = new FileReader();
-            reader.onload = ev => {
-                try {
-                    const parsed = JSON.parse(ev.target.result);
-                    if (!Array.isArray(parsed)) throw new Error("Invalid format: expected an array");
-                    const existing = loadHistory();
-                    const map = new Map(existing.map(e => [e.ts, e]));
-                    parsed.forEach(p => {
-                        if (p && p.ts && !map.has(p.ts)) map.set(p.ts, p);
-                    });
-                    const merged = Array.from(map.values()).sort((a, b) => b.ts - a.ts);
-                    saveHistory(merged);
-                    toast(`Imported ${parsed.length} entries (${merged.length} total).`, { tone: "success" });
-                } catch (e) {
-                    console.error(e);
-                    toast("Import failed - the file was not a valid backup.", { tone: "error" });
+        async function importJSONFile(file) {
+            try {
+                const parsed = JSON.parse(await file.text());
+                if (!Array.isArray(parsed)) throw new Error("Expected an array of entries.");
+
+                const imported = parsed.map(normalizeHistoryEntry).filter(Boolean);
+                if (!imported.length) {
+                    toast("No usable entries were found in that backup.", { tone: "error" });
+                    return;
                 }
-            };
-            reader.readAsText(file);
+
+                const mergedByTimestamp = new Map(loadHistory().map(entry => [entry.ts, entry]));
+                let added = 0;
+                imported.forEach(entry => {
+                    if (mergedByTimestamp.has(entry.ts)) return;
+                    mergedByTimestamp.set(entry.ts, entry);
+                    added++;
+                });
+
+                const merged = Array.from(mergedByTimestamp.values()).sort((a, b) => b.ts - a.ts);
+                const saved = saveHistory(merged);
+                if (!saved) return;
+
+                const skipped = parsed.length - imported.length;
+                const trimmed = Math.max(0, merged.length - MAX_HISTORY_ENTRIES);
+                const details = [
+                    `${added} added`,
+                    skipped ? `${skipped} invalid skipped` : "",
+                    trimmed ? `${trimmed} older entries trimmed to the ${MAX_HISTORY_ENTRIES}-entry limit` : ""
+                ].filter(Boolean).join("; ");
+                toast(`Backup imported: ${details}.`, { tone: "success", duration: 4200 });
+            } catch (e) {
+                console.error("Import failed", e);
+                toast("Import failed. Check that the file is a valid Regulog JSON backup.", { tone: "error" });
+            }
         }
 
         function deriveSummaryTagsWeighted(selected) {
@@ -2816,13 +2578,14 @@ pwa: true
         }
 
         function chartPalette() {
-            const dark = getCurrentTheme() === "dark";
+            const styles = getComputedStyle(el("#app"));
+            const read = (name, fallback) => styles.getPropertyValue(name).trim() || fallback;
             return {
-                bg: dark ? "#1b232c" : "#ffffff",
-                text: dark ? "#e6ebf0" : "#16202a",
-                track: dark ? "#2a3541" : "#eef1f5",
-                accent: dark ? "#5cc3cb" : "#0d6b72",
-                muted: dark ? "#9aa6b2" : "#55616d"
+                bg: read("--panel", "#ffffff"),
+                text: read("--text", "#16202a"),
+                track: read("--panel-2", "#eef1f5"),
+                accent: read("--accent", "#0d6b72"),
+                muted: read("--muted", "#55616d")
             };
         }
 
@@ -2833,6 +2596,7 @@ pwa: true
             canvas.width = Math.floor(w * dpr);
             canvas.height = Math.floor(h * dpr);
             const ctx = canvas.getContext("2d");
+            if (!ctx) return { ctx: null, w, h };
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ctx.clearRect(0, 0, w, h);
             return { ctx, w, h };
@@ -2841,6 +2605,7 @@ pwa: true
         function drawTagChart() {
             if (!tagChart) return;
             const { ctx, w, h } = prepCanvas(tagChart);
+            if (!ctx) return;
             const pal = chartPalette();
             ctx.fillStyle = pal.bg;
             ctx.fillRect(0, 0, w, h);
@@ -2900,6 +2665,7 @@ pwa: true
         function drawSymptomChart() {
             if (!symptomChart) return;
             const { ctx, w, h } = prepCanvas(symptomChart);
+            if (!ctx) return;
             const pal = chartPalette();
             ctx.fillStyle = pal.bg;
             ctx.fillRect(0, 0, w, h);
@@ -2955,19 +2721,6 @@ pwa: true
             });
         }
 
-        let reminderTimer = null;
-        function refreshReminderTimer() {
-            if (reminderTimer) {
-                clearInterval(reminderTimer);
-                reminderTimer = null;
-            }
-            const s = loadSettings();
-            if (!s.enableNotifications) return;
-            reminderTimer = setInterval(() => {
-                toast("Gentle check-in - how are you feeling right now?", { duration: 4000 });
-            }, 45 * 60 * 1000);
-        }
-
         function wire() {
             renderGroupFilter();
             renderSymptomList();
@@ -2977,7 +2730,6 @@ pwa: true
             symptomListEl.addEventListener("change", ev => {
                 if (ev.target && ev.target.classList.contains("sym-check")) {
                     updateSelectionSummary();
-                    playSound("click");
                 }
             });
 
@@ -3000,7 +2752,6 @@ pwa: true
                         cb.checked = true;
                     }
                     updateSelectionSummary();
-                    playSound("click");
                     return;
                 }
 
@@ -3012,11 +2763,10 @@ pwa: true
                 if (!cb) return;
                 cb.checked = !cb.checked;
                 updateSelectionSummary();
-                playSound("click");
             });
 
             function wireSuggestionInteractions(container) {
-                container.addEventListener("click", ev => {
+                container.addEventListener("click", async ev => {
                     const toggleBtn = ev.target.closest("button.strategies-toggle");
                     if (toggleBtn) {
                         const extra = toggleBtn.previousElementSibling;
@@ -3030,51 +2780,56 @@ pwa: true
                     const starBtn = ev.target.closest("button.star");
                     if (starBtn) {
                         const added = toggleToolkit(starBtn.dataset.strategy, starBtn.dataset.tagname);
+                        if (added === null) return;
                         starBtn.classList.toggle("is-starred", added);
                         starBtn.textContent = added ? "★" : "☆";
                         starBtn.setAttribute("aria-pressed", added ? "true" : "false");
                         starBtn.title = added ? "Remove from toolkit" : "Save to toolkit";
                         toast(added ? "Saved to your toolkit." : "Removed from toolkit.");
-                        playSound("click");
                         return;
                     }
 
                     const copyBtn = ev.target.closest("button.copy");
                     if (copyBtn) {
-                        const text = copyBtn.dataset.copy || "";
-                        navigator.clipboard?.writeText(text).then(() => {
+                        const copied = await copyText(copyBtn.dataset.copy || "");
+                        if (copied) {
                             copyBtn.textContent = "Copied";
                             copyBtn.classList.add("is-copied");
-                            setTimeout(() => {
+                            window.setTimeout(() => {
                                 copyBtn.textContent = "Copy";
                                 copyBtn.classList.remove("is-copied");
                             }, 900);
-                        }).catch(() => { });
+                        } else {
+                            toast("Could not copy that strategy.", { tone: "error" });
+                        }
                         return;
                     }
 
                     const tag = ev.target.closest(".tag");
                     if (!tag) return;
                     const symId = tag.dataset.sym;
-                    const sym = symId && SYMPTOMS.find(s => s.id === symId);
-                    if (!sym) return;
-                    navigator.clipboard?.writeText(sym.label).then(() => {
+                    const symptom = symId && SYMPTOMS.find(item => item.id === symId);
+                    if (!symptom) return;
+                    const copied = await copyText(symptom.label);
+                    if (copied) {
                         tag.classList.add("is-copied");
-                        setTimeout(() => tag.classList.remove("is-copied"), 400);
-                    }).catch(() => { });
+                        window.setTimeout(() => tag.classList.remove("is-copied"), 400);
+                    } else {
+                        toast("Could not copy that symptom.", { tone: "error" });
+                    }
                 });
             }
             wireSuggestionInteractions(suggestionsEl);
             wireSuggestionInteractions(crisisSupportEl);
 
-            copyResultsBtn.addEventListener("click", () => {
+            copyResultsBtn.addEventListener("click", async () => {
                 const text = buildAnalysisText();
                 if (!text) return;
-                navigator.clipboard?.writeText(text).then(() => {
-                    toast("Summary copied to clipboard.", { tone: "success" });
-                }).catch(() => {
-                    toast("Could not copy - try selecting the text manually.", { tone: "error" });
-                });
+                const copied = await copyText(text);
+                toast(
+                    copied ? "Summary copied to clipboard." : "Could not copy. Try selecting the summary manually.",
+                    { tone: copied ? "success" : "error" }
+                );
             });
 
             analyzeBtn.addEventListener("click", () => {
@@ -3092,17 +2847,16 @@ pwa: true
                 const summaryName = tags.slice(0, 3).map(t => TAGS[t] ? TAGS[t].name : t).join(", ");
                 const note = entryNoteEl ? entryNoteEl.value.trim().slice(0, 500) : "";
 
-                pushHistory({
+                const saved = pushHistory({
                     ts: Date.now(),
                     symptoms: sel,
                     summary: tags.join(", "),
                     summaryName,
                     note
                 });
+                if (!saved) return;
 
                 if (entryNoteEl) entryNoteEl.value = "";
-
-                playSound("success");
                 toast("Saved to your history.", { tone: "success" });
                 resultSummary.innerHTML = `Saved this check-in - <strong>${escapeHtml(summaryName || "no pattern detected")}</strong>.`;
             });
@@ -3146,10 +2900,15 @@ pwa: true
                     { title: "Clear history", okText: "Delete everything" }
                 );
                 if (!ok) return;
-                try { localStorage.removeItem(STORAGE_KEY); } catch (e) { }
+                try {
+                    localStorage.removeItem(STORAGE_KEY);
+                } catch (e) {
+                    toast("Could not clear history. Browser storage may be unavailable.", { tone: "error" });
+                    return;
+                }
                 historyVisibleCount = HISTORY_PAGE_SIZE;
                 renderHistory();
-                toast("History cleared.");
+                toast("History cleared.", { tone: "success" });
             });
 
             exportCsvBtn.addEventListener("click", exportCSV);
@@ -3166,41 +2925,9 @@ pwa: true
                     { title: "Import backup", okText: "Merge" }
                 );
                 if (!ok) return;
-                importJSONFile(f);
+                await importJSONFile(f);
             });
 
-            themeBtn.addEventListener("click", () => {
-                const next = getCurrentTheme() === "dark" ? "light" : "dark";
-                applyTheme(next);
-                playSound("click");
-            });
-
-            helpBtn.addEventListener("click", () => helpDialog.showModal());
-
-            openSettingsBtn.addEventListener("click", () => {
-                const s = loadSettings();
-                maxHistoryInput.value = s.maxHistory || DEFAULT_MAX_HISTORY;
-                enableNotifications.checked = s.enableNotifications;
-                enableSounds.checked = s.enableSounds;
-                if (reduceMotionEl) reduceMotionEl.checked = s.reduceMotion;
-                settingsDialog.showModal();
-            });
-
-            settingsDialog.addEventListener("close", () => {
-                if (settingsDialog.returnValue !== "save") return;
-                const val = Math.max(5, Math.min(10000, Number(maxHistoryInput.value) || DEFAULT_MAX_HISTORY));
-                const reduceMotion = !!(reduceMotionEl && reduceMotionEl.checked);
-                saveSettings({
-                    maxHistory: val,
-                    enableNotifications: enableNotifications.checked,
-                    enableSounds: enableSounds.checked,
-                    reduceMotion
-                });
-                applyMotionPref(reduceMotion);
-                refreshReminderTimer();
-                renderHistory();
-                toast("Settings saved.", { tone: "success" });
-            });
 
             document.addEventListener("keydown", ev => {
                 if (ev.key === "/" && !ev.ctrlKey && !ev.metaKey) {
@@ -3220,30 +2947,31 @@ pwa: true
                 }
             });
 
+            const redrawCharts = () => {
+                drawTagChart();
+                drawSymptomChart();
+            };
+            const themeObserver = new MutationObserver(redrawCharts);
+            const themeAttributes = { attributes: true, attributeFilter: ["data-theme", "class", "style"] };
+            themeObserver.observe(document.documentElement, themeAttributes);
+            if (document.body) themeObserver.observe(document.body, themeAttributes);
+
             let resizeTimer;
             window.addEventListener("resize", () => {
                 clearTimeout(resizeTimer);
-                resizeTimer = setTimeout(() => {
-                    drawTagChart();
-                    drawSymptomChart();
-                }, 120);
+                resizeTimer = window.setTimeout(redrawCharts, 120);
             });
 
-            refreshReminderTimer();
         }
 
         function boot() {
-            const theme = getCurrentTheme();
-            applyTheme(theme);
-            applyMotionPref(loadSettings().reduceMotion);
-
             wire();
             renderToolkit();
 
-            setTimeout(() => {
+            requestAnimationFrame(() => {
                 drawTagChart();
                 drawSymptomChart();
-            }, 80);
+            });
         }
 
         if (document.readyState === "loading") {
