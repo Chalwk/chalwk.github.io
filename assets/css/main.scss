@@ -18,7 +18,6 @@
   --code: #1a222b;
   --mark: #6b5a14;
   --tab-education: #c98bd0;
-  --tab-journals: #f08a4b;
   --tab-guides: #7fcf6a;
   --tab-tools: #7f9bff;
   --t-comment: #8794a1;
@@ -43,7 +42,6 @@
   --code: #eef1f5;
   --mark: #ffe08a;
   --tab-education: #8f3f97;
-  --tab-journals: #c2571a;
   --tab-guides: #3a7d2c;
   --tab-tools: #3a55c4;
   --t-comment: #5f6b77;
@@ -72,10 +70,6 @@
 
 [data-section="education"] {
   --tab: var(--tab-education);
-}
-
-[data-section="journals"] {
-  --tab: var(--tab-journals);
 }
 
 [data-section="guides"] {

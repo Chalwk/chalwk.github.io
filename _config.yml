@@ -79,7 +79,5 @@ defaults:
     values: { layout: entry, render_with_liquid: false }
   - scope: { path: "guides" }
     values: { layout: entry, render_with_liquid: false }
-  - scope: { path: "journals" }
-    values: { layout: entry, render_with_liquid: false }
   - scope: { path: "policies" }
     values: { layout: entry, render_with_liquid: false }

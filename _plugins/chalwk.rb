@@ -8,7 +8,7 @@ require "pathname"
 require "tzinfo"
 
 module Chalwk
-  CONTENT_DIRS = %w[journals education guides policies].freeze
+  CONTENT_DIRS = %w[education guides policies].freeze
   # A tool is an .html file in any folder, except the ones in TOOLS_SKIP_DIRS and
   # the files matching TOOLS_SKIP_FILES. It is either a standalone page (no front
   # matter, copied as it is) or a page that uses one of TOOL_LAYOUTS.
@@ -230,7 +230,7 @@ module Chalwk
   # against the folder of the SOURCE file and replaced with the URL of the file
   # it points to, so permalink overrides never break it:
   #
-  #   [halo](../journals/halo.md)  becomes  /journals/halo/halo/
+  #   [halo](../guides/halo.md)  becomes  /guides/halo/halo/
   module Links
     TAG = /<(?:a|img|source|video|audio|track)\b[^>]*>/i.freeze
     ATTRIBUTE = /(\s)(href|src|poster)=(["'])(.*?)\3/m.freeze
@@ -363,26 +363,24 @@ module Chalwk
       # Tools join the entries of the section they sit in. Standalone tools have no
       # dates, so they are listed but never counted as recently updated.
       by_section = (entries + discover_tools(site, build)).group_by { |e| e["section"] }
-      journals = newest(by_section["journals"])
+      guides = newest(by_section["guides"])
       education = by_title(by_section["education"])
       policies = by_title(by_section["policies"])
-      guides = by_title(by_section["guides"])
       tools = by_title(by_section["tools"])
 
-      link_neighbours(pairs, journals)
+      link_neighbours(pairs, guides)
 
       limit = site.config.dig("catalog", "recent_count") || 8
       site.data["catalog"] = {
         "counts" => {
-          "journals" => journals.size, "education" => education.size, "guides" => guides.size,
+          "guides" => guides.size, "education" => education.size,
           "tools" => tools.size, "policies" => policies.size
         },
         "recent" => entries.select { |e| e["ts"].positive? }
                            .sort_by { |e| [-e["ts"], e["title"].downcase] }.first(limit),
         "landing" => {
-          "journals" => blocks([[nil, "journals", "journals", journals]]),
-          "education" => blocks([[nil, "education", "education", education]]),
           "guides" => blocks([[nil, "guides", "guides", guides]]),
+          "education" => blocks([[nil, "education", "education", education]]),
           "tools" => blocks([[nil, "tools", "tools", tools]]),
           "policies" => blocks([[nil, "policies", "policies", policies]])
         }
@@ -483,15 +481,15 @@ module Chalwk
       Array(list).sort_by { |e| e["title"].downcase }
     end
 
-    def link_neighbours(pairs, journals)
+    def link_neighbours(pairs, guides)
       pages = pairs.to_h { |page, entry| [entry["url"], page] }
       slim = ->(e) { { "title" => e["title"], "url" => e["url"] } }
-      journals.each_with_index do |entry, i|
+      guides.each_with_index do |entry, i|
         page = pages[entry["url"]]
         next unless page
 
-        page.data["newer"] = slim.call(journals[i - 1]) if i.positive?
-        page.data["older"] = slim.call(journals[i + 1]) if journals[i + 1]
+        page.data["newer"] = slim.call(guides[i - 1]) if i.positive?
+        page.data["older"] = slim.call(guides[i + 1]) if guides[i + 1]
       end
     end
 
