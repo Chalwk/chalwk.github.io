@@ -14,10 +14,10 @@
     Practical how-tos and references, mostly for Halo server hosting and modding (SAPP, Phasor,
     Chimera), plus programming and Markdown basics.
 
-# - id: journals
-#   title: Journals
-#   url: /journals/
-#   description: "Dated notes on projects, routine, and whatever I am working through, newest first."
+- id: journals
+  title: Journals
+  url: /journals/
+  description: "Dated notes on projects, routine, and whatever I am working through, newest first."
 
 - id: tools
   title: Tools
