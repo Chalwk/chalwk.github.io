@@ -13,7 +13,7 @@
 #   url: /journals/
 #   description: Journals
 - id: tools
-  title: Web Tools & Apps
+  title: Web Apps & tools
   url: /tools/
   description: Small standalone web tools and games
 - id: policies

@@ -1,15 +1,1010 @@
 ---
 layout: app
 title: "Autistic Burnout Risk Assessment (app)"
-heading: "Autistic Burnout Risk Assessment"
 description: "A self-assessment tool to help autistic individuals identify early warning signs of burnout."
 permalink: /tools/health-and-wellbeing/autistic-burnout-risk-assessment/
-css: /assets/css/tools/autistic-burnout-risk-assessment.css
-js: /assets/js/tools/autistic-burnout-risk-assessment.js
 pwa: true
 ---
 
 <!-- Copyright (c) 2024-2026. Jericho Crosby (Chalwk). All Rights Reserved. -->
+
+<style>
+    :root {
+        color-scheme: light;
+
+        --rail: #e6eaee;
+        --paper: #fbfcfd;
+        --field: #fff;
+        --ink: #16202a;
+        --muted: #55616d;
+        --line: #cfd6dd;
+        --accent: #0d6b72;
+        --on-accent: #fff;
+        --tab: #3a55c4;
+        --on-tab: #fff;
+        --code: #eef1f5;
+        --warn: #b45309;
+        --on-warn: #fff;
+        --bad: #b91c1c;
+        --on-bad: #fff;
+        --success: #0f8a5f;
+
+        --radius: 8px;
+        --radius-sm: 6px;
+        --radius-lg: 10px;
+        --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+        --transition: all 0.18s ease;
+
+        --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+        --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, Menlo, monospace;
+
+        --dark: var(--ink);
+        --gray: var(--muted);
+        --gray-light: var(--line);
+        --primary: var(--accent);
+        --primary-dark: #095156;
+        --secondary: var(--tab);
+        --font-primary: var(--sans);
+    }
+
+    :root[data-theme="dark"] {
+        color-scheme: dark;
+
+        --rail: #131a21;
+        --paper: #161d25;
+        --field: #1b232c;
+        --ink: #e6ebf0;
+        --muted: #9aa6b2;
+        --line: #2a3541;
+        --accent: #5cc3cb;
+        --on-accent: #0b1418;
+        --tab: #7f9bff;
+        --on-tab: #0b1418;
+        --code: #1a222b;
+        --warn: #f2a93b;
+        --on-warn: #1a1204;
+        --bad: #f58b8b;
+        --on-bad: #1c0a0a;
+        --success: #34d399;
+
+        --primary-dark: #7dd5db;
+        --shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.5), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
+        --shadow-lg: 0 22px 40px -12px rgba(0, 0, 0, 0.7), 0 10px 20px -10px rgba(0, 0, 0, 0.5);
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+            color-scheme: dark;
+
+            --rail: #131a21;
+            --paper: #161d25;
+            --field: #1b232c;
+            --ink: #e6ebf0;
+            --muted: #9aa6b2;
+            --line: #2a3541;
+            --accent: #5cc3cb;
+            --on-accent: #0b1418;
+            --tab: #7f9bff;
+            --on-tab: #0b1418;
+            --code: #1a222b;
+            --warn: #f2a93b;
+            --on-warn: #1a1204;
+            --bad: #f58b8b;
+            --on-bad: #1c0a0a;
+            --success: #34d399;
+
+            --primary-dark: #7dd5db;
+            --shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.5), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 22px 40px -12px rgba(0, 0, 0, 0.7), 0 10px 20px -10px rgba(0, 0, 0, 0.5);
+        }
+    }
+
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        font-family: var(--sans);
+        background: var(--rail);
+        color: var(--ink);
+        line-height: 1.5;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+        font-family: var(--sans);
+    }
+
+    a {
+        color: var(--accent);
+        text-underline-offset: .18em;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+    }
+
+    .app-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        margin-top: 24px;
+    }
+
+    .card {
+        background: var(--field);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 24px;
+        box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+        margin: 0 0 16px;
+        font-size: 1.4rem;
+        color: var(--accent);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .card h2 svg {
+        color: var(--accent);
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+    }
+
+    .intro-text {
+        color: var(--muted);
+        margin-bottom: 20px;
+        line-height: 1.5;
+    }
+
+    .progress-container {
+        margin-bottom: 24px;
+        padding: 12px 16px;
+        background: var(--code);
+        border-radius: var(--radius);
+    }
+
+    .progress-info {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.9rem;
+        color: var(--muted);
+        margin-bottom: 8px;
+        font-weight: 500;
+    }
+
+    .progress-track {
+        height: 8px;
+        background: var(--line);
+        border-radius: 4px;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--accent);
+        border-radius: 4px;
+        transition: width 0.3s ease;
+    }
+
+    .factor-group {
+        margin-bottom: 16px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--field);
+        overflow: hidden;
+    }
+
+    .factor-group>summary {
+        list-style: none;
+        cursor: pointer;
+        padding: 14px 16px;
+        background: var(--code);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+        color: var(--tab);
+        user-select: none;
+    }
+
+    .factor-group>summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .factor-group>summary:hover {
+        background: var(--line);
+    }
+
+    .factor-group>summary:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: -3px;
+    }
+
+    .collapse-icon {
+        transition: transform 0.2s ease;
+        flex-shrink: 0;
+    }
+
+    .factor-group[open]>summary .collapse-icon {
+        transform: rotate(0deg);
+    }
+
+    .factor-group:not([open])>summary .collapse-icon {
+        transform: rotate(-90deg);
+    }
+
+    .factor-content {
+        padding: 16px;
+    }
+
+    .question {
+        border: none;
+        padding: 16px;
+        margin: 0 0 16px 0;
+        background: var(--code);
+        border-radius: var(--radius);
+        border-left: 3px solid transparent;
+        transition: border-color 0.2s;
+    }
+
+    .question:last-child {
+        margin-bottom: 0;
+    }
+
+    .question.unanswered {
+        border-left-color: var(--bad);
+        background: color-mix(in srgb, var(--bad) 8%, var(--field));
+    }
+
+    .question-text {
+        font-weight: 600;
+        margin-bottom: 10px;
+        color: var(--ink);
+        padding: 0;
+        font-size: 1rem;
+        display: block;
+    }
+
+    .scale-labels {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 12px;
+        font-size: 0.82rem;
+        color: var(--muted);
+        margin-bottom: 12px;
+        line-height: 1.3;
+    }
+
+    .scale-labels .scale-min {
+        text-align: left;
+    }
+
+    .scale-labels .scale-mid {
+        text-align: center;
+        font-style: italic;
+        white-space: nowrap;
+    }
+
+    .scale-labels .scale-max {
+        text-align: right;
+    }
+
+    .radio-scale {
+        display: flex;
+        gap: 8px;
+        flex-wrap: nowrap;
+    }
+
+    @media (max-width: 480px) {
+        .radio-scale {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 4px;
+        }
+    }
+
+    .scale-option {
+        flex: 1;
+        cursor: pointer;
+        position: relative;
+        display: block;
+    }
+
+    .scale-option input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+        pointer-events: none;
+    }
+
+    .scale-num {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        padding: 8px;
+        border: 2px solid var(--line);
+        border-radius: var(--radius);
+        font-weight: 700;
+        font-size: 1.05rem;
+        color: var(--ink);
+        background: var(--field);
+        transition: all 0.15s ease;
+    }
+
+    .scale-option:hover .scale-num {
+        border-color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 10%, var(--field));
+        transform: translateY(-1px);
+    }
+
+    .scale-option input:checked~.scale-num {
+        background: var(--accent);
+        color: var(--on-accent);
+        border-color: var(--accent);
+        box-shadow: 0 2px 6px rgba(13, 107, 114, 0.35);
+    }
+
+    :root[data-theme="dark"] .scale-option input:checked~.scale-num {
+        color: var(--on-accent);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    .scale-option input:focus-visible~.scale-num {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 20px;
+        border-radius: var(--radius);
+        font-weight: 600;
+        font-size: 0.95rem;
+        cursor: pointer;
+        border: 2px solid transparent;
+        transition: all 0.2s ease;
+        font-family: inherit;
+        min-height: 44px;
+    }
+
+    .btn:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+    }
+
+    .btn-primary {
+        background: var(--accent);
+        color: var(--on-accent);
+        border-color: var(--accent);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+        background: var(--primary-dark);
+        border-color: var(--primary-dark);
+    }
+
+    .btn-primary:disabled,
+    .btn-primary.disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+
+    .btn-secondary {
+        background: transparent;
+        color: var(--accent);
+        border-color: var(--accent);
+    }
+
+    .btn-secondary:hover {
+        background: color-mix(in srgb, var(--accent) 12%, transparent);
+    }
+
+    .btn-block {
+        display: flex;
+        width: 100%;
+    }
+
+    .actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+    }
+
+    .actions-stack {
+        flex-direction: column;
+    }
+
+    .risk-meter {
+        background: linear-gradient(to right, var(--success), var(--warn), var(--bad));
+        height: 20px;
+        border-radius: 10px;
+        margin: 20px 0 8px;
+        position: relative;
+    }
+
+    .risk-indicator {
+        position: absolute;
+        top: -5px;
+        left: 0;
+        width: 30px;
+        height: 30px;
+        background: var(--field);
+        border: 3px solid var(--accent);
+        border-radius: 50%;
+        transform: translateX(-50%);
+        transition: left 0.5s ease;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .risk-labels {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.85rem;
+        color: var(--muted);
+    }
+
+    .risk-score {
+        text-align: center;
+        font-size: 3rem;
+        font-weight: 800;
+        margin: 20px 0 10px;
+        color: var(--accent);
+        line-height: 1;
+        font-family: var(--mono);
+    }
+
+    .risk-level {
+        text-align: center;
+        font-size: 1.35rem;
+        font-weight: 700;
+        margin-bottom: 12px;
+        padding: 12px;
+        border-radius: var(--radius);
+        background: var(--code);
+        color: var(--muted);
+    }
+
+    .risk-level.low-risk {
+        background: color-mix(in srgb, var(--success) 14%, var(--field));
+        color: var(--success);
+    }
+
+    .risk-level.medium-risk {
+        background: color-mix(in srgb, var(--warn) 14%, var(--field));
+        color: var(--warn);
+    }
+
+    .risk-level.high-risk {
+        background: color-mix(in srgb, var(--bad) 14%, var(--field));
+        color: var(--bad);
+    }
+
+    .risk-level.critical-risk {
+        background: color-mix(in srgb, var(--bad) 20%, var(--field));
+        color: var(--bad);
+        animation: pulse 2s infinite;
+    }
+
+    .risk-description {
+        text-align: center;
+        color: var(--muted);
+        margin-bottom: 16px;
+        line-height: 1.5;
+    }
+
+    @keyframes pulse {
+
+        0%,
+        100% {
+            opacity: 1;
+        }
+
+        50% {
+            opacity: 0.75;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .risk-level.critical-risk {
+            animation: none;
+        }
+
+        * {
+            transition-duration: 0.01ms !important;
+        }
+    }
+
+    .factor-breakdown {
+        margin-top: 20px;
+        display: none;
+    }
+
+    .factor-breakdown h3 {
+        margin: 0 0 12px;
+        font-size: 1.1rem;
+        color: var(--ink);
+    }
+
+    .factor-breakdown-item {
+        margin-bottom: 14px;
+    }
+
+    .factor-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 6px;
+        font-size: 0.92rem;
+    }
+
+    .factor-name {
+        font-weight: 500;
+        color: var(--ink);
+    }
+
+    .factor-score {
+        font-weight: 700;
+        color: var(--accent);
+        font-family: var(--mono);
+    }
+
+    .factor-bar {
+        height: 8px;
+        background: var(--line);
+        border-radius: 4px;
+        overflow: hidden;
+    }
+
+    .factor-bar-fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 4px;
+        transition: width 0.5s ease;
+        background: var(--accent);
+    }
+
+    .factor-bar-fill.low {
+        background: var(--success);
+    }
+
+    .factor-bar-fill.medium {
+        background: var(--warn);
+    }
+
+    .factor-bar-fill.high {
+        background: var(--bad);
+    }
+
+    .recommendations-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .recommendations-list li {
+        margin-bottom: 12px;
+        padding: 12px 14px;
+        background: var(--code);
+        border-radius: var(--radius);
+        border-left: 4px solid var(--accent);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        line-height: 1.5;
+        color: var(--ink);
+    }
+
+    .priority-badge {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 12px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .priority-high {
+        background: color-mix(in srgb, var(--bad) 15%, transparent);
+        color: var(--bad);
+    }
+
+    .priority-medium {
+        background: color-mix(in srgb, var(--warn) 15%, transparent);
+        color: var(--warn);
+    }
+
+    .priority-low {
+        background: color-mix(in srgb, var(--success) 15%, transparent);
+        color: var(--success);
+    }
+
+    .tab-container {
+        margin-top: 20px;
+    }
+
+    .tabs {
+        display: flex;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+
+    .tab {
+        padding: 10px 16px;
+        cursor: pointer;
+        border: none;
+        background: none;
+        border-bottom: 3px solid transparent;
+        white-space: nowrap;
+        color: var(--muted);
+        font-weight: 500;
+        font-family: inherit;
+        font-size: 0.9rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .tab:hover {
+        color: var(--accent);
+    }
+
+    .tab.active {
+        border-bottom-color: var(--accent);
+        font-weight: 700;
+        color: var(--accent);
+    }
+
+    .tab:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: -3px;
+    }
+
+    .tab-content {
+        display: none;
+    }
+
+    .tab-content.active {
+        display: block;
+    }
+
+    .resources-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 15px;
+        margin-top: 15px;
+        margin-bottom: 20px;
+    }
+
+    .resource-card {
+        background: var(--code);
+        border-radius: var(--radius);
+        padding: 15px;
+        border-left: 4px solid var(--accent);
+    }
+
+    .resource-card h4 {
+        margin: 0 0 8px;
+        color: var(--accent);
+        font-size: 0.98rem;
+    }
+
+    .resource-card p {
+        font-size: 0.9rem;
+        color: var(--muted);
+        margin: 0 0 10px;
+        line-height: 1.4;
+    }
+
+    .resource-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        color: var(--accent);
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .resource-link:hover {
+        text-decoration: underline;
+    }
+
+    .warning-note {
+        background: color-mix(in srgb, var(--warn) 10%, var(--field));
+        border: 1px solid var(--warn);
+        border-radius: var(--radius);
+        padding: 14px 16px;
+        margin: 20px 0;
+        color: var(--warn);
+        line-height: 1.5;
+    }
+
+    .emergency-contact {
+        margin: 0 0 20px;
+        border: 1px solid var(--bad);
+        border-radius: var(--radius);
+        background: color-mix(in srgb, var(--bad) 10%, var(--field));
+        color: var(--bad);
+        overflow: hidden;
+    }
+
+    .emergency-summary {
+        list-style: none;
+        cursor: pointer;
+        padding: 14px 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+        user-select: none;
+    }
+
+    .emergency-summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .emergency-summary:hover {
+        background: color-mix(in srgb, var(--bad) 18%, var(--field));
+    }
+
+    .emergency-summary:focus-visible {
+        outline: 3px solid var(--bad);
+        outline-offset: -3px;
+    }
+
+    .emergency-title {
+        flex: 1;
+    }
+
+    .summary-chevron {
+        transition: transform 0.2s ease;
+        flex-shrink: 0;
+    }
+
+    .emergency-contact[open] .summary-chevron {
+        transform: rotate(180deg);
+    }
+
+    .emergency-contact:not([open]) .summary-chevron {
+        transform: rotate(0deg);
+    }
+
+    .emergency-content {
+        padding: 0 16px 16px;
+        line-height: 1.5;
+    }
+
+    .emergency-content p {
+        margin-top: 8px;
+    }
+
+    .emergency-content ul {
+        margin-top: 10px;
+        margin-left: 20px;
+    }
+
+    .emergency-content li {
+        margin-bottom: 6px;
+    }
+
+    .emergency-content a {
+        color: var(--bad);
+        font-weight: 600;
+    }
+
+    .emergency-content code {
+        background: var(--field);
+        padding: 1px 6px;
+        border-radius: 4px;
+        font-size: 0.9em;
+        border: 1px solid color-mix(in srgb, var(--bad) 25%, transparent);
+    }
+
+    .history-item {
+        padding: 15px;
+        margin-bottom: 15px;
+        border-radius: var(--radius);
+        background: var(--code);
+        border-left: 4px solid var(--success);
+    }
+
+    .history-item.medium {
+        border-left-color: var(--warn);
+    }
+
+    .history-item.high,
+    .history-item.critical {
+        border-left-color: var(--bad);
+    }
+
+    .history-item.critical {
+        background: color-mix(in srgb, var(--bad) 6%, var(--field));
+    }
+
+    .history-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .history-date {
+        font-weight: 600;
+        color: var(--ink);
+    }
+
+    .history-risk {
+        font-weight: 700;
+        font-size: 0.95rem;
+        color: var(--ink);
+    }
+
+    .history-score-total {
+        margin-bottom: 8px;
+        color: var(--ink);
+    }
+
+    .history-scores {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 6px;
+        margin-top: 8px;
+    }
+
+    .factor-score {
+        font-size: 0.85rem;
+        color: var(--muted);
+    }
+
+    .progress-bar {
+        height: 8px;
+        background: var(--line);
+        border-radius: 4px;
+        margin-top: 5px;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: var(--accent);
+        border-radius: 4px;
+        transition: width 0.5s ease;
+    }
+
+    .trend-indicator {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 0.78rem;
+        margin-left: 8px;
+        font-weight: 600;
+    }
+
+    .trend-up {
+        background: color-mix(in srgb, var(--bad) 15%, transparent);
+        color: var(--bad);
+    }
+
+    .trend-down {
+        background: color-mix(in srgb, var(--success) 15%, transparent);
+        color: var(--success);
+    }
+
+    .trend-stable {
+        background: color-mix(in srgb, var(--warn) 15%, transparent);
+        color: var(--warn);
+    }
+
+    .history-empty {
+        text-align: center;
+        padding: 2rem;
+        color: var(--muted);
+    }
+
+    .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    @media (max-width: 640px) {
+        .card {
+            padding: 18px;
+        }
+
+        .question {
+            padding: 12px;
+        }
+
+        .scale-labels {
+            grid-template-columns: 1fr 1fr;
+            gap: 4px 8px;
+        }
+
+        .scale-labels .scale-mid {
+            grid-column: 1 / -1;
+            order: 3;
+            text-align: center;
+        }
+
+        .tabs {
+            flex-direction: column;
+        }
+
+        .tab {
+            border-bottom: 1px solid var(--line);
+        }
+
+        .tab.active {
+            border-bottom-color: var(--accent);
+        }
+
+        .recommendations-list li {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .resources-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .history-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .actions {
+            flex-direction: column;
+        }
+
+        .actions .btn {
+            width: 100%;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+</style>
 
 <details class="emergency-contact" id="emergency-contact">
     <summary class="emergency-summary">
@@ -735,17 +1730,17 @@ pwa: true
         <div class="tab-container">
             <div class="tabs" role="tablist" aria-label="Recommendation categories">
                 <button role="tab" class="tab active" data-tab="energy" id="tab-energy" aria-selected="true"
-                    aria-controls="energy-tab">Energy Management</button>
+                    aria-controls="energy-tab" type="button">Energy Management</button>
                 <button role="tab" class="tab" data-tab="sensory" id="tab-sensory" aria-selected="false"
-                    aria-controls="sensory-tab">Sensory Regulation</button>
+                    aria-controls="sensory-tab" type="button">Sensory Regulation</button>
                 <button role="tab" class="tab" data-tab="executive" id="tab-executive" aria-selected="false"
-                    aria-controls="executive-tab">Executive Function</button>
+                    aria-controls="executive-tab" type="button">Executive Function</button>
                 <button role="tab" class="tab" data-tab="social" id="tab-social" aria-selected="false"
-                    aria-controls="social-tab">Social Strategies</button>
+                    aria-controls="social-tab" type="button">Social Strategies</button>
                 <button role="tab" class="tab" data-tab="emotional" id="tab-emotional" aria-selected="false"
-                    aria-controls="emotional-tab">Emotional Care</button>
+                    aria-controls="emotional-tab" type="button">Emotional Care</button>
                 <button role="tab" class="tab" data-tab="resources" id="tab-resources" aria-selected="false"
-                    aria-controls="resources-tab">Additional Resources</button>
+                    aria-controls="resources-tab" type="button">Additional Resources</button>
             </div>
 
             <div class="tab-content active" id="energy-tab" role="tabpanel" aria-labelledby="tab-energy" tabindex="0">
@@ -978,3 +1973,455 @@ pwa: true
         </div>
     </section>
 </div>
+
+<script>
+    (() => {
+        "use strict";
+
+        const STORAGE_KEY = 'burnout-assessment-history';
+        const DRAFT_KEY = 'burnout-assessment-draft-v2';
+
+        const calculateBtn = document.getElementById('calculate-btn');
+        const clearAnswersBtn = document.getElementById('clear-answers-btn');
+        const saveBtn = document.getElementById('save-btn');
+        const copyResultsBtn = document.getElementById('copy-results-btn');
+        const recommendationsBtn = document.getElementById('recommendations-btn');
+        const clearHistoryBtn = document.getElementById('clear-history-btn');
+        const exportBtn = document.getElementById('export-btn');
+        const riskIndicator = document.getElementById('risk-indicator');
+        const riskScore = document.getElementById('risk-score');
+        const riskLevel = document.getElementById('risk-level');
+        const riskDescription = document.getElementById('risk-description');
+        const factorBreakdown = document.getElementById('factor-breakdown');
+        const recommendationsCard = document.getElementById('recommendations-card');
+        const historyList = document.getElementById('history-list');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+
+        const tabs = document.querySelectorAll('[role="tab"]');
+        const tabContents = document.querySelectorAll('[role="tabpanel"]');
+        const allRadios = document.querySelectorAll('input[type="radio"]');
+
+        const scoreEls = {
+            energy: document.getElementById('energy-score'),
+            sensory: document.getElementById('sensory-score'),
+            executive: document.getElementById('executive-score'),
+            social: document.getElementById('social-score'),
+            emotion: document.getElementById('emotion-score')
+        };
+        const barEls = {
+            energy: document.getElementById('energy-bar'),
+            sensory: document.getElementById('sensory-bar'),
+            executive: document.getElementById('executive-bar'),
+            social: document.getElementById('social-bar'),
+            emotion: document.getElementById('emotion-bar')
+        };
+
+        const QUESTION_NAMES = [...new Set(Array.from(allRadios).map(r => r.name))];
+        const TOTAL_QUESTIONS = QUESTION_NAMES.length;
+        const answers = new Map();
+
+        allRadios.forEach(radio => {
+            radio.addEventListener('change', e => {
+                answers.set(e.target.name, parseInt(e.target.value, 10));
+                saveDraft();
+                updateProgress();
+                const fieldset = e.target.closest('fieldset');
+                if (fieldset) fieldset.classList.remove('unanswered');
+            });
+        });
+
+        function updateProgress() {
+            const answered = answers.size;
+            const pct = (answered / TOTAL_QUESTIONS) * 100;
+            progressBar.style.width = pct + '%';
+            progressText.textContent = `${answered} of ${TOTAL_QUESTIONS} answered`;
+
+            const allDone = answered === TOTAL_QUESTIONS;
+            calculateBtn.disabled = !allDone;
+            calculateBtn.classList.toggle('disabled', !allDone);
+            calculateBtn.title = allDone
+                ? 'Calculate your burnout risk'
+                : `Please answer ${TOTAL_QUESTIONS - answered} more question${TOTAL_QUESTIONS - answered !== 1 ? 's' : ''}`;
+        }
+
+        function saveDraft() {
+            try {
+                const obj = {};
+                answers.forEach((v, k) => { obj[k] = v; });
+                localStorage.setItem(DRAFT_KEY, JSON.stringify(obj));
+            } catch (e) { /* storage may be unavailable */ }
+        }
+
+        function loadDraft() {
+            try {
+                const draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}');
+                Object.entries(draft).forEach(([name, value]) => {
+                    const radio = document.querySelector(`input[name="${CSS.escape(name)}"][value="${value}"]`);
+                    if (radio) {
+                        radio.checked = true;
+                        answers.set(name, parseInt(value, 10));
+                    }
+                });
+                updateProgress();
+            } catch (e) { /* ignore */ }
+        }
+
+        clearAnswersBtn.addEventListener('click', () => {
+            if (answers.size === 0) return;
+            if (!confirm('Clear all your answers? This cannot be undone.')) return;
+            answers.clear();
+            allRadios.forEach(r => { r.checked = false; });
+            try { localStorage.removeItem(DRAFT_KEY); } catch (e) { }
+            updateProgress();
+            riskIndicator.style.left = '0%';
+            riskScore.textContent = '--';
+            riskLevel.textContent = 'Complete assessment first';
+            riskLevel.className = 'risk-level';
+            riskDescription.textContent = '';
+            factorBreakdown.style.display = 'none';
+            recommendationsCard.style.display = 'none';
+        });
+
+        tabs.forEach((tab, idx) => {
+            tab.addEventListener('click', () => activateTab(tab));
+            tab.addEventListener('keydown', e => {
+                let newIdx = null;
+                if (e.key === 'ArrowRight') newIdx = (idx + 1) % tabs.length;
+                else if (e.key === 'ArrowLeft') newIdx = (idx - 1 + tabs.length) % tabs.length;
+                else if (e.key === 'Home') newIdx = 0;
+                else if (e.key === 'End') newIdx = tabs.length - 1;
+                if (newIdx !== null) {
+                    e.preventDefault();
+                    tabs[newIdx].focus();
+                    activateTab(tabs[newIdx]);
+                }
+            });
+        });
+
+        function activateTab(tab) {
+            tabs.forEach(t => {
+                t.classList.remove('active');
+                t.setAttribute('aria-selected', 'false');
+            });
+            tabContents.forEach(c => c.classList.remove('active'));
+            tab.classList.add('active');
+            tab.setAttribute('aria-selected', 'true');
+            const panel = document.getElementById(`${tab.dataset.tab}-tab`);
+            if (panel) panel.classList.add('active');
+        }
+
+        calculateBtn.addEventListener('click', calculateRisk);
+
+        function calculateRisk() {
+            if (answers.size !== TOTAL_QUESTIONS) {
+                const remaining = TOTAL_QUESTIONS - answers.size;
+                alert(`Please answer all ${remaining} remaining question${remaining !== 1 ? 's' : ''} before calculating.`);
+                for (const name of QUESTION_NAMES) {
+                    if (!answers.has(name)) {
+                        const fieldset = document.querySelector(`input[name="${CSS.escape(name)}"]`)?.closest('fieldset');
+                        if (fieldset) {
+                            fieldset.classList.add('unanswered');
+                            fieldset.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            fieldset.querySelector('input')?.focus({ preventScroll: true });
+                        }
+                        break;
+                    }
+                }
+                return;
+            }
+
+            const v = name => answers.get(name);
+
+            const energyFactor = Math.round(
+                (v('energy-level') * 1.2) +
+                (v('sleep-quality') * 1.1) +
+                (v('routine-difficulty') * 1.0) +
+                (v('stimulant-use') * 0.9)
+            );
+
+            const sensoryFactor = Math.round(
+                (v('sensory-overload') * 1.1) +
+                (v('sensory-avoidance') * 1.0) +
+                (v('tactile-sensitivity') * 0.9) +
+                (v('sensory-tools') * 0.8)
+            );
+
+            const executiveFactor = Math.round(
+                (v('task-initiation') * 1.2) +
+                (v('planning-difficulty') * 1.1) +
+                (v('memory-issues') * 1.0) +
+                (v('decision-fatigue') * 1.1)
+            );
+
+            const socialFactor = Math.round(
+                (v('social-drain') * 1.1) +
+                (v('masking-level') * 1.2) +
+                (v('communication-difficulty') * 1.0) +
+                (v('social-isolation') * 0.9)
+            );
+
+            const emotionFactor = Math.round(
+                (v('emotional-reactivity') * 1.1) +
+                (v('emotional-numbness') * 1.0) +
+                (v('meltdown-frequency') * 1.3) +
+                (v('hopelessness') * 1.2)
+            );
+
+            const factorScores = [energyFactor, sensoryFactor, executiveFactor, socialFactor, emotionFactor];
+            const highRiskFactors = factorScores.filter(s => s >= 15).length;
+            const compoundingMultiplier = 1 + (highRiskFactors * 0.1);
+            let totalScore = Math.round(factorScores.reduce((a, b) => a + b, 0) * compoundingMultiplier);
+            totalScore = Math.min(totalScore, 100);
+
+            scoreEls.energy.textContent = `${energyFactor}/20`;
+            scoreEls.sensory.textContent = `${sensoryFactor}/20`;
+            scoreEls.executive.textContent = `${executiveFactor}/20`;
+            scoreEls.social.textContent = `${socialFactor}/20`;
+            scoreEls.emotion.textContent = `${emotionFactor}/20`;
+
+            setBar('energy', energyFactor);
+            setBar('sensory', sensoryFactor);
+            setBar('executive', executiveFactor);
+            setBar('social', socialFactor);
+            setBar('emotion', emotionFactor);
+
+            factorBreakdown.style.display = 'block';
+
+            const riskPercentage = Math.min((totalScore / 100) * 100, 100);
+            riskIndicator.style.left = `${riskPercentage}%`;
+            riskScore.textContent = totalScore;
+
+            let riskText = '';
+            let riskClass = '';
+            let riskDesc = '';
+            if (totalScore <= 20) {
+                riskText = 'Low Risk';
+                riskClass = 'low-risk';
+                riskDesc = 'Minimal signs of burnout. Your self-care practices appear to be working well.';
+            } else if (totalScore <= 40) {
+                riskText = 'Moderate Risk';
+                riskClass = 'medium-risk';
+                riskDesc = 'Early warning signs are present. Consider preventative strategies and extra rest.';
+            } else if (totalScore <= 60) {
+                riskText = 'High Risk';
+                riskClass = 'high-risk';
+                riskDesc = 'Significant burnout symptoms. Active intervention and support are recommended.';
+            } else if (totalScore <= 80) {
+                riskText = 'Severe Risk';
+                riskClass = 'critical-risk';
+                riskDesc = 'Severe burnout symptoms. Professional support is strongly advised.';
+            } else {
+                riskText = 'Critical Risk';
+                riskClass = 'critical-risk';
+                riskDesc = 'Critical level of burnout. Please seek immediate professional support.';
+            }
+
+            riskLevel.textContent = riskText;
+            riskLevel.className = `risk-level ${riskClass}`;
+            riskDescription.textContent = riskDesc;
+
+            updatePriorityRecommendations(energyFactor, sensoryFactor, executiveFactor, socialFactor, emotionFactor);
+
+            document.getElementById('results-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function setBar(key, score) {
+            const bar = barEls[key];
+            if (!bar) return;
+            bar.style.width = `${(score / 20) * 100}%`;
+            bar.classList.remove('low', 'medium', 'high');
+            if (score >= 15) bar.classList.add('high');
+            else if (score >= 9) bar.classList.add('medium');
+            else bar.classList.add('low');
+        }
+
+        function updatePriorityRecommendations(energy, sensory, executive, social, emotion) {
+            const factors = [
+                { name: 'energy', score: energy },
+                { name: 'sensory', score: sensory },
+                { name: 'executive', score: executive },
+                { name: 'social', score: social },
+                { name: 'emotion', score: emotion }
+            ];
+            factors.sort((a, b) => b.score - a.score);
+
+            document.querySelectorAll('.priority-indicator').forEach(i => i.remove());
+
+            factors.forEach((factor, index) => {
+                const tab = document.querySelector(`[data-tab="${factor.name}"]`);
+                if (!tab) return;
+                let text, cls;
+                if (factor.score >= 16 || index === 0) { text = 'Highest Priority'; cls = 'priority-high'; }
+                else if (factor.score >= 12 || index <= 1) { text = 'High Priority'; cls = 'priority-high'; }
+                else if (factor.score >= 8 || index <= 2) { text = 'Medium Priority'; cls = 'priority-medium'; }
+                else { text = 'Lower Priority'; cls = 'priority-low'; }
+                const badge = document.createElement('span');
+                badge.className = `priority-badge ${cls} priority-indicator`;
+                badge.textContent = text;
+                badge.title = `${factor.name}: ${factor.score}/20`;
+                tab.appendChild(badge);
+            });
+        }
+
+        saveBtn.addEventListener('click', saveAssessment);
+
+        function saveAssessment() {
+            if (riskScore.textContent === '--' || answers.size !== TOTAL_QUESTIONS) {
+                alert('Please complete and calculate your risk score before saving.');
+                return;
+            }
+            const assessment = {
+                date: new Date().toISOString(),
+                score: parseInt(riskScore.textContent, 10),
+                factors: {
+                    energy: parseInt(scoreEls.energy.textContent.split('/')[0], 10),
+                    sensory: parseInt(scoreEls.sensory.textContent.split('/')[0], 10),
+                    executive: parseInt(scoreEls.executive.textContent.split('/')[0], 10),
+                    social: parseInt(scoreEls.social.textContent.split('/')[0], 10),
+                    emotion: parseInt(scoreEls.emotion.textContent.split('/')[0], 10)
+                },
+                answeredQuestions: answers.size
+            };
+            const history = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            history.push(assessment);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+            renderHistory();
+            alert('Assessment saved successfully.');
+        }
+
+        copyResultsBtn.addEventListener('click', async () => {
+            if (riskScore.textContent === '--') {
+                alert('Please complete the assessment first.');
+                return;
+            }
+            const date = new Date().toLocaleString();
+            const lines = [
+                'Autistic Burnout Risk Assessment',
+                `Date: ${date}`,
+                `Total Score: ${riskScore.textContent}/100`,
+                `Risk Level: ${riskLevel.textContent}`,
+                '',
+                'Factor Breakdown:',
+                `- Energy & Fatigue: ${scoreEls.energy.textContent}`,
+                `- Sensory Sensitivity: ${scoreEls.sensory.textContent}`,
+                `- Executive Function: ${scoreEls.executive.textContent}`,
+                `- Social Demands: ${scoreEls.social.textContent}`,
+                `- Emotional State: ${scoreEls.emotion.textContent}`,
+                '',
+                'Note: This is a self-assessment tool, not a diagnostic instrument.'
+            ];
+            const text = lines.join('\n');
+            try {
+                await navigator.clipboard.writeText(text);
+                copyResultsBtn.textContent = 'Copied!';
+                setTimeout(() => { copyResultsBtn.textContent = 'Copy Results'; }, 2000);
+            } catch (e) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                try { document.execCommand('copy'); copyResultsBtn.textContent = 'Copied!'; }
+                catch (err) { alert('Could not copy to clipboard.'); }
+                document.body.removeChild(ta);
+                setTimeout(() => { copyResultsBtn.textContent = 'Copy Results'; }, 2000);
+            }
+        });
+
+        recommendationsBtn.addEventListener('click', () => {
+            if (answers.size !== TOTAL_QUESTIONS) {
+                alert('Please complete the assessment first to see personalized recommendations.');
+                return;
+            }
+            recommendationsCard.style.display = 'block';
+            recommendationsCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        clearHistoryBtn.addEventListener('click', () => {
+            if (confirm('Are you sure you want to clear all assessment history? This cannot be undone.')) {
+                localStorage.removeItem(STORAGE_KEY);
+                renderHistory();
+            }
+        });
+
+        exportBtn.addEventListener('click', exportData);
+
+        function exportData() {
+            const history = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            if (history.length === 0) {
+                alert('No assessment history to export.');
+                return;
+            }
+            let csv = 'Date,Total Score,Energy,Sensory,Executive,Social,Emotion,Questions Answered\n';
+            history.forEach(a => {
+                const date = new Date(a.date).toLocaleDateString();
+                csv += `${date},${a.score},${a.factors.energy},${a.factors.sensory},${a.factors.executive},${a.factors.social},${a.factors.emotion},${a.answeredQuestions || TOTAL_QUESTIONS}\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `burnout-assessment-${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        function renderHistory() {
+            const history = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            if (history.length === 0) {
+                historyList.innerHTML = '<div class="history-empty"><p>No assessment history yet.</p><p>Complete and save an assessment to see your history here.</p></div>';
+                return;
+            }
+            history.sort((a, b) => new Date(b.date) - new Date(a.date));
+            let html = '';
+            history.forEach((assessment, index) => {
+                const date = new Date(assessment.date).toLocaleDateString();
+                const time = new Date(assessment.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                let riskClass = 'low';
+                let riskLevelText = 'Low Risk';
+                if (assessment.score <= 20) { riskClass = 'low'; riskLevelText = 'Low Risk'; }
+                else if (assessment.score <= 40) { riskClass = 'medium'; riskLevelText = 'Moderate Risk'; }
+                else if (assessment.score <= 60) { riskClass = 'high'; riskLevelText = 'High Risk'; }
+                else if (assessment.score <= 80) { riskClass = 'critical'; riskLevelText = 'Severe Risk'; }
+                else { riskClass = 'critical'; riskLevelText = 'Critical Risk'; }
+
+                let trendHtml = '';
+                if (index < history.length - 1) {
+                    const prevScore = history[index + 1].score;
+                    const trend = assessment.score - prevScore;
+                    if (trend > 5) trendHtml = '<span class="trend-indicator trend-up">↑ Increasing</span>';
+                    else if (trend < -5) trendHtml = '<span class="trend-indicator trend-down">↓ Improving</span>';
+                    else trendHtml = '<span class="trend-indicator trend-stable">→ Stable</span>';
+                }
+
+                html += `
+                    <div class="history-item ${riskClass}">
+                        <div class="history-header">
+                            <div class="history-date">${date} at ${time}</div>
+                            <div class="history-risk">${riskLevelText} ${trendHtml}</div>
+                        </div>
+                        <div class="history-score-total">Total Score: <strong>${assessment.score}/100</strong></div>
+                        <div class="progress-bar"><div class="progress-fill" style="width: ${assessment.score}%"></div></div>
+                        <div class="history-scores">
+                            <span class="factor-score">Energy: ${assessment.factors.energy}/20</span>
+                            <span class="factor-score">Sensory: ${assessment.factors.sensory}/20</span>
+                            <span class="factor-score">Executive: ${assessment.factors.executive}/20</span>
+                            <span class="factor-score">Social: ${assessment.factors.social}/20</span>
+                            <span class="factor-score">Emotion: ${assessment.factors.emotion}/20</span>
+                        </div>
+                    </div>
+                `;
+            });
+            historyList.innerHTML = html;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDraft();
+            updateProgress();
+            renderHistory();
+            riskIndicator.style.left = '0%';
+        });
+    })();
+</script>
