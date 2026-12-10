@@ -1,0 +1,1744 @@
+---
+layout: app
+title: "Sleep Tracker (app)"
+heading: "Sleep Tracker"
+description: "Keep track of your sleep patterns and connection to mental health."
+permalink: /tools/health-and-wellbeing/sleep-tracker/
+pwa: true
+---
+
+<!-- Copyright (c) 2024-2026 Jericho Crosby (Chalwk). All Rights Reserved. -->
+
+<style>
+    :root {
+        color-scheme: light;
+        --rail: #e6eaee;
+        --paper: #fbfcfd;
+        --field: #fff;
+        --ink: #16202a;
+        --muted: #55616d;
+        --line: #cfd6dd;
+        --accent: #0d6b72;
+        --on-accent: #fff;
+        --tab: #3a55c4;
+        --on-tab: #fff;
+        --code: #eef1f5;
+        --glass: rgba(251, 252, 253, .92);
+        --warn: #b45309;
+        --on-warn: #fff;
+        --bad: #b91c1c;
+        --on-bad: #fff;
+        --success: #10b981;
+        --radius: 8px;
+        --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+        --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+        --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, Menlo, monospace;
+    }
+
+    :root[data-theme=dark] {
+        color-scheme: dark;
+        --rail: #131a21;
+        --paper: #161d25;
+        --field: #1b232c;
+        --ink: #e6ebf0;
+        --muted: #9aa6b2;
+        --line: #2a3541;
+        --accent: #5cc3cb;
+        --on-accent: #0b1418;
+        --tab: #7f9bff;
+        --on-tab: #0b1418;
+        --code: #1a222b;
+        --glass: rgba(22, 29, 37, .92);
+        --warn: #f2a93b;
+        --on-warn: #1a1204;
+        --bad: #f58b8b;
+        --on-bad: #1c0a0a;
+        --success: #34d399;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root:not([data-theme=light]) {
+            color-scheme: dark;
+            --rail: #131a21;
+            --paper: #161d25;
+            --field: #1b232c;
+            --ink: #e6ebf0;
+            --muted: #9aa6b2;
+            --line: #2a3541;
+            --accent: #5cc3cb;
+            --on-accent: #0b1418;
+            --tab: #7f9bff;
+            --on-tab: #0b1418;
+            --code: #1a222b;
+            --glass: rgba(22, 29, 37, .92);
+            --warn: #f2a93b;
+            --on-warn: #1a1204;
+            --bad: #f58b8b;
+            --on-bad: #1c0a0a;
+            --success: #34d399;
+        }
+    }
+
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    a {
+        color: var(--accent);
+        text-underline-offset: .18em;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+    }
+
+    body {
+        margin: 0;
+        font-family: var(--sans);
+        background: var(--rail);
+        color: var(--ink);
+        line-height: 1.5;
+    }
+
+    .panel {
+        background: var(--field);
+        border-radius: var(--radius);
+        padding: 24px;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--line);
+    }
+
+    .panel-head {
+        margin-bottom: 1.5rem;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 1rem;
+    }
+
+    .panel-head h2 {
+        margin: 0;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--ink);
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+
+    .panel-head h2 i {
+        color: var(--accent);
+        font-size: .95em;
+    }
+
+    .muted {
+        color: var(--muted);
+    }
+
+    .small {
+        font-size: .875rem;
+    }
+
+    .disclaimer {
+        background-color: var(--code);
+        border-left: 4px solid var(--accent);
+        padding: .6rem 1rem;
+        margin: .75rem 0;
+        border-radius: var(--radius);
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        font-size: .9rem;
+        color: var(--ink);
+    }
+
+    .disclaimer i {
+        font-size: 1.3rem;
+        color: var(--accent);
+        flex: none;
+    }
+
+    .disclaimer strong {
+        color: var(--ink);
+        font-weight: 700;
+    }
+
+    .sleep-tracker-layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        padding: 1rem 0;
+    }
+
+    .left-column,
+    .right-column {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .input-group {
+        margin-bottom: .75rem;
+    }
+
+    .input-label {
+        display: flex;
+        flex-direction: column;
+        gap: .3rem;
+        font-weight: 500;
+        color: var(--ink);
+        font-size: .9rem;
+    }
+
+    .input-label span {
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+    }
+
+    .input-label span i {
+        color: var(--accent);
+        font-size: .95em;
+    }
+
+    .input-with-button {
+        display: flex;
+        gap: .5rem;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .date-input,
+    .time-input,
+    .number-input,
+    .voice-textarea,
+    .notes-textarea,
+    .text-input {
+        flex: 2;
+        min-width: 160px;
+        padding: .5rem .6rem;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        font-family: var(--mono);
+        font-size: .9rem;
+        background: var(--field);
+        color: var(--ink);
+        transition: border-color .15s ease;
+    }
+
+    .notes-textarea {
+        width: 100%;
+        resize: vertical;
+        font-family: var(--sans);
+    }
+
+    .date-input:focus,
+    .time-input:focus,
+    .number-input:focus,
+    .voice-textarea:focus,
+    .notes-textarea:focus,
+    .text-input:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+        border-color: transparent;
+    }
+
+    .intensity-wrapper {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        flex-wrap: wrap;
+    }
+
+    .intensity-slider {
+        flex: 3;
+        min-width: 180px;
+        height: 6px;
+        border-radius: 4px;
+        background: var(--code);
+        accent-color: var(--accent);
+    }
+
+    .intensity-value {
+        font-family: var(--mono);
+        font-weight: 600;
+        background: var(--code);
+        padding: .2rem .8rem;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        font-size: .9rem;
+        color: var(--ink);
+    }
+
+    .checkbox-group {
+        display: flex;
+        flex-direction: column;
+        gap: .3rem;
+    }
+
+    .checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        cursor: pointer;
+        font-size: .9rem;
+        color: var(--ink);
+    }
+
+    .checkbox-label input[type="checkbox"] {
+        accent-color: var(--accent);
+        width: 1rem;
+        height: 1rem;
+        margin: 0;
+        flex: none;
+    }
+
+    .checkbox-label i {
+        color: var(--accent);
+        font-size: .95em;
+        width: 1.1em;
+        text-align: center;
+    }
+
+    .wake-events-container {
+        margin-bottom: .5rem;
+    }
+
+    .wake-event-row {
+        display: flex;
+        gap: .5rem;
+        align-items: center;
+        margin-bottom: .5rem;
+        background: var(--code);
+        padding: .5rem;
+        border-radius: var(--radius);
+        border: 1px solid var(--line);
+    }
+
+    .wake-event-row .time-input {
+        flex: 1;
+        min-width: auto;
+    }
+
+    .wake-event-row select {
+        flex: 1;
+        padding: .5rem;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--field);
+        color: var(--ink);
+        font-family: var(--mono);
+        font-size: .9rem;
+    }
+
+    .wake-event-row select:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+        border-color: transparent;
+    }
+
+    .remove-wake-event {
+        background: none;
+        border: none;
+        color: var(--muted);
+        cursor: pointer;
+        font-size: 1.2rem;
+        padding: 0 .3rem;
+        transition: color .15s ease;
+    }
+
+    .remove-wake-event:hover {
+        color: var(--bad);
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .5rem;
+        padding: .5rem 1rem;
+        border: 1px solid var(--accent);
+        border-radius: var(--radius);
+        background: var(--accent);
+        color: var(--on-accent);
+        font: inherit;
+        font-size: .9rem;
+        font-weight: 600;
+        line-height: 1.2;
+        text-decoration: none;
+        cursor: pointer;
+        transition: opacity .2s ease;
+    }
+
+    .btn:hover {
+        opacity: .88;
+    }
+
+    .btn:active {
+        transform: translateY(1px);
+    }
+
+    .btn:disabled {
+        opacity: .5;
+        cursor: not-allowed;
+    }
+
+    .btn-primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--on-accent);
+    }
+
+    .btn-secondary {
+        background: transparent;
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+
+    .btn-secondary:hover {
+        background: var(--accent);
+        color: var(--on-accent);
+        opacity: 1;
+    }
+
+    .btn-danger {
+        background: var(--bad);
+        border-color: var(--bad);
+        color: var(--on-bad);
+    }
+
+    .btn-danger:hover {
+        opacity: .88;
+    }
+
+    .button-group {
+        display: flex;
+        gap: .75rem;
+        flex-wrap: wrap;
+        margin: 1rem 0 .5rem;
+    }
+
+    .stats-card {
+        background: var(--code);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: .8rem;
+        margin-bottom: 1.2rem;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-around;
+        text-align: center;
+    }
+
+    .stat-item {
+        padding: 0 .5rem;
+    }
+
+    .stat-number {
+        font-size: 1.6rem;
+        font-weight: 600;
+        font-family: var(--mono);
+        color: var(--accent);
+    }
+
+    .stat-label {
+        font-size: .7rem;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        color: var(--muted);
+    }
+
+    .entries-list {
+        max-height: 380px;
+        overflow-y: auto;
+        padding-right: .3rem;
+    }
+
+    .entries-list h4 {
+        color: var(--ink);
+    }
+
+    .entry-card {
+        background: var(--field);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: .8rem 3.5rem .8rem .8rem;
+        margin-bottom: .8rem;
+        position: relative;
+        font-size: .9rem;
+        color: var(--ink);
+    }
+
+    .entry-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: .3rem;
+        font-family: var(--mono);
+        padding-right: .5rem;
+        gap: .5rem;
+        flex-wrap: wrap;
+    }
+
+    .entry-date {
+        font-weight: 600;
+        color: var(--accent);
+        font-size: .85rem;
+    }
+
+    .entry-badge {
+        background: var(--code);
+        border: 1px solid var(--line);
+        padding: .15rem .5rem;
+        border-radius: 999px;
+        font-size: .75rem;
+        font-weight: 500;
+        color: var(--ink);
+        white-space: nowrap;
+    }
+
+    .entry-details {
+        margin: .4rem 0;
+        font-size: .85rem;
+    }
+
+    .entry-details p {
+        margin: .2rem 0;
+    }
+
+    .entry-details i {
+        color: var(--accent);
+        font-size: .9em;
+        width: 1.1em;
+        text-align: center;
+    }
+
+    .entry-note-preview,
+    .entry-note-full {
+        font-size: .75rem;
+        margin-top: .2rem;
+        color: var(--muted);
+    }
+
+    .delete-entry,
+    .edit-entry {
+        position: absolute;
+        background: none;
+        border: none;
+        color: var(--muted);
+        cursor: pointer;
+        font-size: .9rem;
+        padding: .1rem .3rem;
+        transition: color .15s ease;
+    }
+
+    .delete-entry {
+        top: .6rem;
+        right: .6rem;
+    }
+
+    .edit-entry {
+        top: .6rem;
+        right: 2.2rem;
+    }
+
+    .delete-entry:hover {
+        color: var(--bad);
+    }
+
+    .edit-entry:hover {
+        color: var(--accent);
+    }
+
+    .empty-message {
+        text-align: center;
+        color: var(--muted);
+        padding: 1.5rem 0;
+        font-style: italic;
+        font-size: .9rem;
+    }
+
+    .toast {
+        visibility: hidden;
+        min-width: 180px;
+        background-color: var(--ink);
+        color: var(--paper);
+        text-align: center;
+        border-radius: var(--radius);
+        padding: 10px 16px;
+        position: fixed;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 3000;
+        opacity: 0;
+        transition: opacity .3s, visibility .3s;
+        font-size: .85rem;
+        box-shadow: var(--shadow-lg);
+    }
+
+    .toast.show {
+        visibility: visible;
+        opacity: 1;
+    }
+
+    .collapse-header {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        cursor: pointer;
+        padding: .35rem .4rem;
+        user-select: none;
+        font-weight: 500;
+        color: var(--ink);
+        border-radius: 4px;
+        transition: background-color .15s ease;
+    }
+
+    .collapse-header .collapse-icon {
+        font-size: .85rem;
+        color: var(--accent);
+        transition: transform .2s;
+        width: 1em;
+        text-align: center;
+    }
+
+    .collapse-header:hover {
+        background-color: var(--code);
+    }
+
+    .collapse-header>span i {
+        color: var(--accent);
+        font-size: .95em;
+    }
+
+    .collapse-content {
+        margin-left: 1.8rem;
+        padding-left: .5rem;
+        border-left: 2px dashed var(--line);
+    }
+
+    .modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, .5);
+        backdrop-filter: blur(3px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 2000;
+    }
+
+    .modal-content {
+        background: var(--field);
+        color: var(--ink);
+        padding: 1.5rem;
+        border-radius: var(--radius);
+        max-width: 550px;
+        width: 90%;
+        max-height: 85vh;
+        overflow-y: auto;
+        box-shadow: var(--shadow-lg);
+        border: 1px solid var(--line);
+        font-size: .9rem;
+        position: relative;
+    }
+
+    .modal-content h3 {
+        margin: 0 0 1rem;
+        color: var(--accent);
+        font-size: 1.15rem;
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+
+    .close-modal {
+        position: absolute;
+        top: 10px;
+        right: 14px;
+        font-size: 1.6rem;
+        line-height: 1;
+        cursor: pointer;
+        color: var(--muted);
+        transition: color .15s ease;
+    }
+
+    .close-modal:hover {
+        color: var(--bad);
+    }
+
+    .modal-options label {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        margin: .5rem 0;
+        cursor: pointer;
+        color: var(--ink);
+    }
+
+    .modal-options input[type="radio"] {
+        accent-color: var(--accent);
+        width: 1rem;
+        height: 1rem;
+        margin: 0;
+        flex: none;
+    }
+
+    #customRangeInputs {
+        margin-left: 1.5rem;
+        padding: .4rem 0;
+    }
+
+    #customRangeInputs label {
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+        margin: .4rem 0;
+        font-size: .9rem;
+    }
+
+    #customRangeInputs input[type="date"] {
+        padding: .35rem .5rem;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        font-size: .85rem;
+        background: var(--field);
+        color: var(--ink);
+        font-family: var(--mono);
+    }
+
+    #customRangeInputs input[type="date"]:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+        border-color: transparent;
+    }
+
+    .summary-output {
+        margin-top: 15px;
+        max-height: 300px;
+        overflow-y: auto;
+        background: var(--code);
+        padding: .75rem 1rem;
+        border-radius: var(--radius);
+        border: 1px solid var(--line);
+        white-space: pre-wrap;
+        font-family: var(--mono);
+        font-size: .82rem;
+        color: var(--ink);
+        line-height: 1.5;
+    }
+
+    @media (max-width: 700px) {
+        .sleep-tracker-layout {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .panel {
+            padding: 1.25rem;
+        }
+
+        .input-with-button {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .date-input,
+        .time-input,
+        .number-input {
+            width: 100%;
+        }
+
+        .today-btn,
+        .now-btn {
+            width: 100%;
+        }
+
+        .stats-card {
+            flex-direction: column;
+            gap: .8rem;
+        }
+
+        .wake-event-row {
+            flex-wrap: wrap;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        * {
+            transition: none !important;
+        }
+    }
+</style>
+
+<div class="app-grid app-margin-top">
+    <section class="panel">
+        <div class="panel-head">
+            <h2><i class="fas fa-moon"></i> Sleep Tracker (mental health support)</h2>
+        </div>
+
+        <div class="disclaimer">
+            <i class="fas fa-circle-info"></i>
+            <span>This tool helps you monitor sleep patterns and their connection to mental health.</span>
+        </div>
+
+        <div class="sleep-tracker-layout">
+            <div class="left-column">
+                <div class="input-group">
+                    <label class="input-label" for="logDate">
+                        <span><i class="fas fa-calendar-day"></i> date</span>
+                    </label>
+                    <div class="input-with-button">
+                        <input class="date-input" id="logDate" required type="date">
+                        <button class="btn btn-secondary today-btn" id="todayDateBtn" type="button">
+                            <i class="fas fa-calendar-check"></i> today
+                        </button>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label" for="bedtime">
+                        <span><i class="fas fa-bed"></i> bedtime (attempted to sleep)</span>
+                    </label>
+                    <div class="input-with-button">
+                        <input class="time-input" id="bedtime" type="time">
+                        <button class="btn btn-secondary now-btn" id="nowBedtimeBtn" type="button">
+                            <i class="fas fa-clock"></i> now
+                        </button>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label" for="wakeTime">
+                        <span><i class="fas fa-sun"></i> wake time (final)</span>
+                    </label>
+                    <div class="input-with-button">
+                        <input class="time-input" id="wakeTime" type="time">
+                        <button class="btn btn-secondary now-btn" id="nowWakeTimeBtn" type="button">
+                            <i class="fas fa-clock"></i> now
+                        </button>
+                    </div>
+                </div>
+
+                <div class="input-group collapse-section">
+                    <div class="collapse-header" data-target="difficultyFields">
+                        <i class="fas fa-chevron-right collapse-icon" id="difficultyIcon"></i>
+                        <span><i class="fas fa-exclamation-triangle"></i> Sleep difficulty</span>
+                        <label for="hadDifficulty"></label><input id="hadDifficulty" style="display: none;"
+                            type="checkbox">
+                    </div>
+                    <div class="collapse-content" id="difficultyFields" style="display: none;">
+                        <div class="input-group">
+                            <label class="input-label" for="difficultyLevel">
+                                <span><i class="fas fa-gauge-high"></i> difficulty falling asleep (1=easy,
+                                    10=very hard)</span>
+                            </label>
+                            <div class="intensity-wrapper">
+                                <input class="intensity-slider" id="difficultyLevel" max="10" min="1" type="range"
+                                    value="5">
+                                <span class="intensity-value" id="difficultyDisplay">5</span>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label" for="difficultyReason">
+                                <span><i class="fas fa-question-circle"></i> why? (optional)</span>
+                                <input class="text-input" id="difficultyReason" placeholder="e.g. racing mind, pain..."
+                                    type="text">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-group collapse-section">
+                    <div class="collapse-header" data-target="wakeEventsFields">
+                        <i class="fas fa-chevron-right collapse-icon" id="wakeEventsIcon"></i>
+                        <span><i class="fas fa-clock"></i> Wake events</span>
+                        <label for="hadWakeEvents"></label><input id="hadWakeEvents" style="display: none;"
+                            type="checkbox">
+                    </div>
+                    <div class="collapse-content" id="wakeEventsFields" style="display: none;">
+                        <div class="wake-events-container" id="wakeEventsContainer"></div>
+                        <button class="btn btn-secondary" id="addWakeEventBtn" type="button">
+                            <i class="fas fa-plus"></i> add wake event
+                        </button>
+                    </div>
+                </div>
+
+                <div class="input-group collapse-section">
+                    <div class="collapse-header" data-target="symptomsFields">
+                        <i class="fas fa-chevron-right collapse-icon" id="symptomsIcon"></i>
+                        <span><i class="fas fa-brain"></i> Nighttime symptoms</span>
+                        <label for="hadSymptoms"></label><input id="hadSymptoms" style="display: none;" type="checkbox">
+                    </div>
+                    <div class="collapse-content" id="symptomsFields" style="display: none;">
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input id="racingThoughts" type="checkbox"> <i class="fas fa-brain"></i> racing
+                                thoughts
+                            </label>
+                        </div>
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input id="nightmares" type="checkbox"> <i class="fas fa-dragon"></i> nightmares
+                            </label>
+                            <div id="traumaNightmareContainer"
+                                style="margin-left: 1.5rem; margin-top: 0.3rem; display: none;">
+                                <label class="checkbox-label">
+                                    <input id="traumaNightmare" type="checkbox"> trauma-related nightmare
+                                </label>
+                            </div>
+                        </div>
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input id="fearSleep" type="checkbox"> <i class="fas fa-frown"></i> fear to go
+                                to sleep
+                            </label>
+                        </div>
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input id="restlessness" type="checkbox"> <i class="fas fa-running"></i> feeling
+                                hyperactive / restlessness
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-group collapse-section">
+                    <div class="collapse-header" data-target="morningFields">
+                        <i class="fas fa-chevron-right collapse-icon" id="morningIcon"></i>
+                        <span><i class="fas fa-sun"></i> Morning routine & mood</span>
+                        <label for="hadMorning"></label><input id="hadMorning" style="display: none;" type="checkbox">
+                    </div>
+                    <div class="collapse-content" id="morningFields" style="display: none;">
+                        <div class="input-group">
+                            <label class="input-label" for="mood">
+                                <span><i class="fas fa-smile"></i> mood when waking up</span>
+                                <input class="text-input" id="mood" placeholder="e.g. refreshed, tired, anxious..."
+                                    type="text">
+                            </label>
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label" for="preRoutine">
+                                <span><i class="fas fa-moon"></i> pre-bedtime routine</span>
+                                <textarea class="notes-textarea" id="preRoutine"
+                                    placeholder="e.g. read, screen time, meditation..." rows="2"></textarea>
+                            </label>
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label" for="postRoutine">
+                                <span><i class="fas fa-sun"></i> wake-up routine</span>
+                                <textarea class="notes-textarea" id="postRoutine"
+                                    placeholder="e.g. stretched, coffee, exercise..." rows="2"></textarea>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-group collapse-section">
+                    <div class="collapse-header" data-target="additionalFields">
+                        <i class="fas fa-chevron-right collapse-icon" id="additionalIcon"></i>
+                        <span><i class="fas fa-cloud-sun"></i> Lifestyle & environment</span>
+                        <label for="hadAdditional"></label><input id="hadAdditional" style="display: none;"
+                            type="checkbox">
+                    </div>
+                    <div class="collapse-content" id="additionalFields" style="display: none;">
+                        <div class="checkbox-group">
+                            <label class="checkbox-label"><input id="stress" type="checkbox"> <i
+                                    class="fas fa-exclamation-triangle"></i> Stress (feeling stressed)</label>
+                            <label class="checkbox-label"><input id="caffeine" type="checkbox"> <i
+                                    class="fas fa-coffee"></i> Caffeine after 2pm</label>
+                            <label class="checkbox-label"><input id="alcohol" type="checkbox"> <i
+                                    class="fas fa-wine-bottle"></i> Alcohol in evening</label>
+                            <label class="checkbox-label"><input id="exercise" type="checkbox"> <i
+                                    class="fas fa-dumbbell"></i> Exercise within 2h of bed</label>
+                            <label class="checkbox-label"><input id="screenTime" type="checkbox"> <i
+                                    class="fas fa-tv"></i> Screen time before bed</label>
+                            <label class="checkbox-label"><input id="medication" type="checkbox"> <i
+                                    class="fas fa-pills"></i> Medication (sleep-related)</label>
+                            <label class="checkbox-label"><input id="environment" type="checkbox"> <i
+                                    class="fas fa-volume-up"></i> Environment (noise/temp)</label>
+                            <label class="checkbox-label"><input id="seasonalDepression" type="checkbox"> <i
+                                    class="fas fa-cloud-sun"></i> Seasonal depression pattern</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label" for="notes">
+                        <span><i class="fas fa-pen"></i> private notes</span>
+                        <textarea class="notes-textarea" id="notes" placeholder="anything else..." rows="2"></textarea>
+                    </label>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-primary" id="addEntryBtn" type="button"><i class="fas fa-plus-circle"></i>
+                        <span>log this night</span>
+                    </button>
+                    <button class="btn btn-secondary" id="clearFormBtn" type="button"><i class="fas fa-undo-alt"></i>
+                        clear form
+                    </button>
+                    <button class="btn btn-danger" id="clearAllBtn" type="button"><i class="fas fa-trash-alt"></i> clear
+                        all data
+                    </button>
+                </div>
+                <div class="button-group" style="margin-top: 0.5rem;">
+                    <button class="btn btn-secondary" id="exportBtn" type="button"><i class="fas fa-download"></i>
+                        export data
+                    </button>
+                    <button class="btn btn-secondary" id="importBtn" type="button"><i class="fas fa-upload"></i>
+                        import data
+                    </button>
+                    <button class="btn btn-secondary" id="summaryBtn" type="button"><i class="fas fa-chart-bar"></i>
+                        summarize
+                    </button>
+                </div>
+                <input accept=".json,application/json" id="importFile" style="display: none;" type="file">
+            </div>
+
+            <div class="right-column">
+                <div class="stats-card" id="statsCard">
+                    <div class="stat-item">
+                        <div class="stat-number" id="totalEntries">0</div>
+                        <div class="stat-label">total logs</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="avgAwakenings">-</div>
+                        <div class="stat-label">avg awakenings</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="avgDifficulty">-</div>
+                        <div class="stat-label">avg difficulty</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="nightmareCount">0</div>
+                        <div class="stat-label">nights w/ nightmares</div>
+                    </div>
+                </div>
+
+                <h4 style="margin: 0 0 0.75rem 0; display: flex; gap:0.5rem; color: var(--ink);">
+                    <i class="fas fa-history" style="color: var(--accent);"></i>Recent nights
+                </h4>
+                <div class="entries-list" id="entriesList">
+                    <div class="empty-message">No entries yet. Use the form to start.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<div class="modal" id="summaryModal" style="display: none;">
+    <div class="modal-content">
+        <span class="close-modal">&times;</span>
+        <h3><i class="fas fa-chart-bar"></i> Generate Sleep Summary</h3>
+        <div class="modal-options">
+            <label><input checked name="summaryRange" type="radio" value="week"> Last 7 days</label>
+            <label><input name="summaryRange" type="radio" value="month"> Last 30 days</label>
+            <label><input name="summaryRange" type="radio" value="custom"> Custom range</label>
+            <div id="customRangeInputs" style="display: none;">
+                <label>From: <input id="summaryStartDate" type="date"></label>
+                <label>To: <input id="summaryEndDate" type="date"></label>
+            </div>
+        </div>
+        <button class="btn btn-primary" id="generateSummaryBtn" type="button" style="margin-top: 1rem;"><i
+                class="fas fa-wand-magic-sparkles"></i> Generate</button>
+        <div class="summary-output" id="summaryOutput"></div>
+        <button class="btn btn-secondary" disabled id="copySummaryBtn" type="button" style="margin-top: 10px;"><i
+                class="fas fa-copy"></i> Copy to clipboard</button>
+    </div>
+</div>
+
+<div class="toast" id="toast">✓ Entry saved</div>
+
+<script>
+    (function () {
+        const dateInput = document.getElementById('logDate');
+        const bedtimeInput = document.getElementById('bedtime');
+        const wakeTimeInput = document.getElementById('wakeTime');
+        const difficultySlider = document.getElementById('difficultyLevel');
+        const difficultyDisplay = document.getElementById('difficultyDisplay');
+        const difficultyReason = document.getElementById('difficultyReason');
+        const wakeEventsContainer = document.getElementById('wakeEventsContainer');
+        const addWakeEventBtn = document.getElementById('addWakeEventBtn');
+        const racingThoughts = document.getElementById('racingThoughts');
+        const nightmares = document.getElementById('nightmares');
+        const traumaNightmare = document.getElementById('traumaNightmare');
+        const traumaContainer = document.getElementById('traumaNightmareContainer');
+        const fearSleep = document.getElementById('fearSleep');
+        const restlessness = document.getElementById('restlessness');
+        const mood = document.getElementById('mood');
+        const preRoutine = document.getElementById('preRoutine');
+        const postRoutine = document.getElementById('postRoutine');
+        const seasonalDepression = document.getElementById('seasonalDepression');
+        const notes = document.getElementById('notes');
+        const addBtn = document.getElementById('addEntryBtn');
+        const clearFormBtn = document.getElementById('clearFormBtn');
+        const clearAllBtn = document.getElementById('clearAllBtn');
+        const exportBtn = document.getElementById('exportBtn');
+        const importBtn = document.getElementById('importBtn');
+        const importFile = document.getElementById('importFile');
+        const entriesListDiv = document.getElementById('entriesList');
+        const totalSpan = document.getElementById('totalEntries');
+        const avgAwakeningsSpan = document.getElementById('avgAwakenings');
+        const avgDifficultySpan = document.getElementById('avgDifficulty');
+        const nightmareCountSpan = document.getElementById('nightmareCount');
+        const toast = document.getElementById('toast');
+
+        const stress = document.getElementById('stress');
+        const caffeine = document.getElementById('caffeine');
+        const alcohol = document.getElementById('alcohol');
+        const exercise = document.getElementById('exercise');
+        const screenTime = document.getElementById('screenTime');
+        const medication = document.getElementById('medication');
+        const environment = document.getElementById('environment');
+
+        const summaryBtn = document.getElementById('summaryBtn');
+        const summaryModal = document.getElementById('summaryModal');
+        const closeModal = document.querySelector('.close-modal');
+        const rangeRadios = document.querySelectorAll('input[name="summaryRange"]');
+        const customRangeDiv = document.getElementById('customRangeInputs');
+        const summaryStartDate = document.getElementById('summaryStartDate');
+        const summaryEndDate = document.getElementById('summaryEndDate');
+        const generateSummaryBtn = document.getElementById('generateSummaryBtn');
+        const summaryOutput = document.getElementById('summaryOutput');
+        const copySummaryBtn = document.getElementById('copySummaryBtn');
+
+        const collapsibles = [
+            {
+                checkbox: document.getElementById('hadDifficulty'),
+                content: document.getElementById('difficultyFields'),
+                icon: 'difficultyIcon'
+            },
+            {
+                checkbox: document.getElementById('hadWakeEvents'),
+                content: document.getElementById('wakeEventsFields'),
+                icon: 'wakeEventsIcon'
+            },
+            {
+                checkbox: document.getElementById('hadSymptoms'),
+                content: document.getElementById('symptomsFields'),
+                icon: 'symptomsIcon'
+            },
+            {
+                checkbox: document.getElementById('hadMorning'),
+                content: document.getElementById('morningFields'),
+                icon: 'morningIcon'
+            },
+            {
+                checkbox: document.getElementById('hadAdditional'),
+                content: document.getElementById('additionalFields'),
+                icon: 'additionalIcon'
+            }
+        ];
+
+        const STORAGE_KEY = 'sleep_entries';
+        let editingId = null;
+
+        function getTodayDate() {
+            const d = new Date();
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function getCurrentTime() {
+            const d = new Date();
+            return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+        }
+
+        function formatDateLocal(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function setupCollapsible(checkbox, content, iconId) {
+            const icon = document.getElementById(iconId);
+            const header = icon.closest('.collapse-header');
+
+            const toggle = () => {
+                checkbox.checked = !checkbox.checked;
+                checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+            };
+
+            header.addEventListener('click', (e) => {
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'LABEL' || e.target.closest('button')) return;
+                toggle();
+            });
+
+            checkbox.addEventListener('change', () => {
+                if (checkbox.checked) {
+                    content.style.display = 'block';
+                    icon.className = 'fas fa-chevron-down collapse-icon';
+                } else {
+                    content.style.display = 'none';
+                    icon.className = 'fas fa-chevron-right collapse-icon';
+                }
+            });
+        }
+
+        collapsibles.forEach(c => setupCollapsible(c.checkbox, c.content, c.icon));
+
+        dateInput.value = getTodayDate();
+
+        difficultySlider.addEventListener('input', function () {
+            difficultyDisplay.textContent = this.value;
+        });
+
+        document.getElementById('todayDateBtn').addEventListener('click', () => {
+            dateInput.value = getTodayDate();
+        });
+
+        document.getElementById('nowBedtimeBtn').addEventListener('click', () => {
+            bedtimeInput.value = getCurrentTime();
+        });
+        document.getElementById('nowWakeTimeBtn').addEventListener('click', () => {
+            wakeTimeInput.value = getCurrentTime();
+        });
+
+        nightmares.addEventListener('change', function () {
+            traumaContainer.style.display = this.checked ? 'block' : 'none';
+            if (!this.checked) traumaNightmare.checked = false;
+        });
+
+        function createWakeEventRow(time = '', ease = 'moderate') {
+            const row = document.createElement('div');
+            row.className = 'wake-event-row';
+            row.innerHTML = `
+                <input type="time" class="time-input" value="${time}" placeholder="Time">
+                <select class="ease-select">
+                    <option value="very easy">Very easy</option>
+                    <option value="easy">Easy</option>
+                    <option value="moderate">Moderate</option>
+                    <option value="difficult">Difficult</option>
+                    <option value="very difficult">Very difficult</option>
+                </select>
+                <button type="button" class="remove-wake-event" title="Remove"><i class="fas fa-times"></i></button>
+            `;
+            row.querySelector('.ease-select').value = ease;
+            row.querySelector('.remove-wake-event').addEventListener('click', () => {
+                row.remove();
+            });
+            return row;
+        }
+
+        addWakeEventBtn.addEventListener('click', () => {
+            wakeEventsContainer.appendChild(createWakeEventRow());
+        });
+
+        function getWakeEvents() {
+            const rows = document.querySelectorAll('.wake-event-row');
+            const events = [];
+            rows.forEach(row => {
+                const time = row.querySelector('.time-input').value;
+                const ease = row.querySelector('.ease-select').value;
+                if (time) {
+                    events.push({ time, ease });
+                }
+            });
+            return events;
+        }
+
+        function setWakeEvents(events) {
+            wakeEventsContainer.innerHTML = '';
+            events.forEach(ev => {
+                wakeEventsContainer.appendChild(createWakeEventRow(ev.time, ev.ease));
+            });
+        }
+
+        function resetForm() {
+            dateInput.value = getTodayDate();
+            bedtimeInput.value = '';
+            wakeTimeInput.value = '';
+            difficultySlider.value = 5;
+            difficultyDisplay.textContent = '5';
+            difficultyReason.value = '';
+            wakeEventsContainer.innerHTML = '';
+            racingThoughts.checked = false;
+            nightmares.checked = false;
+            traumaContainer.style.display = 'none';
+            traumaNightmare.checked = false;
+            fearSleep.checked = false;
+            restlessness.checked = false;
+            mood.value = '';
+            preRoutine.value = '';
+            postRoutine.value = '';
+            stress.checked = false;
+            caffeine.checked = false;
+            alcohol.checked = false;
+            exercise.checked = false;
+            screenTime.checked = false;
+            medication.checked = false;
+            environment.checked = false;
+            seasonalDepression.checked = false;
+            notes.value = '';
+
+            collapsibles.forEach(c => {
+                if (c.checkbox.checked) {
+                    c.checkbox.checked = false;
+                    c.checkbox.dispatchEvent(new Event('change'));
+                }
+            });
+        }
+
+        function updateAddButtonText() {
+            const span = addBtn.querySelector('span');
+            span.textContent = editingId ? 'update entry' : 'log this night';
+        }
+
+        function loadEntries() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                return stored ? JSON.parse(stored) : [];
+            } catch (e) {
+                console.error('Failed to load entries:', e);
+                alert('Could not read data from storage.');
+                return [];
+            }
+        }
+
+        function saveEntries(entries) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+            } catch (e) {
+                console.error('Failed to save entries:', e);
+                alert('Could not save data. Storage may be full.');
+            }
+        }
+
+        function addEntry(entry) {
+            const entries = loadEntries();
+            entries.unshift(entry);
+            saveEntries(entries);
+            renderAll();
+        }
+
+        function updateEntry(updatedEntry) {
+            let entries = loadEntries();
+            const index = entries.findIndex(e => e.id === updatedEntry.id);
+            if (index !== -1) {
+                entries[index] = updatedEntry;
+                saveEntries(entries);
+            }
+            renderAll();
+        }
+
+        function deleteEntry(id) {
+            let entries = loadEntries();
+            entries = entries.filter(e => e.id !== id);
+            saveEntries(entries);
+            renderAll();
+        }
+
+        function clearAll() {
+            if (confirm('Permanently delete all sleep logs? This cannot be undone.')) {
+                localStorage.removeItem(STORAGE_KEY);
+                renderAll();
+                resetForm();
+                editingId = null;
+                updateAddButtonText();
+            }
+        }
+
+        function exportData() {
+            const entries = loadEntries();
+            const dataStr = JSON.stringify(entries, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `sleep-entries-${getTodayDate()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importData(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (!Array.isArray(imported)) throw new Error('Invalid format');
+                    if (confirm('This will replace all current entries. Continue?')) {
+                        saveEntries(imported);
+                        renderAll();
+                        showToast('Data imported');
+                    }
+                } catch (err) {
+                    alert('Failed to import: invalid JSON file.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        exportBtn.addEventListener('click', exportData);
+        importBtn.addEventListener('click', () => importFile.click());
+        importFile.addEventListener('change', (e) => {
+            if (e.target.files.length) {
+                importData(e.target.files[0]);
+                importFile.value = '';
+            }
+        });
+
+        function showToast(message = 'Entry saved') {
+            toast.textContent = `✓ ${message}`;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        function handleAddEntry() {
+            if (!dateInput.value) {
+                alert('Please select a date.');
+                return;
+            }
+
+            const wakeEvents = getWakeEvents();
+
+            const entryData = {
+                id: editingId || Date.now() + '-' + Math.random().toString(36).substr(2, 6),
+                date: dateInput.value,
+                bedtime: bedtimeInput.value || null,
+                wakeTime: wakeTimeInput.value || null,
+                difficultyLevel: parseInt(difficultySlider.value, 10),
+                difficultyReason: difficultyReason.value.trim() || null,
+                awakenings: wakeEvents,
+                racingThoughts: racingThoughts.checked,
+                nightmares: nightmares.checked,
+                traumaNightmare: traumaNightmare.checked,
+                fearSleep: fearSleep.checked,
+                restlessness: restlessness.checked,
+                mood: mood.value.trim() || null,
+                preRoutine: preRoutine.value.trim() || null,
+                postRoutine: postRoutine.value.trim() || null,
+                stress: stress.checked,
+                caffeine: caffeine.checked,
+                alcohol: alcohol.checked,
+                exercise: exercise.checked,
+                screenTime: screenTime.checked,
+                medication: medication.checked,
+                environment: environment.checked,
+                seasonalDepression: seasonalDepression.checked,
+                notes: notes.value.trim() || null,
+                timestamp: new Date().toISOString()
+            };
+
+            if (editingId) {
+                updateEntry(entryData);
+                showToast('Entry updated');
+                editingId = null;
+                updateAddButtonText();
+            } else {
+                addEntry(entryData);
+                showToast('Entry added');
+            }
+
+            resetForm();
+        }
+
+        addBtn.addEventListener('click', handleAddEntry);
+        clearFormBtn.addEventListener('click', () => {
+            resetForm();
+            editingId = null;
+            updateAddButtonText();
+        });
+        clearAllBtn.addEventListener('click', clearAll);
+
+        function populateFormForEdit(entry) {
+            resetForm();
+
+            dateInput.value = entry.date || getTodayDate();
+            bedtimeInput.value = entry.bedtime || '';
+            wakeTimeInput.value = entry.wakeTime || '';
+            difficultySlider.value = entry.difficultyLevel || 5;
+            difficultyDisplay.textContent = difficultySlider.value;
+            difficultyReason.value = entry.difficultyReason || '';
+            setWakeEvents(entry.awakenings || []);
+            racingThoughts.checked = entry.racingThoughts || false;
+            nightmares.checked = entry.nightmares || false;
+            traumaContainer.style.display = entry.nightmares ? 'block' : 'none';
+            traumaNightmare.checked = entry.traumaNightmare || false;
+            fearSleep.checked = entry.fearSleep || false;
+            restlessness.checked = entry.restlessness || false;
+            mood.value = entry.mood || '';
+            preRoutine.value = entry.preRoutine || '';
+            postRoutine.value = entry.postRoutine || '';
+            stress.checked = entry.stress || false;
+            caffeine.checked = entry.caffeine || false;
+            alcohol.checked = entry.alcohol || false;
+            exercise.checked = entry.exercise || false;
+            screenTime.checked = entry.screenTime || false;
+            medication.checked = entry.medication || false;
+            environment.checked = entry.environment || false;
+            seasonalDepression.checked = entry.seasonalDepression || false;
+            notes.value = entry.notes || '';
+
+            if (entry.difficultyLevel || entry.difficultyReason) {
+                const cb = document.getElementById('hadDifficulty');
+                if (!cb.checked) cb.checked = true;
+                cb.dispatchEvent(new Event('change'));
+            }
+            if (entry.awakenings && entry.awakenings.length) {
+                const cb = document.getElementById('hadWakeEvents');
+                if (!cb.checked) cb.checked = true;
+                cb.dispatchEvent(new Event('change'));
+            }
+            if (entry.racingThoughts || entry.nightmares || entry.fearSleep || entry.restlessness) {
+                const cb = document.getElementById('hadSymptoms');
+                if (!cb.checked) cb.checked = true;
+                cb.dispatchEvent(new Event('change'));
+            }
+            if (entry.mood || entry.preRoutine || entry.postRoutine) {
+                const cb = document.getElementById('hadMorning');
+                if (!cb.checked) cb.checked = true;
+                cb.dispatchEvent(new Event('change'));
+            }
+            if (entry.stress || entry.caffeine || entry.alcohol || entry.exercise || entry.screenTime || entry.medication || entry.environment || entry.seasonalDepression) {
+                const cb = document.getElementById('hadAdditional');
+                if (!cb.checked) cb.checked = true;
+                cb.dispatchEvent(new Event('change'));
+            }
+
+            editingId = entry.id;
+            updateAddButtonText();
+        }
+
+        function renderAll() {
+            const entries = loadEntries();
+            totalSpan.textContent = entries.length;
+
+            if (entries.length === 0) {
+                avgAwakeningsSpan.textContent = '-';
+                avgDifficultySpan.textContent = '-';
+                nightmareCountSpan.textContent = '0';
+            } else {
+                const totalAwakenings = entries.reduce((sum, e) => sum + (e.awakenings ? e.awakenings.length : 0), 0);
+                const avgAwake = (totalAwakenings / entries.length).toFixed(1);
+                avgAwakeningsSpan.textContent = avgAwake;
+
+                const totalDiff = entries.reduce((sum, e) => sum + (e.difficultyLevel || 0), 0);
+                const avgDiff = (totalDiff / entries.length).toFixed(1);
+                avgDifficultySpan.textContent = avgDiff;
+
+                const nightmareNights = entries.filter(e => e.nightmares).length;
+                nightmareCountSpan.textContent = nightmareNights;
+            }
+
+            if (entries.length === 0) {
+                entriesListDiv.innerHTML = '<div class="empty-message">✨ no entries yet. use the form to start.</div>';
+                return;
+            }
+
+            let html = '';
+            entries.slice(0, 15).forEach(entry => {
+                const dateObj = new Date(entry.date + 'T12:00:00');
+                const formattedDate = dateObj.toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                });
+                const bedtime = entry.bedtime || '--:--';
+                const wakeTime = entry.wakeTime || '--:--';
+                const awakeningsCount = entry.awakenings ? entry.awakenings.length : 0;
+                const traumaMark = entry.traumaNightmare ? ' (trauma)' : '';
+                const snippet = entry.notes ? `<div class="entry-note-preview"><i class="fas fa-pencil-alt"></i> ${entry.notes.substring(0, 50)}${entry.notes.length > 50 ? '...' : ''}</div>` : '';
+
+                html += `
+                    <div class="entry-card" data-id="${entry.id}">
+                        <button class="delete-entry" aria-label="Delete entry" title="delete entry"><i class="fas fa-times"></i></button>
+                        <button class="edit-entry" aria-label="Edit entry" title="edit entry"><i class="fas fa-pencil-alt"></i></button>
+                        <div class="entry-header">
+                            <span class="entry-date"><i class="far fa-calendar-alt"></i> ${formattedDate}</span>
+                            <span class="entry-badge">${bedtime} - ${wakeTime}</span>
+                        </div>
+                        <div class="entry-details">
+                            <p><i class="fas fa-exclamation-triangle"></i> Difficulty: ${entry.difficultyLevel}/10</p>
+                            <p><i class="fas fa-clock"></i> Awakenings: ${awakeningsCount}</p>
+                            ${entry.nightmares ? `<p><i class="fas fa-dragon"></i> Nightmare${traumaMark}</p>` : ''}
+                            ${entry.fearSleep ? '<p><i class="fas fa-frown"></i> Fear to sleep</p>' : ''}
+                            ${entry.mood ? `<p><i class="fas fa-smile"></i> Mood: ${entry.mood}</p>` : ''}
+                        </div>
+                        ${snippet}
+                    </div>
+                `;
+            });
+
+            entriesListDiv.innerHTML = html;
+
+            document.querySelectorAll('.delete-entry').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const card = e.target.closest('.entry-card');
+                    if (card) {
+                        const id = card.dataset.id;
+                        if (id && confirm('Delete this entry?')) {
+                            deleteEntry(id);
+                            if (editingId === id) {
+                                editingId = null;
+                                updateAddButtonText();
+                                resetForm();
+                            }
+                        }
+                    }
+                });
+            });
+
+            document.querySelectorAll('.edit-entry').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const card = e.target.closest('.entry-card');
+                    if (card) {
+                        const id = card.dataset.id;
+                        const entry = loadEntries().find(e => e.id === id);
+                        if (entry) {
+                            populateFormForEdit(entry);
+                        }
+                    }
+                });
+            });
+        }
+
+        function setDefaultCustomDates() {
+            const today = new Date();
+            const sevenDaysAgo = new Date(today);
+            sevenDaysAgo.setDate(today.getDate() - 7);
+            summaryStartDate.value = formatDateLocal(sevenDaysAgo);
+            summaryEndDate.value = formatDateLocal(today);
+        }
+
+        summaryBtn.addEventListener('click', () => {
+            summaryModal.style.display = 'flex';
+            document.querySelector('input[name="summaryRange"][value="week"]').checked = true;
+            customRangeDiv.style.display = 'none';
+            summaryOutput.textContent = '';
+            copySummaryBtn.disabled = true;
+            setDefaultCustomDates();
+        });
+
+        closeModal.addEventListener('click', () => {
+            summaryModal.style.display = 'none';
+        });
+
+        window.addEventListener('click', (e) => {
+            if (e.target === summaryModal) {
+                summaryModal.style.display = 'none';
+            }
+        });
+
+        rangeRadios.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                if (e.target.value === 'custom') {
+                    customRangeDiv.style.display = 'block';
+                    setDefaultCustomDates();
+                } else {
+                    customRangeDiv.style.display = 'none';
+                }
+            });
+        });
+
+        generateSummaryBtn.addEventListener('click', () => {
+            const selectedRange = document.querySelector('input[name="summaryRange"]:checked').value;
+            let startDate, endDate;
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            if (selectedRange === 'week') {
+                endDate = new Date(today);
+                endDate.setHours(23, 59, 59, 999);
+                startDate = new Date(today);
+                startDate.setDate(today.getDate() - 6);
+                startDate.setHours(0, 0, 0, 0);
+            } else if (selectedRange === 'month') {
+                endDate = new Date(today);
+                endDate.setHours(23, 59, 59, 999);
+                startDate = new Date(today);
+                startDate.setDate(today.getDate() - 29);
+                startDate.setHours(0, 0, 0, 0);
+            } else {
+                if (!summaryStartDate.value || !summaryEndDate.value) {
+                    alert('Please select both start and end dates.');
+                    return;
+                }
+                startDate = new Date(summaryStartDate.value + 'T00:00:00');
+                endDate = new Date(summaryEndDate.value + 'T23:59:59.999');
+            }
+
+            const summaryText = buildSleepSummary(startDate, endDate);
+            summaryOutput.textContent = summaryText;
+            copySummaryBtn.disabled = (summaryText === 'No entries in this period.');
+        });
+
+        function buildSleepSummary(start, end) {
+            const startStr = formatDateLocal(start);
+            const endStr = formatDateLocal(end);
+
+            const entries = loadEntries();
+            const filtered = entries.filter(e => {
+                if (!e.date) return false;
+                return e.date >= startStr && e.date <= endStr;
+            }).sort((a, b) => a.date.localeCompare(b.date) || (a.bedtime || '').localeCompare(b.bedtime || ''));
+
+            if (filtered.length === 0) return 'No entries in this period.';
+
+            let summary = '';
+            let currentDate = '';
+            filtered.forEach(entry => {
+                const entryDateStr = entry.date;
+                if (entryDateStr !== currentDate) {
+                    if (currentDate) summary += '\n';
+                    const d = new Date(entryDateStr + 'T12:00:00');
+                    summary += d.toLocaleDateString('en-US', {
+                        weekday: 'long',
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
+                    }) + ':\n';
+                    currentDate = entryDateStr;
+                }
+                summary += `  - Bedtime: ${entry.bedtime || '--:--'}, Wake: ${entry.wakeTime || '--:--'}, Difficulty: ${entry.difficultyLevel}/10`;
+                if (entry.difficultyReason) summary += ` (${entry.difficultyReason})`;
+                summary += `, Awakenings: ${entry.awakenings ? entry.awakenings.length : 0}`;
+                if (entry.nightmares) summary += `, Nightmare${entry.traumaNightmare ? ' (trauma)' : ''}`;
+                if (entry.fearSleep) summary += `, Fear to sleep`;
+                if (entry.racingThoughts) summary += `, Racing thoughts`;
+                if (entry.restlessness) summary += `, Restlessness`;
+                if (entry.mood) summary += `, Mood: ${entry.mood}`;
+
+                let factors = [];
+                if (entry.stress) factors.push('Stress');
+                if (entry.caffeine) factors.push('Caffeine');
+                if (entry.alcohol) factors.push('Alcohol');
+                if (entry.exercise) factors.push('Exercise');
+                if (entry.screenTime) factors.push('Screen time');
+                if (entry.medication) factors.push('Medication');
+                if (entry.environment) factors.push('Environment');
+                if (entry.seasonalDepression) factors.push('Seasonal pattern');
+                if (factors.length) summary += `, Factors: ${factors.join(', ')}`;
+
+                summary += `\n    Pre-routine: "${entry.preRoutine || 'none'}"`;
+                summary += `\n    Post-routine: "${entry.postRoutine || 'none'}"`;
+                if (entry.notes) summary += `\n    Notes: ${entry.notes}`;
+                summary += '\n';
+            });
+            return summary;
+        }
+
+        copySummaryBtn.addEventListener('click', () => {
+            const text = summaryOutput.textContent;
+            if (text) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast('Summary copied');
+                }).catch(() => {
+                    alert('Could not copy text.');
+                });
+            }
+        });
+
+        renderAll();
+    })();
+</script>
