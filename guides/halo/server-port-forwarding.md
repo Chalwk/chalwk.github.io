@@ -53,9 +53,9 @@ does not matter.
 
 1. Open a web browser (Chrome, Firefox, Edge, etc.).
 2. Enter your router's gateway IP address into the address bar. Common addresses include:
-    - `192.168.1.1`
-    - `192.168.0.1`
-    - `10.0.0.1`
+   - `192.168.1.1`
+   - `192.168.0.1`
+   - `10.0.0.1`
 
    (On Windows, you can find the gateway by running `ipconfig` and looking for the "Default Gateway"
    value.)

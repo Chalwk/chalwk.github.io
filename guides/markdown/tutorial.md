@@ -9,13 +9,16 @@ permalink: /guides/markdown/tutorial/
 usemath: true
 ---
 
-Markdown is a lightweight markup language that's easy to read and write. It's widely used for formatting plain text, such as documentation, README files, and even blog posts. This tutorial covers everything from basic syntax to advanced extensions, with plenty of examples.
+Markdown is a lightweight markup language that's easy to read and write. It's widely used for
+formatting plain text, such as documentation, README files, and even blog posts. This tutorial
+covers everything from basic syntax to advanced extensions, with plenty of examples.
 
 ---
 
 ## Headings
 
-Use `#` symbols to create headings. The number of `#` determines the heading level (1-6). Headings create a document outline and can be linked to using auto-generated IDs or custom ones.
+Use `#` symbols to create headings. The number of `#` determines the heading level (1-6). Headings
+create a document outline and can be linked to using auto-generated IDs or custom ones.
 
 ```markdown
 # Heading 1
@@ -173,7 +176,8 @@ Use `-`, `*`, or `+` followed by a space. Indent sub-items with 2 or 4 spaces.
 
 ### Ordered Lists
 
-Use numbers followed by a period (`.`). The actual numbers you type don't matter - Markdown will renumber them sequentially.
+Use numbers followed by a period (`.`). The actual numbers you type don't matter - Markdown will
+renumber them sequentially.
 
 ```markdown
 1. First
@@ -197,21 +201,21 @@ You can mix ordered and unordered lists.
 
 ```markdown
 1. Topic A
-   - Subtopic A1
-   - Subtopic A2
+    - Subtopic A1
+    - Subtopic A2
 2. Topic B
-   1. Subtopic B1
-   2. Subtopic B2
+    1. Subtopic B1
+    2. Subtopic B2
 ```
 
 **Result:**
 
 1. Topic A
-   - Subtopic A1
-   - Subtopic A2
+    - Subtopic A1
+    - Subtopic A2
 2. Topic B
-   1. Subtopic B1
-   2. Subtopic B2
+    1. Subtopic B1
+    2. Subtopic B2
 
 ### List with Paragraphs
 
@@ -270,7 +274,8 @@ Add a title inside quotes after the URL.
 [Chalwk's Site](https://chalwk.github.io/ "Chalwk's homepage")
 ```
 
-**Result:** [Chalwk's Site](https://chalwk.github.io/ "Chalwk's homepage") (hover to see the tooltip)
+**Result:** [Chalwk's Site](https://chalwk.github.io/ "Chalwk's homepage") (hover to see the
+tooltip)
 
 ### Link References
 
@@ -396,21 +401,25 @@ Blockquotes can contain headings, lists, code blocks, etc.
 
 ### Citations
 
-Markdown does not have a native citation system, but you can create **clickable citations** using reference-style links. This works in Jekyll, GitHub, and most Markdown processors.
+Markdown does not have a native citation system, but you can create **clickable citations** using
+reference-style links. This works in Jekyll, GitHub, and most Markdown processors.
 
 #### External Link
 
-Place a citation number in brackets and pair it with a descriptive reference identifier. The number becomes the visible link text.
+Place a citation number in brackets and pair it with a descriptive reference identifier. The number
+becomes the visible link text.
 
 ```markdown
-According to the official Markdown guide, the syntax was designed for readability [1][markdown-guide].
+According to the official Markdown guide, the syntax was designed for
+readability [1][markdown-guide].
 
 [markdown-guide]: https://www.markdownguide.org/getting-started/ "Markdown Guide: Getting Started"
 ```
 
 **Result:**
 
-According to the official Markdown guide, the syntax was designed for readability [1][markdown-guide].
+According to the official Markdown guide, the syntax was designed for
+readability [1][markdown-guide].
 
 [markdown-guide]: https://www.markdownguide.org/getting-started/ "Markdown Guide: Getting Started"
 
@@ -430,7 +439,8 @@ For syntax highlighting examples, see the Code section [2][code-section].
 
 [code-section]: #code
 
-> **Note:** This method creates a simple numbered link. If you need footnotes that jump back and forth (like academic papers), use standard footnote syntax `[^1]` instead.
+> **Note:** This method creates a simple numbered link. If you need footnotes that jump back and
+> forth (like academic papers), use standard footnote syntax `[^1]` instead.
 
 ---
 
@@ -448,7 +458,8 @@ Use the `printf` function in C.
 
 ### Code Blocks (Fenced)
 
-Use triple backticks (```` ``` ````) or indent by 4 spaces. Specify a language for syntax highlighting.
+Use triple backticks (```` ``` ````) or indent by 4 spaces. Specify a language for syntax
+highlighting.
 
 ````markdown
 ```python
@@ -545,6 +556,7 @@ Add colons (`:`) in the separator row:
 Markdown tables don't support colspan/rowspan directly, but you can embed HTML.
 
 ```html
+
 <table>
     <tr>
         <th>Name</th>
@@ -579,7 +591,8 @@ Use three or more `---` on a blank line.
 
 ---
 
-*Note:* Avoid using `---` inside headings or list items without proper spacing, as it might be misinterpreted.
+*Note:* Avoid using `---` inside headings or list items without proper spacing, as it might be
+misinterpreted.
 
 ---
 
@@ -629,8 +642,8 @@ Use `- [ ]` for an unchecked box and `- [x]` for a checked box. Nested tasks are
 ```markdown
 - [x] Task 1 (done)
 - [ ] Task 2
-  - [x] Sub-task 2.1
-  - [ ] Sub-task 2.2
+      - [x] Sub-task 2.1
+      - [ ] Sub-task 2.2
 - [ ] Task 3
 ```
 
@@ -638,13 +651,14 @@ Use `- [ ]` for an unchecked box and `- [x]` for a checked box. Nested tasks are
 
 - [x] Task 1 (done)
 - [ ] Task 2
-  - [x] Sub-task 2.1
-  - [ ] Sub-task 2.2
+      - [x] Sub-task 2.1
+      - [ ] Sub-task 2.2
 - [ ] Task 3
 
 ### Footnotes
 
-Footnotes allow you to add references without interrupting the flow. Use `[^1]` for the marker and `[^1]: text` for the definition.
+Footnotes allow you to add references without interrupting the flow. Use `[^1]` for the marker and
+`[^1]: text` for the definition.
 
 ```markdown
 This sentence has a footnote.[^1] And another one.[^2]
@@ -682,7 +696,9 @@ Term 2
 
 ### Admonitions (Callouts)
 
-Admonitions, also known as alerts or callouts, highlight important information using distinctive colours, icons, and labels. GitHub-style alerts use blockquote syntax with a special marker (`[!TYPE]`).
+Admonitions, also known as alerts or callouts, highlight important information using distinctive
+colours, icons, and labels. GitHub-style alerts use blockquote syntax with a special marker
+(`[!TYPE]`).
 
 Five alert types are supported:
 
@@ -696,7 +712,8 @@ Five alert types are supported:
 
 #### Syntax
 
-Start with a blockquote marker (`>`) followed by the alert type in square brackets. Prefix subsequent lines with `>` as well.
+Start with a blockquote marker (`>`) followed by the alert type in square brackets. Prefix
+subsequent lines with `>` as well.
 
 ```markdown
 > [!NOTE]
@@ -742,7 +759,8 @@ Start with a blockquote marker (`>`) followed by the alert type in square bracke
 
 #### Multi-line Alerts
 
-Alerts can contain multiple lines and paragraphs. Prefix each line with `>`. To start a new paragraph within an alert, use a blockquote marker (`>`) on the blank line.
+Alerts can contain multiple lines and paragraphs. Prefix each line with `>`. To start a new
+paragraph within an alert, use a blockquote marker (`>`) on the blank line.
 
 ```markdown
 > [!NOTE]
@@ -753,18 +771,23 @@ Alerts can contain multiple lines and paragraphs. Prefix each line with `>`. To 
 
 #### Custom Titles (Plugin-Specific)
 
-The `jekyll-gfm-admonitions` plugin also supports custom alert titles. Add the title after the closing bracket of the alert marker.
+The `jekyll-gfm-admonitions` plugin also supports custom alert titles. Add the title after the
+closing bracket of the alert marker.
 
 ```markdown
 > [!TIP] Custom Title
 > Here's a useful tip!
 ```
 
-**Compatibility:** GitHub supports the five alert types natively. Jekyll sites require a compatible plugin, such as `jekyll-gfm-admonitions`, to render them as styled alert boxes. Without plugin support, they appear as ordinary blockquotes containing the `[!TYPE]` marker.
+**Compatibility:** GitHub supports the five alert types natively. Jekyll sites require a compatible
+plugin, such as `jekyll-gfm-admonitions`, to render them as styled alert boxes. Without plugin
+support, they appear as ordinary blockquotes containing the `[!TYPE]` marker.
 
-Custom titles are a plugin-specific extension. They are not supported by GitHub's native alert renderer.
+Custom titles are a plugin-specific extension. They are not supported by GitHub's native alert
+renderer.
 
-For more information, see the [GitHub documentation on Markdown alerts](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#alerts).
+For more information, see
+the [GitHub documentation on Markdown alerts](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#alerts).
 
 ---
 
@@ -775,6 +798,7 @@ For more information, see the [GitHub documentation on Markdown alerts](https://
 Markdown allows raw HTML. This is powerful for things not covered by Markdown.
 
 ```html
+
 <div style="background: #575656; padding: 1em;">
     This is a <span style="color: red;">red</span> word inside a div.
 </div>
@@ -792,7 +816,8 @@ Markdown allows raw HTML. This is powerful for things not covered by Markdown.
 
 ### Math Expressions (LaTeX)
 
-Many Markdown processors (e.g., Jupyter, GitLab, with extensions) support LaTeX math inside `$...$` (inline) or `$$...$$` (display).
+Many Markdown processors (e.g., Jupyter, GitLab, with extensions) support LaTeX math inside `$...$`
+(inline) or `$$...$$` (display).
 
 ```markdown
 Inline math: $E = mc^2$
@@ -854,6 +879,7 @@ The HTML specification is maintained by the WHATWG.
 Using HTML `<details>` and `<summary>` tags (works on GitHub).
 
 ```html
+
 <details>
     <summary>Click to expand</summary>
     Hidden content can include **markdown** or code.

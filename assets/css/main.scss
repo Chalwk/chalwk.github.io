@@ -1005,6 +1005,16 @@ mark {
   }
 }
 
+[data-wrap="off"] .prose {
+  container-type: inline-size;
+}
+
+@container (max-width: 90ch) {
+  [data-wrap="off"] .prose :not(td, th)>br:not(.keep) {
+    display: none;
+  }
+}
+
 .site-foot {
   padding: 1.4rem 2rem;
   border-top: 1px solid var(--line);

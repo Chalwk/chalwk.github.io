@@ -11,7 +11,8 @@ permalink: /halo/sapp/ubuntu-vps-hosting/
 
 ## Summary
 
-This guide builds a secure, headless Ubuntu VPS that runs **Halo CE (SAPP) dedicated servers** under Wine.
+This guide builds a secure, headless Ubuntu VPS that runs **Halo CE (SAPP) dedicated servers** under
+Wine.
 
 Everything is managed from a terminal over SSH with **BitVise**. There is no GUI, no remote desktop
 and no VNC. Every long-running thing is a **systemd service**, so it keeps running after you close
@@ -26,7 +27,8 @@ your SSH client, starts at boot, and restarts after a crash.
 Do the parts in order the first time. After that, each part stands alone as a reference.
 
 > [!TIP] **Already familiar with SAPP?**
-> This guide assumes you have (or will build) a multi-server SAPP folder with one `cg/<ServerName>/` instance per server.
+> This guide assumes you have (or will build) a multi-server SAPP folder with one `cg/<ServerName>/`
+> instance per server.
 >
 > The [SAPP Server and Lua API Guide](sapp-guide.md) explains that layout.
 
@@ -76,7 +78,8 @@ which cannot use variables.
 1. Go to the [Vultr Deploy page](https://my.vultr.com/deploy/).
 2. Choose **Shared CPU**.
 3. Pick the location closest to your players.
-4. Select a plan. See [Appendix C](#appendix-c-memory-budget-and-monitoring): RAM is the limiting factor.
+4. Select a plan. See [Appendix C](#appendix-c-memory-budget-and-monitoring): RAM is the limiting
+   factor.
 5. Click **Configure Software** and select the latest **Ubuntu LTS x64**.
 6. Set a hostname (e.g., `halo-vps`).
 7. Click **Deploy Now** and wait a few minutes.
@@ -94,7 +97,8 @@ We use the root password once, then switch to key authentication.
     - Leave the passphrase blank unless you want to type it every login.
     - Click **Generate**.
 5. Export the public key in `OpenSSH format` to a file, e.g. `bitvise-key.pub`.
-6. Export the private key in `BitVise format (text)`, e.g. `bitvise-key.bkp`, and store it somewhere safe.
+6. Export the private key in `BitVise format (text)`, e.g. `bitvise-key.bkp`, and store it somewhere
+   safe.
 7. Log in as `root` and accept the host fingerprint, then open a **terminal console**.
 
 ### Step 3: Create the Non-Root User
@@ -391,11 +395,17 @@ Path: `/home/haloadmin/HaloServers`
 Rules for your server folders:
 
 - Each server has **two** `init.txt` files, both required:
-  - `cg/<ServerName>/init.txt` is read by `haloceded.exe` at launch. It holds basic settings (`sv_name`, `sv_public`, passwords, MOTD) and must end with the `load` command, which is what loads SAPP.
-  - `cg/<ServerName>/sapp/init.txt` is read by SAPP after the server is up. It holds SAPP-specific settings (Lua, map cycle/vote, prefixes, RCON).
+  - `cg/<ServerName>/init.txt` is read by `haloceded.exe` at launch. It holds basic settings
+    (`sv_name`, `sv_public`, passwords, MOTD) and must end with the `load` command, which is what
+    loads SAPP.
+  - `cg/<ServerName>/sapp/init.txt` is read by SAPP after the server is up. It holds SAPP-specific
+    settings (Lua, map cycle/vote, prefixes, RCON).
 - You do **not** put the port in either file. The launcher passes it from `servers.conf`.
-- Server names must not contain spaces, and the folder name must match the name in `servers.conf` exactly.
-- The launcher refuses to start a server if `cg/<ServerName>/sapp/mapcycle.txt` is missing, or if any map it lists (or any of the four base maps) is missing from `maps/`. If you use map voting instead of a map cycle, keep a `mapcycle.txt` that lists the same maps.
+- Server names must not contain spaces, and the folder name must match the name in `servers.conf`
+  exactly.
+- The launcher refuses to start a server if `cg/<ServerName>/sapp/mapcycle.txt` is missing, or if
+  any map it lists (or any of the four base maps) is missing from `maps/`. If you use map voting
+  instead of a map cycle, keep a `mapcycle.txt` that lists the same maps.
 
 ### Servers and ports
 
@@ -951,7 +961,7 @@ doesn't need.
 
 Three unit files are needed. Create each with nano and paste the contents below.
 
-1. `sudo nano /etc/systemd/system/xvfb.service`
+#### 1. `sudo nano /etc/systemd/system/xvfb.service`
 
 ```ini
 [Unit]
@@ -969,7 +979,7 @@ RestartSec=5s
 WantedBy=multi-user.target
 ```
 
-2. `sudo nano /etc/systemd/system/wineserver.service`
+#### 2. `sudo nano /etc/systemd/system/wineserver.service`
 
 ```ini
 [Unit]
@@ -993,7 +1003,7 @@ RestartSec=5s
 WantedBy=multi-user.target
 ```
 
-3. `sudo nano /etc/systemd/system/halo@.service`
+#### 3. `sudo nano /etc/systemd/system/halo@.service`
 
 ```ini
 [Unit]
@@ -1078,7 +1088,8 @@ keep running. If it dies, `wineserver.service` isn't running properly. Check
 ./halo start all    # starts them one by one, 5 seconds apart
 ```
 
-Watch RAM while they come up (`free -h`, `top`). See [Appendix C](#appendix-c-memory-budget-and-monitoring).
+Watch RAM while they come up (`free -h`, `top`).
+See [Appendix C](#appendix-c-memory-budget-and-monitoring).
 
 ### Step 10: Reboot Test
 
@@ -1086,11 +1097,13 @@ Watch RAM while they come up (`free -h`, `top`). See [Appendix C](#appendix-c-me
 sudo reboot
 ```
 
-Reconnect after a minute and run `./halo status`. Everything enabled should be back without any action.
+Reconnect after a minute and run `./halo status`. Everything enabled should be back without any
+action.
 
 ### Daily Use: the `halo` Helper
 
-Run from `/home/haloadmin/HaloServers`. Server names are case-insensitive. The default target is `all`.
+Run from `/home/haloadmin/HaloServers`. Server names are case-insensitive. The default target is
+`all`.
 
 | Task                    | Command                                |
 | ----------------------- | -------------------------------------- |
@@ -1105,7 +1118,8 @@ Run from `/home/haloadmin/HaloServers`. Server names are case-insensitive. The d
 | Follow a server's log   | `./halo logs ctf`                      |
 | Start at boot / not     | `./halo enable\|disable [server\|all]` |
 
-`./status.sh` and `./status.sh ctf` also work directly. `./halo` uses `sudo`, so it will ask for your password.
+`./status.sh` and `./status.sh ctf` also work directly. `./halo` uses `sudo`, so it will ask for
+your password.
 
 #### Reading the status table
 
@@ -1125,7 +1139,8 @@ KOTH            2304     RESTARTING     -          CLOSED
 | `MANUAL`     | running on that port **outside** systemd (e.g. started with `run.sh` by hand) |
 | `STOPPED`    | nothing running                                                               |
 
-`UDP PORT` shows whether something is listening on the port. `RUNNING` with `CLOSED` is normal for a few seconds after start.
+`UDP PORT` shows whether something is listening on the port. `RUNNING` with `CLOSED` is normal for a
+few seconds after start.
 
 After a `FAILED` state, once the cause is fixed:
 
@@ -1141,9 +1156,9 @@ A systemd service has no interactive console, so you can't type SAPP commands in
 - **In-game rcon / admin commands:** work as normal.
 - **SAPP `remote_console`** (TCP): configure it in `cg/<server>/sapp/init.txt`. If used, open that
   TCP port deliberately and restrict its source IP.
-- **tmux**, for hands-on debugging only: stop the service (`./halo stop ctf`), then run `tmux new -s ctf`
-  and `./run.sh ctf` inside it. Detach with `Ctrl + B`, then `D`. Start the service again afterwards,
-  or `status` will show `MANUAL`.
+- **tmux**, for hands-on debugging only: stop the service (`./halo stop ctf`), then run
+  `tmux new -s ctf` and `./run.sh ctf` inside it. Detach with `Ctrl + B`, then `D`. Start the
+  service again afterwards, or `status` will show `MANUAL`.
 
 Server output (what SAPP prints with `cprint`) goes to the journal: `./halo logs ctf`.
 
@@ -1155,7 +1170,8 @@ Server output (what SAPP prints with `cprint`) goes to the journal: `./halo logs
 4. Open its UDP port: `sudo ufw allow <port>/udp` (or widen the range you opened in Step 6).
 5. `./halo enable <name>`, then `./halo start <name>`.
 
-Example for a test server: add `Test` and `2305` to `servers.conf`, create `cg/Test/`, and allow UDP 2305.
+Example for a test server: add `Test` and `2305` to `servers.conf`, create `cg/Test/`, and allow UDP
+2305.
 
 ### Halo Troubleshooting
 
@@ -1224,13 +1240,16 @@ sudo dmesg -T | grep -i 'out of memory'   # evidence the kernel killed something
 
 **Rules of thumb:**
 
-- Compare `available` in `free -h` with what you plan to add. Add servers one at a time and re-check.
+- Compare `available` in `free -h` with what you plan to add. Add servers one at a time and
+  re-check.
 - Using swap occasionally is fine. If `free -h` shows swap steadily growing and `top` shows `kswapd`
-  busy, the machine is under pressure and gameplay will suffer (lag, rubber-banding, dropped players).
+  busy, the machine is under pressure and gameplay will suffer (lag, rubber-banding, dropped
+  players).
 - Cheapest fixes, in order: stop (`./halo disable`) rarely used Halo servers, then upgrade the Vultr
   plan. You can resize a Vultr instance in the control panel.
 
-Disk is rarely a problem, but `df -h` and `sudo journalctl --disk-usage` are worth an occasional look.
+Disk is rarely a problem, but `df -h` and `sudo journalctl --disk-usage` are worth an occasional
+look.
 
 ---
 

@@ -143,7 +143,7 @@ wine "${DIR}/haloceded.exe" -path "${CG_PATH}" -exec "${EXEC}" -port "${PORT}"
 Phasor adds two additional command-line options that you can append when starting the server:
 
 | Option               | Description                                             |
-|----------------------|---------------------------------------------------------|
+| -------------------- | ------------------------------------------------------- |
 | `-mappath <path>`    | Folder to load map files from. Only works on PC for now |
 | `-scriptpath <path>` | Folder to use as your scripts folder                    |
 
@@ -172,7 +172,7 @@ each lower-numbered level includes the permissions of the next higher-numbered l
 commands listed below.
 
 | Level | Effective permissions                                                                                             |
-|-------|-------------------------------------------------------------------------------------------------------------------|
+| ----- | ----------------------------------------------------------------------------------------------------------------- |
 | 0     | All commands (`data=-1`), including commands added by scripts                                                     |
 | 1     | Level 2 plus `sv_superban`                                                                                        |
 | 2     | Level 3 plus `sv_unmute`, `sv_textban`, `sv_changeteam`, `sv_alias`, `sv_info`                                    |
@@ -302,28 +302,19 @@ arguments are optional.
 ### Map Voting Commands
 
 | Command                                                   | Description                                                  |
-|-----------------------------------------------------------|--------------------------------------------------------------|
+| --------------------------------------------------------- | ------------------------------------------------------------ |
 | `sv_mapvote <boolean>`                                    | Turns map voting on or off                                   |
 | `sv_mapvote_size <integer>`                               | Number of vote options shown (default `5`)                   |
 | `sv_mapvote_add <map> <gametype> <description> [scripts]` | Adds a vote option. Players see the description while voting |
 | `sv_mapvote_del <index>`                                  | Removes an option. Get the index from `sv_mapvote_list`      |
 | `sv_mapvote_list`                                         | Lists the current vote options                               |
 
-### Script Commands
-
-| Command                                | Description                                                                  |
-|----------------------------------------|------------------------------------------------------------------------------|
-| `sv_script_load <script> [persistent]` | Loads a script. `persistent` keeps it loaded between games (default `false`) |
-| `sv_script_unload <script>`            | Unloads a script                                                             |
-| `sv_script_reload [script]`            | Reloads a script, or every script if none is given                           |
-| `sv_script_list`                       | Lists all loaded scripts                                                     |
-
 ### Logging Commands
 
 The `log_type` argument is one of `phasor`, `script`, `game`, or `rcon`.
 
 | Command                                 | Description                                                                   |
-|-----------------------------------------|-------------------------------------------------------------------------------|
+| --------------------------------------- | ----------------------------------------------------------------------------- |
 | `sv_log_name <log_type> <new_name>`     | Changes the file a log is saved to                                            |
 | `sv_log_limit <log_type> <max_size_kb>` | Maximum log size. A log that reaches it moves to the `sv_log_move_dir` folder |
 | `sv_log_move_dir <directory>`           | Folder where full logs are moved                                              |
@@ -333,7 +324,7 @@ The `log_type` argument is one of `phasor`, `script`, `game`, or `rcon`.
 Phasor tracks the names each hash has used.
 
 | Command                                | Description                                     |
-|----------------------------------------|-------------------------------------------------|
+| -------------------------------------- | ----------------------------------------------- |
 | `sv_alias_enable <boolean>`            | Turns alias tracking on or off (default `true`) |
 | `sv_alias_hash <hash_or_player_index>` | Looks up a hash in the alias database           |
 | `sv_alias_search <partial_match>`      | Searches the alias database for matching names  |
@@ -341,7 +332,7 @@ Phasor tracks the names each hash has used.
 `sv_alias_search` uses `%` as a wildcard:
 
 | Example                 | Finds                          |
-|-------------------------|--------------------------------|
+| ----------------------- | ------------------------------ |
 | `sv_alias_search oxi%`  | Names starting with `oxi`      |
 | `sv_alias_search oxide` | Names that are exactly `oxide` |
 | `sv_alias_search %oxi%` | Names containing `oxi`         |
@@ -349,7 +340,7 @@ Phasor tracks the names each hash has used.
 ### Admin Commands
 
 | Command                                                   | Description                                                                      |
-|-----------------------------------------------------------|----------------------------------------------------------------------------------|
+| --------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | `sv_admin_add <hash_or_player_index> <auth_name> <level>` | Adds an admin, identified by `auth_name`, at the given level. `0` is full access |
 | `sv_admin_del <admin_name>`                               | Removes an admin                                                                 |
 | `sv_admin_list`                                           | Lists all admins                                                                 |
@@ -363,14 +354,14 @@ Phasor tracks the names each hash has used.
 Valid versions for PC are 100 through 109. Valid versions for CE are 100, 107, 108, and 109.
 
 | Command                      | Description                                                                                         |
-|------------------------------|-----------------------------------------------------------------------------------------------------|
+| ---------------------------- | --------------------------------------------------------------------------------------------------- |
 | `sv_version <ver>`           | Version the server broadcasts (default `109`)                                                       |
 | `sv_version_check <boolean>` | Turns version checking on or off. Off (the default) lets clients with a different Halo version join |
 
 ### Player and Server Commands
 
 | Command                        | Description                                                        |
-|--------------------------------|--------------------------------------------------------------------|
+| ------------------------------ | ------------------------------------------------------------------ |
 | `sv_hash_check <boolean>`      | Whether players with invalid hashes may join (default `false`)     |
 | `sv_kickafk <minutes>`         | Kicks players who are AFK this long. `0` disables it (default `0`) |
 | `sv_kill <player>`             | Kills a player                                                     |
@@ -392,7 +383,7 @@ can build your Lua scripts.
 ### Runtime Environment
 
 | Feature            | Details                                                                   |
-|--------------------|---------------------------------------------------------------------------|
+| ------------------ | ------------------------------------------------------------------------- |
 | Lua runtime        | Lua 5.2                                                                   |
 | Lua 5.2 features   | `goto`, `_ENV`, and the `bit32` library (no native bitwise operators)     |
 | Runs on            | Dedicated server                                                          |
@@ -439,7 +430,7 @@ instance folder, which is `cg\` in the packages. Some hosting providers (NFO, fo
 loaded:
 
 | Folder                                          | Behavior                                                        |
-|-------------------------------------------------|-----------------------------------------------------------------|
+| ----------------------------------------------- | --------------------------------------------------------------- |
 | `<instance or server root>\scripts\`            | Loaded on request, unloaded at the end of each game             |
 | `<instance or server root>\scripts\persistent\` | Loaded when Phasor starts, stays loaded until the server closes |
 
@@ -450,7 +441,7 @@ Install steps, and the full command list are in [Command Reference](#command-ref
 Use the script name without the `.lua` extension.
 
 | Command                                | Description                                                                 |
-|----------------------------------------|-----------------------------------------------------------------------------|
+| -------------------------------------- | --------------------------------------------------------------------------- |
 | `sv_script_load <script> [persistent]` | Load a script. `persistent` keeps it loaded between games (default `false`) |
 | `sv_script_unload <script>`            | Unload a script                                                             |
 | `sv_script_reload [script]`            | Reload a script, or every script if none is given                           |
@@ -461,7 +452,7 @@ Use the script name without the `.lua` extension.
 List scripts at the end of a mapcycle entry, and they load for that map only. For a script every
 game needs, load it persistent instead:
 
-```
+```text
 sv_mapcycle_add bloodgulch ctf
 sv_mapcycle_add timberland slayer script2
 sv_mapcycle_begin
@@ -585,7 +576,7 @@ event handlers (`OnClientUpdate`, `OnObjectInteraction`) to maintain optimal ser
 Phasor's function names have no underscores and the bit functions take an extra offset argument.
 
 | Type            | Read                                     | Write                                               |
-|-----------------|------------------------------------------|-----------------------------------------------------|
+| --------------- | ---------------------------------------- | --------------------------------------------------- |
 | Bit             | `readbit(data, data_offset, bit_offset)` | `writebit(data_addr, data_offset, bit_offset, bit)` |
 | Unsigned 8-bit  | `readbyte(address)`                      | `writebyte(address, value)`                         |
 | Signed 8-bit    | `readchar(address)`                      | `writechar(address, value)`                         |
@@ -606,7 +597,7 @@ you, so Phasor does not need the `readWideString` helper from [Wide Strings][wid
 Do not mix these up.
 
 | Function                                                    | Destination              |
-|-------------------------------------------------------------|--------------------------|
+| ----------------------------------------------------------- | ------------------------ |
 | `say(msg)`                                                  | In-game chat, everyone   |
 | `privatesay(player, msg)`                                   | In-game chat, one player |
 | `hprintf(msg)`, `hprint(msg)`, `print(msg)`, `respond(msg)` | Server terminal only     |
@@ -614,7 +605,7 @@ Do not mix these up.
 ### Players and Teams
 
 | Function                      | Notes                                          |
-|-------------------------------|------------------------------------------------|
+| ----------------------------- | ---------------------------------------------- |
 | `getplayer(player)`           | Returns the player table address               |
 | `getname(player)`             | Returns the player name as ASCII               |
 | `gethash(player)`             | Returns the CD-key hash, a unique identifier   |
@@ -631,7 +622,7 @@ Do not mix these up.
 ### Objects
 
 | Function                                                                      | Notes                                                                                      |
-|-------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `getobject(object_id)`                                                        | Object ID to memory address                                                                |
 | `getplayerobjectid(player)`                                                   | Biped object ID, `0xFFFFFFFF` if dead or invalid                                           |
 | `getobjectcoords(object_id)`                                                  | Returns `x, y, z`. A player in a vehicle returns the vehicle's coordinates                 |
@@ -660,7 +651,7 @@ the delay before the object is destroyed.
 ### Timers and Server
 
 | Function                              | Notes                                                                                |
-|---------------------------------------|--------------------------------------------------------------------------------------|
+| ------------------------------------- | ------------------------------------------------------------------------------------ |
 | `registertimer(delay, callback, ...)` | Calls `callback` after `delay` ms. Extra arguments go to the callback. Returns an ID |
 | `removetimer(timer_id)`               | Stops and removes a timer                                                            |
 | `svcmd(cmd)`                          | Runs a server command. Player arguments must be RCON IDs                             |
@@ -1142,7 +1133,7 @@ The helpers in [Offset Helpers][offset_helpers] and the offset tables work on Ph
 calls around them change:
 
 | SAPP / Chimera                                           | Phasor                                                                      |
-|----------------------------------------------------------|-----------------------------------------------------------------------------|
+| -------------------------------------------------------- | --------------------------------------------------------------------------- |
 | `read_byte`, `read_word`, `read_dword` (SAPP / Chimera)  | `readbyte`, `readword`, `readdword`                                         |
 | `read_int`, `read_float`, `read_string` (SAPP / Chimera) | `readint`, `readfloat`, `readstring`                                        |
 | `write_byte`, `write_float`, ... (SAPP / Chimera)        | `writebyte`, `writefloat`, ...                                              |

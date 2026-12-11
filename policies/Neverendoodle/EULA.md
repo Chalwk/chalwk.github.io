@@ -80,7 +80,8 @@ Nothing in this EULA limits your rights under those licences.
 
 ## 4. Privacy
 
-The App collects no personal data. See the [Privacy Policy](PRIVACY), which forms part of this EULA.
+The App collects no personal data. See the [Privacy Policy](PRIVACY), which
+forms part of this EULA.
 
 ## 5. Updates and changes
 

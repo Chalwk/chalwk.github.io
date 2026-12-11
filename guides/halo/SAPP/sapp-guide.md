@@ -11,14 +11,16 @@ permalink: /halo/sapp/guide/
 
 ## Server Setup
 
-This section covers running a Halo dedicated server with SAPP, starting from one of two pre-configured packages:
+This section covers running a Halo dedicated server with SAPP, starting from one of two
+pre-configured packages:
 
 - `SAPP_PC.zip`: Halo PC (Retail)
 - `SAPP_CE.zip`: Halo Custom Edition (CE)
 
 Download from the [SPCLib Repo](https://github.com/Chalwk/SPCLib/releases/tag/sapp-server-templates)
 
-Choose the package for your version of Halo. Both contain the same layout, and include a working CTF instance. Start with that, then copy it to add more game modes or server instances.
+Choose the package for your version of Halo. Both contain the same layout, and include a working CTF
+instance. Start with that, then copy it to add more game modes or server instances.
 
 ### Package Contents
 
@@ -61,14 +63,18 @@ Choose the package for your version of Halo. Both contain the same layout, and i
         users.txt
 ```
 
-The package contains one ready-made instance, `cg\CTF\`, which can be run as is or copied to create additional servers.
+The package contains one ready-made instance, `cg\CTF\`, which can be run as is or copied to create
+additional servers.
 
 There are two `sapp` folders:
 
 - Root `sapp\`: Global files shared by every instance, such as admin lists and IP bans.
-- `cg\<instance>\sapp\`: Settings, commands, events, map rotations, and Lua scripts for that instance.
+- `cg\<instance>\sapp\`: Settings, commands, events, map rotations, and Lua scripts for that
+  instance.
 
-The instance folder is the directory containing the startup `init.txt` and its `sapp\` folder. In these packages, that is `cg\<instance>\`. Some hosting providers use a different layout where the server root itself is the instance folder.
+The instance folder is the directory containing the startup `init.txt` and its `sapp\` folder. In
+these packages, that is `cg\<instance>\`. Some hosting providers use a different layout where the
+server root itself is the instance folder.
 
 ### File Reference
 
@@ -111,7 +117,8 @@ Each instance has its own startup and SAPP configuration.
 | `savegames\`        | Custom game variants referenced by map cycles and votes.                                                                                                |
 | `saved\`            | Server save data, including player profiles, playlists, and saved maps.                                                                                 |
 
-The package includes `sample_script.lua` as a starting point. See [Script Structure](#script-structure) for details.
+The package includes `sample_script.lua` as a starting point.
+See [Script Structure](#script-structure) for details.
 
 #### Maps (`maps\`)
 
@@ -122,18 +129,22 @@ All `.map` files are stored here and shared by every instance.
 1. Extract the package anywhere, such as `C:\SAPP_CE` or `~/SAPP_CE`.
 2. Open `cg\CTF\init.txt` and set `sv_name` to your server name.
 3. Start the server:
-   - Windows: Run `RUN_CTF.bat`.
-   - Linux or macOS with Wine: Run `chmod +x RUN_CTF.sh`, then `./RUN_CTF.sh`.
 
-The launch scripts set the port and instance path before starting the dedicated server. The included scripts use port `2302` and the `CTF` instance.
+- Windows: Run `RUN_CTF.bat`.
+- Linux or macOS with Wine: Run `chmod +x RUN_CTF.sh`, then `./RUN_CTF.sh`.
+
+The launch scripts set the port and instance path before starting the dedicated server. The included
+scripts use port `2302` and the `CTF` instance.
 
 ### Multi-Server Setup
 
-Each additional server needs its own instance folder and UDP port. The executable, SAPP binaries, maps, and global configs remain shared.
+Each additional server needs its own instance folder and UDP port. The executable, SAPP binaries,
+maps, and global configs remain shared.
 
 #### 1. Create an Instance
 
-Copy `cg\CTF\` to a new folder and name it, such as `cg\gun_game\`. Update `CG_PATH` and `PORT` in its launch scripts to match.
+Copy `cg\CTF\` to a new folder and name it, such as `cg\gun_game\`. Update `CG_PATH` and `PORT` in
+its launch scripts to match.
 
 ```text
 cg\
@@ -150,7 +161,8 @@ cg\
     \---init.txt
 ```
 
-Copying `saved\` and `savegames\` is optional. Include them only if the new instance needs the existing save data or game variants.
+Copying `saved\` and `savegames\` is optional. Include them only if the new instance needs the
+existing save data or game variants.
 
 Do not copy the root `sapp\` folder. It contains global configs shared by all instances.
 
@@ -167,7 +179,8 @@ Keep `load` as the final command in the instance's `init.txt`. Commands after it
 
 #### 3. Create a Launch Script
 
-Copy the existing launch script and change the instance path and port. Each server must use a unique UDP port.
+Copy the existing launch script and change the instance path and port. Each server must use a unique
+UDP port.
 
 Example `RUN_GUN_GAME.bat`:
 
@@ -207,17 +220,21 @@ EXEC="${CG_PATH}/init.txt"
 wine "${DIR}/haloceded.exe" -path "${CG_PATH}" -exec "${EXEC}" -port "${PORT}"
 ```
 
-Open each server's UDP port in your firewall. See [Halo: Server Port Forwarding](../server-port-forwarding.md) for details.
+Open each server's UDP port in your firewall.
+See [Halo: Server Port Forwarding](../server-port-forwarding.md) for details.
 
 ### Advanced Server Setup
 
-For advanced server setups, see the [Halo: Running SAPP Servers on an Ubuntu VPS](ubuntu-vps-hosting.md).
+For advanced server setups, see
+the [Halo: Running SAPP Servers on an Ubuntu VPS](ubuntu-vps-hosting.md).
 
 ---
 
 ## Scripting with SAPP
 
-SAPP is a server-side extension for Halo PC/CE. It gives you a Lua API, anti-cheat, event hooks, commands, player management, and direct memory access. Scripts run on dedicated servers (`haloded.exe` / `haloceded.exe`).
+SAPP is a server-side extension for Halo PC/CE. It gives you a Lua API, anti-cheat, event hooks,
+commands, player management, and direct memory access. Scripts run on dedicated servers
+(`haloded.exe` / `haloceded.exe`).
 
 ### Runtime Environment
 
@@ -235,11 +252,16 @@ SAPP is a server-side extension for Halo PC/CE. It gives you a Lua API, anti-che
 | Tick rate                   | 30 ticks/sec (1 tick ~ 33.3 ms); 1 WU = 3.048 m; more in [Timing and Units](../shared-references.md#timing-and-units) |
 
 > [!WARNING]
-> Scripts run sandboxed, but unsafe memory operations or invalid pointers will immediately crash the dedicated server. Always test memory-writing code in a non-production environment.
+> Scripts run sandboxed, but unsafe memory operations or invalid pointers will immediately crash the
+dedicated server. Always test memory-writing code in a non-production environment.
 
 ### Script Structure
 
-Every script must define a global `api_version` and `OnScriptLoad()` or SAPP refuses to load it; register callbacks in `OnScriptLoad()`. `OnScriptUnload()` and `OnError(message)` are optional, with the latter receiving Lua errors. Use `register_callback(cb.EVENT_NAME, "GlobalFnName")` to register a callback and `unregister_callback(cb.EVENT_NAME)` to remove it; see [SAPP Lua API](#sapp-lua-api) for all available callbacks, and register only those the script uses.
+Every script must define a global `api_version` and `OnScriptLoad()` or SAPP refuses to load it;
+register callbacks in `OnScriptLoad()`. `OnScriptUnload()` and `OnError(message)` are optional, with
+the latter receiving Lua errors. Use `register_callback(cb.EVENT_NAME, "GlobalFnName")` to register
+a callback and `unregister_callback(cb.EVENT_NAME)` to remove it; see [SAPP Lua API](#sapp-lua-api)
+for all available callbacks, and register only those the script uses.
 
 **Skeleton script:**
 
@@ -259,7 +281,10 @@ function OnError(message)
 end
 ```
 
-SAPP API functions work only after `OnScriptLoad()` starts, so run signature scans inside `OnScriptLoad()` or a function it calls, never at file scope. Perform `get_var` and tag lookups in a runtime callback such as `OnStart` or `OnJoin`; calling `OnStart()` from `OnScriptLoad()` is fine (it covers a script loaded mid-game) as long as it bails out when no game is running.
+SAPP API functions work only after `OnScriptLoad()` starts, so run signature scans inside
+`OnScriptLoad()` or a function it calls, never at file scope. Perform `get_var` and tag lookups in a
+runtime callback such as `OnStart` or `OnJoin`; calling `OnStart()` from `OnScriptLoad()` is fine
+(it covers a script loaded mid-game) as long as it bails out when no game is running.
 
 **Example script:**
 
@@ -1132,10 +1157,12 @@ function timer(delay, callback_name, ...) end
 ### Player Index Convention
 
 - Check `player_present(i)` and `player_alive(i)` before accessing player data.
-- `get_dynamic_player(i) == 0` means the player is dead. It is redundant if `player_alive(i)` is already checked.
+- `get_dynamic_player(i) == 0` means the player is dead. It is redundant if `player_alive(i)` is
+  already checked.
 
 > [!IMPORTANT]
-> SAPP API functions use 1-16 player indices, whereas internal Halo memory tables and arrays are 0-15. Always convert indices using `to_real_index()` when accessing zero-based memory arrays.
+> SAPP API functions use 1-16 player indices, whereas internal Halo memory tables and arrays are
+0-15. Always convert indices using `to_real_index()` when accessing zero-based memory arrays.
 
 ```lua
 if player_present(player_id) and player_alive(player_id) then
@@ -1148,8 +1175,10 @@ end
 
 #### Index Conversion
 
-1. `to_real_index(player_index)` converts a SAPP index (1-16) to a Halo index (0-15). Use it for zero-based memory arrays.
-2. `to_player_index(real_index)` converts a Halo index (0-15) to a SAPP index (1-16). Use it for SAPP API calls.
+1. `to_real_index(player_index)` converts a SAPP index (1-16) to a Halo index (0-15). Use it for
+   zero-based memory arrays.
+2. `to_player_index(real_index)` converts a Halo index (0-15) to a SAPP index (1-16). Use it for
+   SAPP API calls.
 
 Example 1: using `to_real_index`
 
@@ -1195,16 +1224,22 @@ end
 
 ### Signature Scanning
 
-`sig_scan` finds byte patterns (`??` = wildcard) and works on both PC and CE. It returns the match-start address or `0`. Add the offset, then `read_dword` to get the pointer. Always check for `0`.
+`sig_scan` finds byte patterns (`??` = wildcard) and works on both PC and CE. It returns the
+match-start address or `0`. Add the offset, then `read_dword` to get the pointer. Always check for
+`0`.
 
 > [!WARNING]
-> Calling `read_dword()` on an unguarded `sig_scan()` result will crash the server if the signature returns `0`. Always validate that `sig_scan` matches successfully before dereferencing pointers.
+> Calling `read_dword()` on an unguarded `sig_scan()` result will crash the server if the signature
+returns `0`. Always validate that `sig_scan` matches successfully before dereferencing pointers.
 
-- `halo_type` is a case-sensitive string: `"PC"` or `"CE"`. Use it only as a fallback when no reliable signature exists.
+- `halo_type` is a case-sensitive string: `"PC"` or `"CE"`. Use it only as a fallback when no
+  reliable signature exists.
 - Pre-computed signatures: [Signatures](#signatures).
 - Hardcoded PC/CE pointer table: [Hardcoded Pointers](#pointers).
 
-Some CE patterns do not match on PC because the compilers emitted different instruction shapes for the same code. The `gametype_base` sig is one example. Always use the version-fallback form below rather than returning early on sig failure.
+Some CE patterns do not match on PC because the compilers emitted different instruction shapes for
+the same code. The `gametype_base` sig is one example. Always use the version-fallback form below
+rather than returning early on sig failure.
 
 ```lua
 -- Returns the pointer at sig_scan(sig) + offset, or nil if invalid.
@@ -1251,20 +1286,27 @@ end
 
 Notes:
 
-- Do not return early when a sig fails. A single-platform miss disables the entire script on the other platform. Fall back to the hardcoded value via the `or` expression shown above.
-- Wildcard the address bytes rather than embedding a specific immediate. This survives builds where the address moves but not when the instruction shape changed (as with `gametype_base` on PC).
+- Do not return early when a sig fails. A single-platform miss disables the entire script on the
+  other platform. Fall back to the hardcoded value via the `or` expression shown above.
+- Wildcard the address bytes rather than embedding a specific immediate. This survives builds where
+  the address moves but not when the instruction shape changed (as with `gametype_base` on PC).
 - `readWideString` is defined under [Wide Strings](../shared-references.md#wide-strings).
-- Some pointers have no signature at all. `map_pointer` is a static data slot the map loader writes once per load; no fixed instruction references it. Pick the value by `halo_type` from [Hardcoded Pointers](#pointers).
+- Some pointers have no signature at all. `map_pointer` is a static data slot the map loader writes
+  once per load; no fixed instruction references it. Pick the value by `halo_type`
+  from [Hardcoded Pointers](#pointers).
 
 ### SAPP timer ()
 
 `timer(ms, "GlobalFnName", [args...])`
 
-- Calls global `GlobalFnName` once after `ms`, forwarding any extra args. It cannot be a local or anonymous function.
+- Calls global `GlobalFnName` once after `ms`, forwarding any extra args. It cannot be a local or
+  anonymous function.
 - `timer()` returns `nil`, so there is no cancellation handle.
-- Callback return: `true` repeats indefinitely; `false`, `nil`, or no return fires once. Other types do not repeat.
+- Callback return: `true` repeats indefinitely; `false`, `nil`, or no return fires once. Other types
+  do not repeat.
 - `lua_unload` disables the script's timers.
-- SAPP API functions are globals, so `timer` can call them directly (see [Assigning Weapons](#assigning-weapons)).
+- SAPP API functions are globals, so `timer` can call them directly
+  (see [Assigning Weapons](#assigning-weapons)).
 
 ```lua
 ---@param player_id number Player index (1-16).
@@ -1384,11 +1426,14 @@ local function teleportPlayer(object, x, y, z, rotation, z_offset)
 end
 ```
 
-Offset `0x5C` is the object's position and `0x74` is its forward vector. For vehicles, also apply the physics fix under [Known SAPP Quirks](#known-sapp-quirks).
+Offset `0x5C` is the object's position and `0x74` is its forward vector. For vehicles, also apply
+the physics fix under [Known SAPP Quirks](#known-sapp-quirks).
 
 #### Get Player Position
 
-Returns the player's eye-level position, accounting for vehicles and crouching. `read_vector3d` is SAPP only; Chimera reads three floats (see [Position and Aim](../shared-references.md#position-and-aim)).
+Returns the player's eye-level position, accounting for vehicles and crouching. `read_vector3d` is
+SAPP only; Chimera reads three floats
+(see [Position and Aim](../shared-references.md#position-and-aim)).
 
 ```lua
 ---@param dyn_player number Dynamic player address.
@@ -1408,13 +1453,17 @@ end
 
 #### Shared Helpers
 
-These work on a pointer and are the same on SAPP and Chimera, so they live in the [Shared References](../shared-references.md#offset-helpers):
+These work on a pointer and are the same on SAPP and Chimera, so they live in
+the [Shared References](../shared-references.md#offset-helpers):
 
-- `inVehicle`, `getWeaponSlot`, `isLowAmmo`: [Vehicle and Weapon](../shared-references.md#vehicle-and-weapon)
+- `inVehicle`, `getWeaponSlot`,
+  `isLowAmmo`: [Vehicle and Weapon](../shared-references.md#vehicle-and-weapon)
 - `getAimVector`: [Position and Aim](../shared-references.md#position-and-aim)
-- `getHealthAndShields`, `getHealthPercent`, `getShieldsPercent`: [Health and Shields](../shared-references.md#health-and-shields)
+- `getHealthAndShields`, `getHealthPercent`,
+  `getShieldsPercent`: [Health and Shields](../shared-references.md#health-and-shields)
 - `getSpeed`: [Speed](../shared-references.md#speed)
-- `getTeamName`, `getKdRatio`, `getColorName`: [Static Player Fields](../shared-references.md#static-player-fields)
+- `getTeamName`, `getKdRatio`,
+  `getColorName`: [Static Player Fields](../shared-references.md#static-player-fields)
 - `readPlayerName`: [Wide Strings](../shared-references.md#wide-strings)
 
 For names and teams, prefer `get_var(player_id, "$name")` and `get_var(player_id, "$team")`.
@@ -1433,7 +1482,8 @@ end
 
 #### Get Player Score
 
-Reads the player's score for the current gametype. See `oddball_globals` in [Pointers](#pointers) before using this helper.
+Reads the player's score for the current gametype. See `oddball_globals` in [Pointers](#pointers)
+before using this helper.
 
 ```lua
 local function getPlayerScore(player_id)
@@ -1462,7 +1512,8 @@ end
 
 #### Set Player Color
 
-A respawn is usually required for the change to fully apply. Color values are listed under [Team and Color](../shared-references.md#team-and-color).
+A respawn is usually required for the change to fully apply. Color values are listed
+under [Team and Color](../shared-references.md#team-and-color).
 
 ```lua
 ---@param player_id number Player index (1-16).
@@ -1657,7 +1708,8 @@ end
 
 #### Get Inventory
 
-Returns a table of all weapon slots (1-4) with detailed stats. Empty slots are omitted. Grenade counts belong to the player, so they are repeated on every slot entry.
+Returns a table of all weapon slots (1-4) with detailed stats. Empty slots are omitted. Grenade
+counts belong to the player, so they are repeated on every slot entry.
 
 ```lua
 ---@class WeaponInventoryEntry
@@ -1696,11 +1748,14 @@ end
 
 ### Tag and Map Helpers
 
-The tag table base is documented under [Tag Table](#tag-table) and the entry layout under [Tag Entry](../shared-references.md#tag-entry). `classToDword` is defined under [Tag Entry Helpers](../shared-references.md#tag-entry-helpers).
+The tag table base is documented under [Tag Table](#tag-table) and the entry layout
+under [Tag Entry](../shared-references.md#tag-entry). `classToDword` is defined
+under [Tag Entry Helpers](../shared-references.md#tag-entry-helpers).
 
 #### Find Tag
 
-Scans the tag table for a tag whose name contains a substring (case-insensitive). Optionally filter by class.
+Scans the tag table for a tag whose name contains a substring (case-insensitive). Optionally filter
+by class.
 
 ```lua
 ---@param substring string Text to search for.
@@ -1740,7 +1795,8 @@ end
 
 #### Get Flag Data
 
-Finds the flag (objective) tag on the current map. Returns its meta id and tag name, or `nil` if there is no flag.
+Finds the flag (objective) tag on the current map. Returns its meta id and tag name, or `nil` if
+there is no flag.
 
 ```lua
 ---@return number|nil meta_id, string|nil tag_name Flag weapon tag meta ID and path, or nil if no flag exists.
@@ -1764,7 +1820,8 @@ end
 
 #### Get Tag ID
 
-Wrapper around `lookup_tag` that returns the tag ID (meta id) you pass to `spawn_object` and similar functions. `lookup_tag` returns `0` when the tag does not exist.
+Wrapper around `lookup_tag` that returns the tag ID (meta id) you pass to `spawn_object` and similar
+functions. `lookup_tag` returns `0` when the tag does not exist.
 
 ```lua
 ---@param class string Tag class, e.g. "weap".
@@ -1780,7 +1837,8 @@ end
 
 #### Scan Map Objects
 
-Prints tag information for every weapon, vehicle, and equipment tag on the map. Handy during development. It will not work on protected maps or some custom maps.
+Prints tag information for every weapon, vehicle, and equipment tag on the map. Handy during
+development. It will not work on protected maps or some custom maps.
 
 ```lua
 local function scanMapObjects()
@@ -1818,7 +1876,9 @@ end
 
 ### Distance Helpers
 
-`distance3d` and `distanceMeters` are shared with Chimera. See [Distance](../shared-references.md#distance). Unit conversions are under [Timing and Units](../shared-references.md#timing-and-units).
+`distance3d` and `distanceMeters` are shared with Chimera.
+See [Distance](../shared-references.md#distance). Unit conversions are
+under [Timing and Units](../shared-references.md#timing-and-units).
 
 On SAPP, read the position with `read_vector3d`:
 
@@ -1829,7 +1889,9 @@ local distance_m = distanceMeters(px, py, pz, { 0, 0, 0 })
 
 #### Raycasting with intersect
 
-The `intersect()` function casts a 3D ray from an origin coordinate `(x, y, z)` along a direction vector `(vx, vy, vz)`. It tests for collisions against map geometry (terrain, structures, BSP) and dynamic objects (bipeds, vehicles, weapons, equipment, devices).
+The `intersect()` function casts a 3D ray from an origin coordinate `(x, y, z)` along a direction
+vector `(vx, vy, vz)`. It tests for collisions against map geometry (terrain, structures, BSP) and
+dynamic objects (bipeds, vehicles, weapons, equipment, devices).
 
 ```lua
 local success, hit_x, hit_y, hit_z, hit_object_id = intersect(x, y, z, vx, vy, vz, ignore_object_id)
@@ -1837,15 +1899,23 @@ local success, hit_x, hit_y, hit_z, hit_object_id = intersect(x, y, z, vx, vy, v
 
 ##### Parameters
 
-- `x, y, z` (`number`): Starting 3D coordinates of the raycast in World Units (WU). To raycast from a player's line of sight, use their eye-level position (`read_vector3d(dyn + 0x5C)` with vertical offset `+0.65` when standing or `+0.35` when crouching).
-- `vx, vy, vz` (`number`): Direction vector multiplied by maximum reach distance in WU. Camera vectors read from `dyn + 0x230` are normalized unit vectors (length 1), so multiplying by `1000` casts a ray up to 1000 WU away.
-- `ignore_object_id` (`number`, optional): Object ID to ignore during collision testing. Pass the casting player's biped Object ID (`read_dword(get_player(player_id) + 0x34)`) so the ray does not hit the player's own body.
+- `x, y, z` (`number`): Starting 3D coordinates of the raycast in World Units (WU). To raycast from
+  a player's line of sight, use their eye-level position (`read_vector3d(dyn + 0x5C)` with vertical
+  offset `+0.65` when standing or `+0.35` when crouching).
+- `vx, vy, vz` (`number`): Direction vector multiplied by maximum reach distance in WU. Camera
+  vectors read from `dyn + 0x230` are normalized unit vectors (length 1), so multiplying by `1000`
+  casts a ray up to 1000 WU away.
+- `ignore_object_id` (`number`, optional): Object ID to ignore during collision testing. Pass the
+  casting player's biped Object ID (`read_dword(get_player(player_id) + 0x34)`) so the ray does not
+  hit the player's own body.
 
 ##### Return Values
 
-- `success` (`boolean`): `true` if the ray intersected any surface or dynamic object before reaching the maximum vector distance; `false` if no collision occurred.
+- `success` (`boolean`): `true` if the ray intersected any surface or dynamic object before reaching
+  the maximum vector distance; `false` if no collision occurred.
 - `hit_x, hit_y, hit_z` (`number`): 3D World Unit coordinates of the intersection point.
-- `hit_object_id` (`number`): Object ID of the dynamic object hit. Returns `0xFFFFFFFF` (`4294967295`) if static map geometry (BSP/structure) or nothing was hit.
+- `hit_object_id` (`number`): Object ID of the dynamic object hit. Returns `0xFFFFFFFF`
+  (`4294967295`) if static map geometry (BSP/structure) or nothing was hit.
 
 > [!TIP]
 > Use `get_object_memory(hit_object_id)` to verify whether a valid dynamic object was hit.
@@ -1888,7 +1958,9 @@ end
 
 ### IP and Network Helpers
 
-SAPP uses `bit`, not `bit32`. These helpers validate IPv4 strings, convert between dotted and integer forms, convert wildcard notation to CIDR, and match an IP against CIDR, wildcard, or range definitions.
+SAPP uses `bit`, not `bit32`. These helpers validate IPv4 strings, convert between dotted and
+integer forms, convert wildcard notation to CIDR, and match an IP against CIDR, wildcard, or range
+definitions.
 
 ```lua
 local bit = require("bit")
@@ -2019,7 +2091,8 @@ end
 
 ### Assigning Weapons
 
-Note: Assigning 3 or more weapons at once makes the third and fourth drop on the ground. Delay them by at least 250 ms.
+Note: Assigning 3 or more weapons at once makes the third and fourth drop on the ground. Delay them
+by at least 250 ms.
 
 ```lua
 ---@param weapon_id number|nil Spawned weapon object ID.
@@ -2102,17 +2175,24 @@ end
 
 ### Platform-Independent Helpers
 
-Table, string, message formatting, time, and math helpers work on any platform and are shared with Chimera. See [Pure Lua Helpers](../shared-references.md#pure-lua-helpers) in the Common Reference, including the [math.atan2 guard](../shared-references.md#mathatan2-guard).
+Table, string, message formatting, time, and math helpers work on any platform and are shared with
+Chimera. See [Pure Lua Helpers](../shared-references.md#pure-lua-helpers) in the Common Reference,
+including the [math.atan2 guard](../shared-references.md#mathatan2-guard).
 
-Many Halo strings are UTF-16LE: player name (`get_player(id) + 0x4`), server name (`network_struct + 0x8`), gametype display name (`gametype_base + 0x0`; a mirror of the same value also lives at `network_struct + 0x10C`), and map display name (`map_name_address`).
+Many Halo strings are UTF-16LE: player name (`get_player(id) + 0x4`), server name
+(`network_struct + 0x8`), gametype display name (`gametype_base + 0x0`; a mirror of the same value
+also lives at `network_struct + 0x10C`), and map display name (`map_name_address`).
 
-`read_string` returns `""` for these fields; use `readWideString` from [Wide Strings](../shared-references.md#wide-strings) instead.
+`read_string` returns `""` for these fields; use `readWideString`
+from [Wide Strings](../shared-references.md#wide-strings) instead.
 
-The narrow (8-bit) form is used only for filenames and paths (e.g. `map_name_address2`, `server_path_address`).
+The narrow (8-bit) form is used only for filenames and paths (e.g. `map_name_address2`,
+`server_path_address`).
 
 ### LuaJIT and FFI
 
-Lua version, supported syntax, and sandboxing are covered in [Runtime Environment](#runtime-environment).
+Lua version, supported syntax, and sandboxing are covered
+in [Runtime Environment](#runtime-environment).
 
 - `ffi` gives you C interop and raw memory access.
 - The JIT speeds up math-heavy and iterative code.
@@ -2165,7 +2245,8 @@ end
 
 #### table.new
 
-`table.new(narray, nhash)` pre-allocates a table with `narray` array slots and `nhash` hash slots, so it does not resize while you fill it.
+`table.new(narray, nhash)` pre-allocates a table with `narray` array slots and `nhash` hash slots,
+so it does not resize while you fill it.
 
 ```lua
 local table_new = require("table.new")
@@ -2221,7 +2302,9 @@ runInSandbox(function() return os.time() end) -- fails: `os` is nil in the sandb
 
 #### bit Library
 
-SAPP Lua does not support `require("bit32")` (use `require("bit")`), the native bitwise operators (`& | ~ << >>`), or integer division (`//`). Use `bit.band`, `bit.bor`, `bit.bxor`, `bit.bnot`, `bit.lshift`, `bit.rshift`, and `math.floor(a / b)` instead.
+SAPP Lua does not support `require("bit32")` (use `require("bit")`), the native bitwise operators
+(`& | ~ << >>`), or integer division (`//`). Use `bit.band`, `bit.bor`, `bit.bxor`, `bit.bnot`,
+`bit.lshift`, `bit.rshift`, and `math.floor(a / b)` instead.
 
 ```lua
 local bit = require("bit")
@@ -2262,32 +2345,39 @@ local low_unpacked = bit.band(packed, 0xFFFF)
 cprint(string.format("Unpacked: 0x%04X, 0x%04X", high_unpacked, low_unpacked))
 ```
 
-These pair well with SAPP events: pre-allocate tables with `table.new`, clear them between maps with `table.clear`, track player states with bit flags, and run admin command handlers in a `setfenv` sandbox.
+These pair well with SAPP events: pre-allocate tables with `table.new`, clear them between maps with
+`table.clear`, track player states with bit flags, and run admin command handlers in a `setfenv`
+sandbox.
 
 ### Known SAPP Quirks
 
 #### rand () Upper Bound
 
-`rand(min, max)` excludes the upper bound, so `rand(1, 4)` returns 1-3 and never 4. To include the last index when picking from a table, add `1`: `local i = rand(1, #t + 1)`.
+`rand(min, max)` excludes the upper bound, so `rand(1, 4)` returns 1-3 and never 4. To include the
+last index when picking from a table, add `1`: `local i = rand(1, #t + 1)`.
 
 #### execute_command_sequence () Quoting
 
-For chained commands (e.g. `say_all`), use single-quoted Lua strings, double-quoted arguments, and semicolons as separators:
+For chained commands (e.g. `say_all`), use single-quoted Lua strings, double-quoted arguments, and
+semicolons as separators:
 
 - `execute_command_sequence('say_all "Hello world";god 1')`
 - `execute_command_sequence("camo 1;god 1")`
 
 #### $pn Is Stale During EVENT_LEAVE
 
-During `EVENT_LEAVE`, `get_var(0, "$pn")` has not updated yet. Subtract `1` to get the right player count: `tonumber(get_var(0, "$pn")) - 1`.
+During `EVENT_LEAVE`, `get_var(0, "$pn")` has not updated yet. Subtract `1` to get the right player
+count: `tonumber(get_var(0, "$pn")) - 1`.
 
 #### math.atan2 Is Missing
 
-Define the guard from [Math and Geometry](../shared-references.md#math-and-geometry) before using it, or before using any helper that calls it such as `directionToCardinal`.
+Define the guard from [Math and Geometry](../shared-references.md#math-and-geometry) before using
+it, or before using any helper that calls it such as `directionToCardinal`.
 
 #### Vehicle Physics Fix
 
-Writing a vehicle's position with `write_vector3d()` can cause glitchy physics. This reduces the teleport glitches but does not remove them completely.
+Writing a vehicle's position with `write_vector3d()` can cause glitchy physics. This reduces the
+teleport glitches but does not remove them completely.
 
 ```lua
 -- Set the vehicle's position as usual:
@@ -2305,7 +2395,8 @@ write_bit(object + 0x10, 5, 0)          -- unset ignore-physics
 
 Applies to anything driven by player input.
 
-- Validate player indices, admin levels, numeric ranges, and types. Never `loadstring` or `load` player input.
+- Validate player indices, admin levels, numeric ranges, and types. Never `loadstring` or `load`
+  player input.
 - Rate-limit costly actions with per-player cooldowns.
 - Treat client input as untrusted and log suspicious behavior for review.
 
@@ -2313,7 +2404,8 @@ Applies to anything driven by player input.
 
 `EVENT_TICK` runs 30 times per second, so keep it lean.
 
-- Queue or debounce frequent events (damage, weapon fire) and drain them with short timers (50-200 ms).
+- Queue or debounce frequent events (damage, weapon fire) and drain them with short timers (50-200
+  ms).
 - Use separate queues for different priorities (score updates vs. log writes).
 - Localize frequently used globals at file scope:
 
@@ -2345,18 +2437,23 @@ end
 
 ### Memory addresses and offsets
 
-Lookup tables for SAPP (server) Lua scripting: pointers, signatures, variables, commands, and console colors. Memory offsets, game constants, unit conversions, and stock Halo commands are shared with Chimera and live in [Shared References](../shared-references.md).
+Lookup tables for SAPP (server) Lua scripting: pointers, signatures, variables, commands, and
+console colors. Memory offsets, game constants, unit conversions, and stock Halo commands are shared
+with Chimera and live in [Shared References](../shared-references.md).
 
 #### Pointers
 
-Each pointer is listed for PC and CE. Use these when no reliable signature exists (see [Signatures](#signatures)). Addresses are hex and `-` means unavailable. Pick PC or CE with `halo_type`:
+Each pointer is listed for PC and CE. Use these when no reliable signature exists
+(see [Signatures](#signatures)). Addresses are hex and `-` means unavailable. Pick PC or CE with
+`halo_type`:
 
 ```lua
 local timelimit_address = halo_type == "PC" and 0x626630 or 0x5AA5B0
 ```
 
 > [!IMPORTANT]
-> Hardcoded pointers differ between PC and CE builds. Always check `halo_type` (`"PC"` or `"CE"`) to select the correct memory address or rely on signature scanning.
+> Hardcoded pointers differ between PC and CE builds. Always check `halo_type` (`"PC"` or `"CE"`) to
+select the correct memory address or rely on signature scanning.
 
 | Pointer Name                  | PC Address | CE Address | Description                                                                                                   |
 | ----------------------------- | ---------- | ---------- | ------------------------------------------------------------------------------------------------------------- |
@@ -2417,27 +2514,41 @@ local timelimit_address = halo_type == "PC" and 0x626630 or 0x5AA5B0
 
 Notes:
 
-- `gametype_base + 0x0` is the gametype variant display name as UTF-16LE (e.g. `"Team Slayer"`, not the base identifier `$gt` returns). Use `readWideString`, not `read_string` (see [Wide Strings](../shared-references.md#wide-strings)). The base identifier comes from the code byte at `+0x30` (see [Gametype Codes](../shared-references.md#gametype-codes)). The other fields are listed under [Gametype Struct](../shared-references.md#gametype-struct).
+- `gametype_base + 0x0` is the gametype variant display name as UTF-16LE (e.g. `"Team Slayer"`, not
+  the base identifier `$gt` returns). Use `readWideString`, not `read_string`
+  (see [Wide Strings](../shared-references.md#wide-strings)). The base identifier comes from the
+  code byte at `+0x30` (see [Gametype Codes](../shared-references.md#gametype-codes)). The other
+  fields are listed under [Gametype Struct](../shared-references.md#gametype-struct).
 
-- `map_name_address` is UTF-16LE. Use `readWideString`. For the map filename, use `read_string(network_struct + 0x8C, 0x80)`. `map_name_address2` is not populated on the dedi.
+- `map_name_address` is UTF-16LE. Use `readWideString`. For the map filename, use
+  `read_string(network_struct + 0x8C, 0x80)`. `map_name_address2` is not populated on the dedi.
 
-- `map_pointer` resolves to `0x40440000` on both PC and CE. Read the tag array pointer from the base (`read_dword(0x40440000)`) and the tag count from `0x4044000C`.
+- `map_pointer` resolves to `0x40440000` on both PC and CE. Read the tag array pointer from the base
+  (`read_dword(0x40440000)`) and the tag count from `0x4044000C`.
 
-- The `race_globals` fields are listed under [Race Globals](../shared-references.md#race-globals). On SAPP the player index is `to_real_index(i)`. `race_locs` is not required for lap timing.
+- The `race_globals` fields are listed under [Race Globals](../shared-references.md#race-globals).
+  On SAPP the player index is `to_real_index(i)`. `race_locs` is not required for lap timing.
 
-- `ctf_globals + 0x0` is a pointer to the red flag spawn coords (`vector3d`). `+0x4` is a pointer to the blue flag spawn coords. Read with `read_vector3d(read_dword(ctf_globals + team * 4))`, where `team = 0` is red and `team = 1` is blue.
+- `ctf_globals + 0x0` is a pointer to the red flag spawn coords (`vector3d`). `+0x4` is a pointer to
+  the blue flag spawn coords. Read with `read_vector3d(read_dword(ctf_globals + team * 4))`, where
+  `team = 0` is red and `team = 1` is blue.
 
 #### Offsets
 
-Player, object, weapon, vehicle, and tag entry offsets can be found in [Memory Offsets](../shared-references.md#memory-offsets).
+Player, object, weapon, vehicle, and tag entry offsets can be found
+in [Memory Offsets](../shared-references.md#memory-offsets).
 
 #### Tag Table
 
-The tag table base is `0x40440000` on both PC and CE. Read the tag array pointer from the base and the tag count from `base + 0xC`. You can reach the base directly without `map_pointer`. The entry layout is under [Tag Entry](../shared-references.md#tag-entry).
+The tag table base is `0x40440000` on both PC and CE. Read the tag array pointer from the base and
+the tag count from `base + 0xC`. You can reach the base directly without `map_pointer`. The entry
+layout is under [Tag Entry](../shared-references.md#tag-entry).
 
 #### Signatures
 
-Signatures below use `sig_scan`, which works on both PC and CE (unless indicated). Use the [hardcoded pointers](#pointers) above as a fallback when `sig_scan` returns `0`, picking PC or CE with `halo_type`.
+Signatures below use `sig_scan`, which works on both PC and CE (unless indicated). Use
+the [hardcoded pointers](#pointers) above as a fallback when `sig_scan` returns `0`, picking PC or
+CE with `halo_type`.
 
 | Pointer name                | Expression                                                                                       |
 | --------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -2479,9 +2590,12 @@ Signatures below use `sig_scan`, which works on both PC and CE (unless indicated
 | `tick_counter_address`      | `read_dword(read_dword(tick_counter_sig + 2)) + 0xC`                                             |
 | `timelimit_address`         | `read_dword(sig_scan("8B0D????????83C8FF85C97E17") + 2)`                                         |
 
-`tick_counter_address` is a two-step lookup: scan `tick_counter_sig`, read the pointer at `+ 2`, dereference it, then add `0xC`. For pointers without a reliable signature (e.g. `map_pointer`), use the PC/CE addresses under [Hardcoded Pointers](#pointers).
+`tick_counter_address` is a two-step lookup: scan `tick_counter_sig`, read the pointer at `+ 2`,
+dereference it, then add `0xC`. For pointers without a reliable signature (e.g. `map_pointer`), use
+the PC/CE addresses under [Hardcoded Pointers](#pointers).
 
-The `slayer_globals` signature embeds a CE address and its offset reads past the end of the pattern. Use the hardcoded pointer values for it (see [Hardcoded Pointers](#pointers)).
+The `slayer_globals` signature embeds a CE address and its offset reads past the end of the pattern.
+Use the hardcoded pointer values for it (see [Hardcoded Pointers](#pointers)).
 
 The `gametype_base` signature is CE only. Use the hardcoded PC value `0x671320`.
 
@@ -2493,14 +2607,16 @@ The `gametype_base` signature is CE only. Use the hardcoded PC value `0x671320`.
 | Ghidra       | MakeSig script                       | Right-click a function, "Generate Signature", copy pattern.                                   |
 | Cheat Engine | Array of bytes scan + Auto Assembler | Find the instruction in memory disassembler, use `aobscan` or generate AOB from context menu. |
 
-A signature is a byte string with wildcards (`??`) where values vary. Example: `"F3ABA1????????BA????????C740??????????E8????????668B0D"`.
+A signature is a byte string with wildcards (`??`) where values vary. Example:
+`"F3ABA1????????BA????????C740??????????E8????????668B0D"`.
 
 ###### Verifying a Signature
 
 1. Attach to the game process.
 2. Open Memory View, Search, Array of bytes.
 3. Paste the signature (with `??` for wildcards).
-4. Confirm exactly one unique result. If none or many, adjust the pattern length or add more unique bytes.
+4. Confirm exactly one unique result. If none or many, adjust the pattern length or add more unique
+   bytes.
 
 ### Variables
 
@@ -2509,13 +2625,15 @@ A signature is a byte string with wildcards (`??`) where values vary. Example: `
 - Numeric values: Wrap the result in `tonumber()` because `get_var` returns strings.
 
 > [!NOTE]
-> `get_var()` always returns string values. Wrap the result in `tonumber()` when performing numeric comparisons or math operations.
+> `get_var()` always returns string values. Wrap the result in `tonumber()` when performing numeric
+comparisons or math operations.
 
 - Examples:
   - `get_var(1, "$name")`
   - `get_var(0, "$gt")` - Returns the gametype string (e.g., `ctf`, `slayer`).
 
-Scope: G = global (index `0`), P = per player, E = event-only (populated only while the matching callback or event fires, see [SAPP Lua API](#sapp-lua-api)).
+Scope: G = global (index `0`), P = per player, E = event-only (populated only while the matching
+callback or event fires, see [SAPP Lua API](#sapp-lua-api)).
 
 | Variable       | Scope | Description                                                                                 |
 | -------------- | ----- | ------------------------------------------------------------------------------------------- |
@@ -2567,13 +2685,16 @@ Scope: G = global (index `0`), P = per player, E = event-only (populated only wh
 
 Notes:
 
-- `w8` and `wait` only work inside an event command sequence. In Lua use `timer()` (see [SAPP timer ()](#sapp-timer-)).
+- `w8` and `wait` only work inside an event command sequence. In Lua use `timer()`
+  (see [SAPP timer ()](#sapp-timer-)).
 - Player-scoped variables (types 3-5) clear when the player leaves.
-- Custom variables are the only channel for sharing state between Lua scripts (see [Scripting with SAPP](#scripting-with-sapp)).
+- Custom variables are the only channel for sharing state between Lua scripts
+  (see [Scripting with SAPP](#scripting-with-sapp)).
 
 #### Event Types
 
-Names usable in `events.txt` and targetable with `cevent`. Event-only variables (see [Variables](#variables)) are populated only while the matching event fires.
+Names usable in `events.txt` and targetable with `cevent`. Event-only variables
+(see [Variables](#variables)) are populated only while the matching event fires.
 
 | Event              | Event vars        | Fires when                                                            |
 | ------------------ | ----------------- | --------------------------------------------------------------------- |
@@ -2623,7 +2744,8 @@ event_custom $name=buynades $money>=100 'var_set money -100 $n; nades $n 4; say 
 
 - commands.txt: `command_name #arg1 #arg2 'command1;command2' level`
 
-Arguments use `#` (not `$`). Level optional, defaults to `4`. Example: `buynades 'cevent buynades $n' -1`
+Arguments use `#` (not `$`). Level optional, defaults to `4`. Example:
+`buynades 'cevent buynades $n' -1`
 
 ### Console Colors
 
@@ -2633,7 +2755,8 @@ Arguments use `#` (not `$`). Level optional, defaults to `4`. Example: `buynades
 
 Both foreground and background take a value from 0 to 15.
 
-Examples: green text on black is `10 + (0 * 16) = 10`, and red on light aqua is `12 + (11 * 16) = 188`.
+Examples: green text on black is `10 + (0 * 16) = 10`, and red on light aqua is
+`12 + (11 * 16) = 188`.
 
 | Value | Color       | Value |        Color |
 | :---- | :---------- | ----: | -----------: |
@@ -2665,7 +2788,9 @@ Common picks:
 
 ## Command Reference
 
-Admin levels: `-1` = public, `0` = server, `1-4` = admins (4 highest). `setcmd` can re-level commands. Player commands (`about`, `afk`, `info`, `login`, `stats`, etc.) cannot be renamed, re-leveled, or run through `execute_command`.
+Admin levels: `-1` = public, `0` = server, `1-4` = admins (4 highest). `setcmd` can re-level
+commands. Player commands (`about`, `afk`, `info`, `login`, `stats`, etc.) cannot be renamed,
+re-leveled, or run through `execute_command`.
 
 `<player_expr>` accepts the expressions below. Stock Halo `sv_*` commands need a plain player index.
 
@@ -2684,7 +2809,8 @@ Player expressions (`<player_expr>`):
 | `rand`                 | A random player                  |
 | `randred` / `randblue` | A random red / blue player       |
 
-Number expressions (`<int_expr>`, `<decimal_expr>`). A `<decimal_expr>` is a float where `1.0` = 100% (1% = `0.01`).
+Number expressions (`<int_expr>`, `<decimal_expr>`). A `<decimal_expr>` is a float where `1.0` =
+100% (1% = `0.01`).
 
 | Expression      | Effect                                               |
 | --------------- | ---------------------------------------------------- |
@@ -2695,7 +2821,8 @@ Number expressions (`<int_expr>`, `<decimal_expr>`). A `<decimal_expr>` is a flo
 
 ### Stock Halo Commands (Vanilla)
 
-The stock `sv_*` command table is shared with Chimera. See [Stock Halo Commands](../shared-references.md#stock-halo-commands).
+The stock `sv_*` command table is shared with Chimera.
+See [Stock Halo Commands](../shared-references.md#stock-halo-commands).
 
 ### SAPP Loader Commands
 
@@ -2862,7 +2989,8 @@ Manage map voting (stored in `mapvotes.txt`). Enabling map voting disables the m
 
 ### Event and Custom Commands
 
-Commands for events (`events.txt`), custom commands (`commands.txt`), and custom variables. File formats follow the tables.
+Commands for events (`events.txt`), custom commands (`commands.txt`), and custom variables. File
+formats follow the tables.
 
 | Category | Command     | Level      | Usage                                                      | Description                                                                                                                                                                         |
 | -------- | ----------- | ---------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -2885,9 +3013,13 @@ Commands for events (`events.txt`), custom commands (`commands.txt`), and custom
 
 #### CD-Key Based Admins
 
-CD-key admins are stored in `users.txt` and authenticate using a player's Halo CD-key hash. If a CD-key hash is cracked, anyone using that CD-key can automatically receive the assigned admin level when joining the server.
+CD-key admins are stored in `users.txt` and authenticate using a player's Halo CD-key hash. If a
+CD-key hash is cracked, anyone using that CD-key can automatically receive the assigned admin level
+when joining the server.
 
-To reduce abuse, you can optionally restrict CD-key admins to specific IP ranges. For example, adding an IP range such as `192.168.1.100/24` limits admin access to players connecting from that subnet.
+To reduce abuse, you can optionally restrict CD-key admins to specific IP ranges. For example,
+adding an IP range such as `192.168.1.100/24` limits admin access to players connecting from that
+subnet.
 
 You can validate whether a hash is cracked with the [Hash Checker tool][hash_checker_tool].
 
@@ -2900,7 +3032,8 @@ You can validate whether a hash is cracked with the [Hash Checker tool][hash_che
 
 #### Name and Password Based Admins
 
-Name/password admins authenticate using their current in-game name and assigned password. When using `admin_add`, the player's current username is saved to `admins.txt`.
+Name/password admins authenticate using their current in-game name and assigned password. When using
+`admin_add`, the player's current username is saved to `admins.txt`.
 
 | Command            | Level | Usage                                           | Description                                                                              |
 | ------------------ | ----- | ----------------------------------------------- | ---------------------------------------------------------------------------------------- |
@@ -2996,7 +3129,10 @@ Add custom fields to Halo's query response.
 
 Custom variables come from these commands, or from `add_var`, `del_var`, and `set_var` in Lua.
 
-SAPP scripts have separate Lua environments, so they cannot directly access each other's globals. Use `lua_call <script> <function> [arguments...]` to invoke a function in a loaded script, and custom variables when scripts need to share state. The `var_add`, `var_conv`, `var_del`, `var_list`, and `var_set` commands are listed under [Event and Custom Commands](#event-and-custom-commands).
+SAPP scripts have separate Lua environments, so they cannot directly access each other's globals.
+Use `lua_call <script> <function> [arguments...]` to invoke a function in a loaded script, and
+custom variables when scripts need to share state. The `var_add`, `var_conv`, `var_del`, `var_list`,
+and `var_set` commands are listed under [Event and Custom Commands](#event-and-custom-commands).
 
 ---
 

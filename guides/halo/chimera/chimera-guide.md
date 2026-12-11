@@ -12,7 +12,7 @@ downloads, and a lot of quality-of-life fixes. This guide covers its Lua API, wi
 examples for HUDs and gameplay tweaks.
 
 | Property           | Value                                                                                     |
-|--------------------|-------------------------------------------------------------------------------------------|
+| ------------------ | ----------------------------------------------------------------------------------------- |
 | Lua runtime        | Lua 5.5.1                                                                                 |
 | Lua 5.2+ syntax    | Available: `goto`, `_ENV`, integer division `//`, native bitwise operators `& \| ~ << >>` |
 | Sandboxing         | Global and file-based map scripts: not sandboxed. Embedded map scripts: sandboxed.        |
@@ -540,7 +540,7 @@ function file_exists(path) end
 ### Memory addresses and offsets
 
 | Pointer                          | PC Address                   | CE Address                   | Description                                                                                                                                           |
-|----------------------------------|------------------------------|------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
+| -------------------------------- | ---------------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `gametype_base`                  | `0x6F1C88`                   | `0x68CC48`                   | Gametype struct base (see Gametype Struct).                                                                                                           |
 | `race_globals`                   | `0x87A520`                   | `0x64C1C0`                   | Race global data base (see Race Globals)                                                                                                              |
 | `camera_address`                 | `0x647498`                   | `0x647498`                   | Camera state mode (30400 = First Person, 31952 = Third Person, 30704 = Devcam)                                                                        |
@@ -636,7 +636,7 @@ Chimera uses `clua_version` to warn about API-version mismatches; these warnings
 scripts from running:
 
 | Declared version               | Example (current API: 2.056) | Result                         |
-|--------------------------------|------------------------------|--------------------------------|
+| ------------------------------ | ---------------------------- | ------------------------------ |
 | Same                           | 2.056                        | Runs without a version warning |
 | Lower, same major version      | 2.04                         | Runs without a version warning |
 | Higher                         | 2.06                         | Runs with a warning            |
@@ -656,7 +656,7 @@ The callback names are matched after converting underscores to spaces, so `"map_
 `"map load"` are equivalent.
 
 | Callback name  | When it runs                                                    | Arguments                                                                     | Return value                                 |
-|----------------|-----------------------------------------------------------------|-------------------------------------------------------------------------------|----------------------------------------------|
+| -------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------- | -------------------------------------------- |
 | `command`      | A console command is about to execute                           | `command` string                                                              | `false` to block; `true` or nothing to allow |
 | `frame`        | Each rendered frame                                             | none                                                                          | -                                            |
 | `preframe`     | Before frame processing                                         | none                                                                          | -                                            |
@@ -683,10 +683,10 @@ Draw calls such as `draw_text` belong in the per-frame callbacks (`preframe` or 
 
 ### Sandbox restrictions
 
-Only embedded map scripts are sandboxed in the current build. Sandboxed scripts run with a
-stripped environment. Chimera disables
-`io`, `dofile`, `getfenv`, `load`, `loadfile`, `loadstring`, `require`, `os.execute`, `os.exit`,
-`os.remove`, `os.rename`, and `os.tmpname` before your code runs.
+Only embedded map scripts are sandboxed in the current build. Sandboxed scripts run with a stripped
+environment. Chimera disables `io`, `dofile`, `getfenv`, `load`, `loadfile`, `loadstring`,
+`require`, `os.execute`, `os.exit`, `os.remove`, `os.rename`, and `os.tmpname` before your code
+runs.
 
 Memory write functions (`write_int`, `write_float`, `write_string8`, etc.) are also restricted to
 the address range `0x40000000` to `0x41B00000`. Outside that range, a sandboxed script will raise an
@@ -718,7 +718,7 @@ Chimera populates these Lua globals with information about the current game stat
 environment, and Chimera version. They are not protected from reassignment by script code.
 
 | Variable             | Description                                                                                                     |
-|----------------------|-----------------------------------------------------------------------------------------------------------------|
+| -------------------- | --------------------------------------------------------------------------------------------------------------- |
 | `build`              | Chimera build number (Git commit count).                                                                        |
 | `full_build`         | Chimera version string.                                                                                         |
 | `gametype`           | Current gametype (`"ctf"`, `"slayer"`, `"oddball"`, `"king"`, or `"race"`); `nil` when hosting locally.         |
@@ -731,8 +731,7 @@ environment, and Chimera version. They are not protected from reassignment by sc
 | `server_type`        | `"none"` (single player), `"local"` (hosting), or `"dedicated"` (joined a server).                              |
 
 > [!NOTE] Chimera has no equivalent to SAPP's `halo_type` global and no function that reports which
-> client you are on. See [Probing the Platform](#probing-the-platform) for
-> details on how to do this.
+> client you are on. See [Probing the Platform](#probing-the-platform) for details on how to do this.
 
 #### Server type check
 
@@ -839,7 +838,7 @@ raise an error. `ticks()` returns the current tick count, including progress tow
 ### Console, UI, and scripting functions
 
 | Function                  | Signature                                | Notes                                                                |
-|---------------------------|------------------------------------------|----------------------------------------------------------------------|
+| ------------------------- | ---------------------------------------- | -------------------------------------------------------------------- |
 | `execute_script`          | `execute_script(script)`                 | Runs a Halo console command or Halo script expression (Lisp syntax). |
 | `get_global`              | `get_global(name)`                       | Reads a Halo scripting global. Returns boolean, number, or integer.  |
 | `set_global`              | `set_global(name, value)`                | Writes a Halo scripting global. The value type is validated.         |
@@ -876,7 +875,7 @@ execute_script("(object_teleport (player0) teleport_flag)")
 ### Player and object functions
 
 | Function             | Signature                                                               | Notes                                                                                           |
-|----------------------|-------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------|
+| -------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | `get_player`         | `get_player([index])`                                                   | Returns a player pointer (integer) or `nil`. With no argument, returns the local client player. |
 | `get_dynamic_player` | `get_dynamic_player([index])`                                           | Returns the dynamic object pointer for the local player or the player at the given index.       |
 | `get_object`         | `get_object(id)`                                                        | Returns a dynamic object pointer for an object ID, or `nil`.                                    |
@@ -971,7 +970,7 @@ Signature: `read_*(address)` returns a number; `write_*(address, value)` writes 
 #### Bits and strings
 
 | Function        | Signature                              | Notes                                                 |
-|-----------------|----------------------------------------|-------------------------------------------------------|
+| --------------- | -------------------------------------- | ----------------------------------------------------- |
 | `read_bit`      | `read_bit(address, bit_index)`         | Returns `0` or `1`. `bit_index` must be less than 32. |
 | `write_bit`     | `write_bit(address, bit_index, value)` | `value` may be a boolean or `0`/`1`.                  |
 | `read_string8`  | `read_string8(address)`                | Reads a null-terminated string.                       |
@@ -993,7 +992,7 @@ the script extension; Chimera removes it when building the private data director
 scope error.
 
 | Function           | Signature                              | Returns                                                          |
-|--------------------|----------------------------------------|------------------------------------------------------------------|
+| ------------------ | -------------------------------------- | ---------------------------------------------------------------- |
 | `create_directory` | `create_directory(path)`               | `true` if a directory was created; `false` if none was created   |
 | `remove_directory` | `remove_directory(path)`               | `true` if removed, `false` otherwise                             |
 | `list_directory`   | `list_directory(path)`                 | Table of filenames (directories have a trailing `\`), or `false` |
