@@ -9,22 +9,11 @@ require "tzinfo"
 
 module Chalwk
   CONTENT_DIRS = %w[education guides policies].freeze
-  # A tool is an .html file in any folder, except the ones in TOOLS_SKIP_DIRS and
-  # the files matching TOOLS_SKIP_FILES. It is either a standalone page (no front
-  # matter, copied as it is) or a page that uses one of TOOL_LAYOUTS.
-  #
-  # A tool is listed in the section whose folder it sits in, so education/x.html
-  # appears under Education. Anywhere else it is listed under Web Tools, with a
-  # leading tools/ left out of its folder path.
   TOOLS_DIR = "tools"
   TOOLS_SKIP_DIRS = %w[assets].freeze
-  # Site verification files, such as the one Google Search Console asks for.
   TOOLS_SKIP_FILES = [/\Agoogle[0-9a-f]+\.html\z/i].freeze
   TOOL_LAYOUTS = %w[tool app].freeze
   MARKDOWN_EXTS = %w[.md .markdown].freeze
-
-  # YAML only turns "YYYY-MM-DD HH:MM:SS" into a Time. "YYYY-MM-DD HH:MM" and
-  # quoted values stay strings, which lets us read them as local wall-clock time.
   TIMESTAMP = /\A(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?\z/.freeze
 
   Stamp = Struct.new(:time, :has_time) do
@@ -43,7 +32,6 @@ module Chalwk
     end
   end
 
-  # State for one build. The generator creates it, the render hooks fill it.
   class Build
     attr_reader :site, :search_docs
     attr_accessor :search_page
@@ -61,8 +49,6 @@ module Chalwk
       path.to_s.sub(%r{\A/+}, "").downcase
     end
 
-    # Source path (lowercased, so links survive case differences on Windows)
-    # mapped to the URL that file ends up at, permalink overrides included.
     def link_map
       @link_map ||= begin
         map = {}
@@ -121,14 +107,10 @@ module Chalwk
       CGI.unescapeHTML(text).gsub(/\s+/, " ").strip
     end
 
-    # A page with front matter that uses a tool layout.
     def tool_page?(page)
       page.ext == ".html" && TOOL_LAYOUTS.include?(page.data["layout"])
     end
 
-    # Where a tool is listed. Returns [section, folders inside that section], or
-    # nil for files that are not tools. An index.html is the tool that owns its
-    # folder, so that folder is not a category of its own.
     def tool_placement(relative_path)
       parts = relative_path.sub(%r{\A/+}, "").split("/")
       file = parts.pop
@@ -141,7 +123,6 @@ module Chalwk
       [section, parts]
     end
 
-    # The URL a page gets when its front matter has no permalink.
     def default_permalink(relative_path)
       parts = relative_path.split("/")
       parts[-1] = File.basename(parts[-1], ".*")
@@ -155,10 +136,8 @@ module Chalwk
       tz = zone(site)
       naive = Time.utc(*parts)
       utc = begin
-        # dst: true picks the first occurrence of the repeated hour in April.
         tz.local_to_utc(naive, true)
       rescue TZInfo::PeriodNotFound
-        # The hour skipped when clocks go forward in September does not exist.
         tz.local_to_utc(naive + 3600, true)
       end
       Stamp.new(tz.to_local(utc), has_time)
@@ -167,20 +146,11 @@ module Chalwk
     end
   end
 
-  # Kramdown leaves bare URLs as plain text, even with GFM input. This runs
-  # after conversion and wraps every http(s) URL found in plain text, in or out
-  # of a table cell. Text inside links, code, and pre blocks is left alone, and
-  # tag attributes are never touched because only the text between tags is read.
   module Autolink
     MARKUP = /(<!--.*?-->|<[^>]*>)/m.freeze
     OPENING = %r{\A<([a-z][a-z0-9]*)\b}i.freeze
     CLOSING = %r{\A</([a-z][a-z0-9]*)}i.freeze
     SKIP = %w[a code pre kbd script style textarea].freeze
-
-    # Kramdown has already escaped the text, so a literal & only appears as
-    # &amp;. Any other & starts an entity such as &quot;. Curly quotes are
-    # written out as characters, so they end a URL too, which keeps a quoted
-    # URL from swallowing its closing quote.
     URL = %r{\bhttps?://(?:&amp;|[^\s<>"&\u2018\u2019\u201C\u201D])+}i.freeze
     TRAILING = /(?:[.,:!?'*]|(?<!&amp);)+\z/.freeze
 
@@ -212,8 +182,6 @@ module Chalwk
         end
       end
 
-      # Sentence punctuation and an unmatched closing bracket after a URL belong
-      # to the sentence, not the link.
       def trim(url)
         loop do
           shorter = url.sub(TRAILING, "")
@@ -226,22 +194,23 @@ module Chalwk
     end
   end
 
-  # Rewrites relative links in converted page content. A link is resolved
-  # against the folder of the SOURCE file and replaced with the URL of the file
-  # it points to, so permalink overrides never break it:
-  #
-  #   [halo](../guides/halo.md)  becomes  /guides/halo/halo/
   module Links
     TAG = /<(?:a|img|source|video|audio|track)\b[^>]*>/i.freeze
     ATTRIBUTE = /(\s)(href|src|poster)=(["'])(.*?)\3/m.freeze
     SCHEME = /\A[a-z][a-z0-9+.\-]*:/i.freeze
+    SCRIPT = /<script\b[^>]*>.*?<\/script\s*>/im.freeze
 
     class << self
-      # Only real tags are matched. Code samples are HTML-escaped by this point,
-      # so an href inside a code block is never touched.
       def rewrite(page, html)
         dir = File.dirname(page.relative_path)
-        html.gsub(TAG) do |tag|
+        scripts = []
+
+        html = html.gsub(SCRIPT) do |script|
+          scripts << script
+          "\x00SCRIPT#{scripts.length - 1}\x00"
+        end
+
+        html = html.gsub(TAG) do |tag|
           tag = tag.gsub(ATTRIBUTE) do |attribute|
             match = Regexp.last_match
             target = resolve(page, dir, match[4])
@@ -249,6 +218,8 @@ module Chalwk
           end
           lazy_image(tag)
         end
+
+        html.gsub(/\x00SCRIPT(\d+)\x00/) { scripts[Regexp.last_match(1).to_i] }
       end
 
       private
@@ -274,7 +245,6 @@ module Chalwk
         nil
       end
 
-      # A link may name the file, the file without .md, or a folder with an index.
       def candidates(target)
         folder = target == "." ? "" : "#{target}/"
         [target, "#{target}.md", "#{folder}index.md", "#{folder}index.html"].map(&:downcase)
@@ -289,13 +259,10 @@ module Chalwk
     end
   end
 
-  # Collects plain text from every converted entry and writes it to
-  # assets/search-index.json. The browser searches that file directly.
   module Search
     HEADING = %r{<h([23])\b[^>]*\bid="([^"]+)"[^>]*>(.*?)</h\1>}m.freeze
 
     class << self
-      # h2 and h3 headings with their ids, for the "On this page" list and the index.
       def headings(html)
         html.scan(HEADING).map do |level, id, inner|
           { "level" => level.to_i, "id" => id, "text" => Chalwk.plain_text(inner) }
@@ -330,17 +297,12 @@ module Chalwk
     end
   end
 
-  # Jekyll hands the layout a snapshot of `page` taken before the content is
-  # converted, so data added during conversion is not visible there. The layout
-  # reads headings from the converted `content` instead.
   module Filters
     def toc_headings(html)
       Chalwk::Search.headings(html.to_s)
     end
   end
 
-  # Classifies content by folder, parses dates in the site time zone, and
-  # builds site.data.catalog, which the landing pages and the home page read.
   class Catalog < Jekyll::Generator
     safe true
     priority :highest
@@ -360,11 +322,9 @@ module Chalwk
       end
 
       entries = pairs.map(&:last)
-      # Tools join the entries of the section they sit in. Standalone tools have no
-      # dates, so they are listed but never counted as recently updated.
       by_section = (entries + discover_tools(site, build)).group_by { |e| e["section"] }
-      guides = newest(by_section["guides"])
       education = by_title(by_section["education"])
+      guides = by_title(by_section["guides"])
       policies = by_title(by_section["policies"])
       tools = by_title(by_section["tools"])
 
@@ -373,16 +333,16 @@ module Chalwk
       limit = site.config.dig("catalog", "recent_count") || 8
       site.data["catalog"] = {
         "counts" => {
-          "guides" => guides.size, "education" => education.size,
-          "tools" => tools.size, "policies" => policies.size
+          "education" => education.size, "guides" => guides.size,
+          "policies" => policies.size, "tools" => tools.size
         },
         "recent" => entries.select { |e| e["ts"].positive? }
                            .sort_by { |e| [-e["ts"], e["title"].downcase] }.first(limit),
         "landing" => {
-          "guides" => blocks([[nil, "guides", "guides", guides]]),
           "education" => blocks([[nil, "education", "education", education]]),
-          "tools" => blocks([[nil, "tools", "tools", tools]]),
-          "policies" => blocks([[nil, "policies", "policies", policies]])
+          "guides" => blocks([[nil, "guides", "guides", guides]]),
+          "policies" => blocks([[nil, "policies", "policies", policies]]),
+          "tools" => blocks([[nil, "tools", "tools", tools]])
         }
       }
 
@@ -405,8 +365,6 @@ module Chalwk
       end
     end
 
-    # Markdown entries live in a content folder. Tool pages (see Chalwk.tool_page?)
-    # can sit anywhere. Both are filed under the section whose folder they are in.
     def placement(page)
       rel = page.relative_path
       if MARKDOWN_EXTS.include?(page.ext)
@@ -428,22 +386,19 @@ module Chalwk
       section, category = found
       tool = Chalwk.tool_page?(page)
       data = page.data
-      # A tool's dates are optional: a utility has no reason to show them.
       required = tool ? %w[title description permalink] : %w[title description created updated permalink]
       missing = required.select { |k| data[k].to_s.strip.empty? }
       Jekyll.logger.warn("Front matter:", "#{rel} is missing #{missing.join(', ')}") unless missing.empty?
 
       data["title"] = Chalwk.humanize(File.basename(rel, ".*")) if data["title"].to_s.strip.empty?
       data["description"] = data["description"].to_s
-      # Set before anything reads page.url, which Jekyll memoizes.
       data["permalink"] = Chalwk.default_permalink(rel) if data["permalink"].to_s.strip.empty?
-      # Tool pages are plain HTML and JavaScript, where {{ and {% are common.
       data["render_with_liquid"] = false if tool && data["render_with_liquid"] != true
 
       category_path = category.join("/")
       category_title = category.map { |c| Chalwk.humanize(c) }.join(" / ")
       section_title = @titles.fetch(section, Chalwk.humanize(section))
-      key = section == "health" ? "notes" : section
+      key = section
 
       crumbs = [{ "title" => section_title, "url" => @urls[section].to_s }]
       category.each_with_index do |name, i|
@@ -493,16 +448,11 @@ module Chalwk
       end
     end
 
-    # spec: [[block title or nil, id prefix, section id, entries], ...]
-    # Each block is the root of a folder tree: { title, folders, entries, count }.
     def blocks(spec)
       spec.reject { |_, _, _, list| list.empty? }
           .map { |title, key, section, list| tree(list, key, section).merge("title" => title) }
     end
 
-    # Nests entries by their folder path. A folder's id is the prefix plus the slug
-    # of its full path, which is what the breadcrumb links point at. Entries keep
-    # the order they arrive in, folders sort by name.
     def tree(list, key, section)
       root = { "folders" => [], "entries" => [], "count" => list.size }
       folders = {}
@@ -531,10 +481,6 @@ module Chalwk
       node["folders"].each { |f| sort_folders(f) }
     end
 
-    # Standalone tools carry no front matter, which is why Jekyll copies them as
-    # static files and why they can be found here. Their title and description
-    # come from the HTML itself. Tool pages that use a layout have front matter, so
-    # they are found as pages instead (see build_entry).
     def discover_tools(site, build)
       site.static_files.filter_map do |file|
         rel = file.relative_path.sub(%r{\A/+}, "")
@@ -567,8 +513,6 @@ module Chalwk
       end
     end
 
-    # The body is filled in at :site, :post_render, once every page has been
-    # converted. layout none and no Liquid keep Jekyll from touching it.
     def add_search_page(site, build)
       page = Jekyll::PageWithoutAFile.new(site, site.source, "assets", "search-index.json")
       page.content = ""
@@ -582,13 +526,10 @@ end
 
 Liquid::Template.register_filter(Chalwk::Filters)
 
-# post_convert runs after Markdown becomes HTML and before the layout is applied,
-# so only the content is rewritten, never the theme markup.
 Jekyll::Hooks.register :pages, :post_convert do |page|
   next unless Chalwk.build
 
   html = page.content
-  # Bare URLs are linked first so Links.rewrite sees them as ordinary absolute hrefs.
   html = Chalwk::Autolink.rewrite(html) if Chalwk::MARKDOWN_EXTS.include?(page.ext)
   page.content = Chalwk::Links.rewrite(page, html)
   Chalwk::Search.collect(page) if page.data["indexed"]

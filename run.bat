@@ -6,7 +6,7 @@ call bundle exec jekyll clean || exit /b
 
 echo Starting Jekyll server on 127.0.0.1:4000 with live reload...
 
-start cmd /k "cd /d "%~dp0" && bundle exec jekyll serve --livereload --host 127.0.0.1 --trace --baseurl="
+start "Jekyll Server" cmd /k "cd /d "%~dp0" && bundle exec jekyll serve --livereload --host 127.0.0.1 --trace"
 
 echo Waiting for server to start...
 set "PORT=4000"
