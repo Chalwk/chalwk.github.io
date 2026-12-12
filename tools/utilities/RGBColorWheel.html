@@ -162,40 +162,62 @@ permalink: /tools/utilities/RGBColorWheel.html
         font-size: .875rem;
     }
 
-    .canvas-wrap {
-        position: relative;
-        width: 360px;
-        height: 360px;
-        border-radius: 50%;
-        overflow: hidden;
-        box-shadow: var(--shadow-lg);
+    .btn:disabled {
+        opacity: .5;
+        cursor: not-allowed;
+    }
+
+    .wheel-wrap {
+        width: min(360px, 100%);
+        aspect-ratio: 1 / 1;
         margin: 0 auto;
     }
 
-    canvas {
+    .wheel {
+        position: relative;
         width: 100%;
         height: 100%;
         border-radius: 50%;
+        background:
+            radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0)),
+            conic-gradient(from 90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+        box-shadow: var(--shadow-lg);
         cursor: crosshair;
-        display: block;
-        background: transparent;
+        touch-action: none;
+        -webkit-user-select: none;
+        user-select: none;
+    }
+
+    .wheel-shade {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: #000;
+        opacity: 0;
+        pointer-events: none;
     }
 
     .picker {
         position: absolute;
-        width: 20px;
-        height: 20px;
+        left: 50%;
+        top: 50%;
+        width: 22px;
+        height: 22px;
+        border: 3px solid #fff;
         border-radius: 50%;
-        border: 3px solid white;
+        background: var(--picked, #fff);
+        box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.6), 0 3px 10px rgba(0, 0, 0, 0.35);
         transform: translate(-50%, -50%);
-        box-shadow: 0 0 0 2px var(--accent), 0 4px 12px rgba(0, 0, 0, 0.3);
         pointer-events: none;
-        background: rgba(255, 255, 255, 0.1);
-        z-index: 10;
-        display: none;
+    }
+
+    .wheel-hint {
+        margin: .9rem 0 0;
+        text-align: center;
     }
 
     .mode-btn {
+        position: relative;
         background: var(--code);
         border: 1px solid var(--line);
         border-radius: var(--radius);
@@ -215,7 +237,18 @@ permalink: /tools/utilities/RGBColorWheel.html
     }
 
     .mode-btn input {
-        display: none;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    .mode-btn:focus-within {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
     }
 
     .mode-btn.active {
@@ -238,38 +271,63 @@ permalink: /tools/utilities/RGBColorWheel.html
         font-family: var(--mono);
     }
 
+    .brightness-row {
+        margin: 1.25rem 0 0;
+    }
+
+    .brightness-row label {
+        font-family: var(--sans);
+    }
+
     .range {
         flex: 1;
     }
 
     .range input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        display: block;
         width: 100%;
-        height: 8px;
-        border-radius: 4px;
-        background: var(--code);
-        outline: none;
-        accent-color: var(--accent);
+        height: 22px;
+        margin: 0;
+        background: transparent;
+        cursor: pointer;
+    }
+
+    .range input[type="range"]::-webkit-slider-runnable-track {
+        height: 10px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--track, var(--code));
+    }
+
+    .range input[type="range"]::-moz-range-track {
+        height: 10px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--track, var(--code));
     }
 
     .range input[type="range"]::-webkit-slider-thumb {
         -webkit-appearance: none;
         width: 20px;
         height: 20px;
+        margin-top: -6px;
         border-radius: 50%;
-        background: var(--accent);
+        background: #fff;
         cursor: pointer;
-        border: 2px solid white;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        border: 2px solid var(--accent);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
     }
 
     .range input[type="range"]::-moz-range-thumb {
-        width: 20px;
-        height: 20px;
+        width: 16px;
+        height: 16px;
         border-radius: 50%;
-        background: var(--accent);
+        background: #fff;
         cursor: pointer;
-        border: 2px solid white;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        border: 2px solid var(--accent);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
     }
 
     .swatch-grid {
@@ -279,8 +337,15 @@ permalink: /tools/utilities/RGBColorWheel.html
         margin-bottom: 1.5rem;
     }
 
-    .swatch-grid .sw {
+    .sw-item {
+        position: relative;
         aspect-ratio: 1;
+    }
+
+    .swatch-grid .sw {
+        width: 100%;
+        height: 100%;
+        padding: 0;
         border-radius: var(--radius);
         cursor: pointer;
         border: 2px solid var(--line);
@@ -301,6 +366,25 @@ permalink: /tools/utilities/RGBColorWheel.html
         position: absolute;
         inset: 0;
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .sw-remove {
+        position: absolute;
+        right: 4px;
+        top: 4px;
+        padding: 1px 6px;
+        border: 0;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.35);
+        color: #fff;
+        font: inherit;
+        font-size: .8rem;
+        line-height: 1.3;
+        cursor: pointer;
+    }
+
+    .sw-remove:hover {
+        background: rgba(0, 0, 0, 0.6);
     }
 
     .app-grid {
@@ -348,7 +432,7 @@ permalink: /tools/utilities/RGBColorWheel.html
 
     .wheel-area {
         flex: 1;
-        min-width: 300px;
+        min-width: min(300px, 100%);
     }
 
     .preview-section {
@@ -357,6 +441,12 @@ permalink: /tools/utilities/RGBColorWheel.html
         align-items: center;
         gap: 1.5rem;
         flex-wrap: wrap;
+    }
+
+    .preview {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
     }
 
     .preview-swatch {
@@ -387,7 +477,7 @@ permalink: /tools/utilities/RGBColorWheel.html
 
     .controls-container {
         flex: 1;
-        min-width: 300px;
+        min-width: min(300px, 100%);
     }
 
     .sliders-container {
@@ -402,13 +492,8 @@ permalink: /tools/utilities/RGBColorWheel.html
     }
 
     .input-label {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-    }
-
-    .input-label span {
+        display: block;
+        margin-bottom: .5rem;
         font-weight: 500;
         color: var(--ink);
     }
@@ -441,13 +526,47 @@ permalink: /tools/utilities/RGBColorWheel.html
     }
 
     .readouts {
+        display: flex;
+        flex-direction: column;
+        gap: .15rem;
         background: var(--code);
         border: 1px solid var(--line);
         border-radius: var(--radius);
-        padding: 1rem;
-        font-family: var(--mono);
-        font-size: 0.9rem;
+        padding: .5rem;
         color: var(--ink);
+    }
+
+    .readout {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        width: 100%;
+        padding: .4rem .6rem;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        font-family: var(--mono);
+        font-size: .9rem;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .readout:hover {
+        background: var(--field);
+    }
+
+    .readout-name {
+        min-width: 3.5rem;
+        font-weight: 700;
+    }
+
+    .readout-action {
+        margin-left: auto;
+        color: var(--muted);
+        font-family: var(--sans);
+        font-size: .75rem;
     }
 
     .actions-container {
@@ -470,12 +589,12 @@ permalink: /tools/utilities/RGBColorWheel.html
         flex-wrap: wrap;
     }
 
-    @media (max-width: 768px) {
-        .canvas-wrap {
-            width: 300px;
-            height: 300px;
-        }
+    .palette-status {
+        min-height: 1.5em;
+        margin: 1rem 0 0;
+    }
 
+    @media (max-width: 768px) {
         .color-wheel-layout {
             flex-direction: column;
         }
@@ -486,11 +605,6 @@ permalink: /tools/utilities/RGBColorWheel.html
     }
 
     @media (max-width: 480px) {
-        .canvas-wrap {
-            width: 250px;
-            height: 250px;
-        }
-
         .swatch-grid {
             grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
         }
@@ -519,17 +633,34 @@ permalink: /tools/utilities/RGBColorWheel.html
 
         <div class="color-wheel-layout">
             <div class="wheel-area">
-                <div class="canvas-wrap">
-                    <canvas aria-label="Color wheel" height="360" id="colorWheel" width="360"></canvas>
-                    <div aria-hidden="true" class="picker" id="picker"></div>
+                <div class="wheel-wrap">
+                    <div aria-label="Color wheel. Left and right arrows change hue, up and down arrows change saturation."
+                        aria-valuemax="360" aria-valuemin="0" aria-valuenow="0" class="wheel" id="wheel" role="slider"
+                        tabindex="0">
+                        <div aria-hidden="true" class="wheel-shade" id="wheelShade"></div>
+                        <div aria-hidden="true" class="picker" id="picker"></div>
+                    </div>
+                </div>
+
+                <p class="muted small wheel-hint">
+                    Drag on the wheel, or focus it and use the arrow keys (hold Shift for bigger steps).
+                </p>
+
+                <div class="slider-row brightness-row">
+                    <label for="brightness">Brightness</label>
+                    <div class="range">
+                        <input id="brightness" max="100" min="0" type="range" value="100" />
+                    </div>
+                    <div class="small-info" id="brightnessVal" style="min-width:42px; font-family:var(--mono);">100
+                    </div>
                 </div>
 
                 <div class="preview-section">
                     <div class="preview">
                         <div class="swatch preview-swatch" id="preview-swatch"></div>
                         <div class="swatch-info">
-                            <div class="hex hex-display" id="hex">#ff0000</div>
-                            <div class="small-info" id="rgb">rgb(255, 0, 0)</div>
+                            <div class="hex hex-display" id="hex">#ffffff</div>
+                            <div class="small-info" id="rgb">rgb(255, 255, 255)</div>
                         </div>
                     </div>
 
@@ -549,22 +680,29 @@ permalink: /tools/utilities/RGBColorWheel.html
                 <div class="inputs inputs-container">
                     <label class="input-label" for="hexInput">Hex</label>
                     <div class="input-group">
-                        <input class="hex-input" id="hexInput" maxlength="9" type="text" />
-                        <button class="btn btn-secondary" id="copyHex">Copy</button>
+                        <input autocomplete="off" class="hex-input" id="hexInput" maxlength="7" spellcheck="false"
+                            type="text" />
+                        <button class="btn btn-secondary" id="copyHex" type="button">Copy</button>
                     </div>
                 </div>
 
-                <div class="values readouts" id="readouts">
-                </div>
+                <div aria-label="Color values. Select a row to copy it." class="values readouts" id="readouts"
+                    role="group"></div>
             </div>
         </div>
 
         <div class="actions actions-container">
-            <button class="btn btn-primary" id="saveSwatch">
+            <button class="btn btn-primary" id="saveSwatch" type="button">
                 <i class="fas fa-save"></i> Save to Palette
             </button>
-            <button class="btn btn-secondary" id="randomize">
+            <button class="btn btn-secondary" id="randomize" type="button">
                 <i class="fas fa-random"></i> Randomize
+            </button>
+            <button class="btn btn-secondary" id="reset" type="button">
+                <i class="fas fa-undo"></i> Reset
+            </button>
+            <button class="btn btn-secondary" hidden id="eyedropper" type="button">
+                <i class="fas fa-eye-dropper"></i> Pick from screen
             </button>
         </div>
     </section>
@@ -581,618 +719,522 @@ permalink: /tools/utilities/RGBColorWheel.html
         <div class="swatch-grid" id="userSwatches"></div>
 
         <div class="palette-actions">
-            <button class="btn btn-secondary" id="clearPalette">
+            <button class="btn btn-secondary" id="clearPalette" type="button">
                 <i class="fas fa-trash"></i> Clear
             </button>
-            <button class="btn btn-primary" id="exportPalette">
+            <button class="btn btn-primary" id="exportPalette" type="button">
                 <i class="fas fa-download"></i> Export JSON
             </button>
         </div>
+
+        <p aria-live="polite" class="muted small palette-status" id="paletteStatus"></p>
     </section>
+</div>
 
-    <script>
-        (() => {
-            function clamp(v, a = 0, b = 1) {
-                return Math.min(b, Math.max(a, v));
-            }
+<script>
+    (() => {
+        'use strict';
 
-            function rgbToHsv(r, g, b) {
-                r /= 255;
-                g /= 255;
-                b /= 255;
-                const max = Math.max(r, g, b), min = Math.min(r, g, b);
-                const d = max - min;
-                let h;
-                if (d === 0) h = 0;
-                else if (max === r) h = ((g - b) / d) % 6;
+        const $ = id => document.getElementById(id);
+        const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+        function hsvToRgb(h, s, v) {
+            const f = n => {
+                const k = (n + h / 60) % 6;
+                return v - v * s * Math.max(0, Math.min(k, 4 - k, 1));
+            };
+            return { r: f(5) * 255, g: f(3) * 255, b: f(1) * 255 };
+        }
+
+        function rgbToHsv(r, g, b) {
+            r /= 255; g /= 255; b /= 255;
+            const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+            let h = 0;
+            if (d) {
+                if (max === r) h = ((g - b) / d) % 6;
                 else if (max === g) h = (b - r) / d + 2;
                 else h = (r - g) / d + 4;
-                h = Math.round(60 * h);
+                h *= 60;
                 if (h < 0) h += 360;
-                const s = max === 0 ? 0 : d / max;
-                return { h, s: +(s * 100).toFixed(2), v: +(max * 100).toFixed(2) };
             }
+            return { h, s: max === 0 ? 0 : d / max, v: max };
+        }
 
-            function hsvToRgb(h, s, v) {
-                s /= 100;
-                v /= 100;
-                const c = v * s;
-                const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
-                const m = v - c;
-                let r1 = 0, g1 = 0, b1 = 0;
-                if (h >= 0 && h < 60) [r1, g1, b1] = [c, x, 0];
-                else if (h < 120) [r1, g1, b1] = [x, c, 0];
-                else if (h < 180) [r1, g1, b1] = [0, c, x];
-                else if (h < 240) [r1, g1, b1] = [0, x, c];
-                else if (h < 300) [r1, g1, b1] = [x, 0, c];
-                else[r1, g1, b1] = [c, 0, x];
-                return {
-                    r: Math.round((r1 + m) * 255),
-                    g: Math.round((g1 + m) * 255),
-                    b: Math.round((b1 + m) * 255)
-                };
-            }
+        function hsvToHsl(h, s, v) {
+            const l = v * (1 - s / 2);
+            return { h, s: (l === 0 || l === 1) ? 0 : (v - l) / Math.min(l, 1 - l), l };
+        }
 
-            function rgbToHsl(r, g, b) {
-                r /= 255;
-                g /= 255;
-                b /= 255;
-                const max = Math.max(r, g, b), min = Math.min(r, g, b);
-                let h = 0, s = 0;
-                const l = (max + min) / 2;
-                if (max !== min) {
-                    const d = max - min;
-                    s = d / (1 - Math.abs(2 * l - 1));
-                    if (max === r) h = ((g - b) / d) % 6;
-                    else if (max === g) h = (b - r) / d + 2;
-                    else h = (r - g) / d + 4;
-                    h = Math.round(60 * h);
-                    if (h < 0) h += 360;
-                }
-                return { h, s: +(s * 100).toFixed(2), l: +(l * 100).toFixed(2) };
-            }
+        function hslToHsv(h, s, l) {
+            const v = l + s * Math.min(l, 1 - l);
+            return { h, s: v === 0 ? 0 : 2 * (1 - l / v), v };
+        }
 
-            function hslToRgb(h, s, l) {
-                s /= 100;
-                l /= 100;
-                const c = (1 - Math.abs(2 * l - 1)) * s;
-                const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
-                const m = l - c / 2;
-                let r1 = 0, g1 = 0, b1 = 0;
-                if (h >= 0 && h < 60) [r1, g1, b1] = [c, x, 0];
-                else if (h < 120) [r1, g1, b1] = [x, c, 0];
-                else if (h < 180) [r1, g1, b1] = [0, c, x];
-                else if (h < 240) [r1, g1, b1] = [0, x, c];
-                else if (h < 300) [r1, g1, b1] = [x, 0, c];
-                else[r1, g1, b1] = [c, 0, x];
-                return { r: Math.round((r1 + m) * 255), g: Math.round((g1 + m) * 255), b: Math.round((b1 + m) * 255) };
-            }
+        const hslToRgb = (h, s, l) => { const c = hslToHsv(h, s, l); return hsvToRgb(c.h, c.s, c.v); };
 
-            function rgbToCmyk(r, g, b) {
-                if (r === 0 && g === 0 && b === 0) return { c: 0, m: 0, y: 0, k: 100 };
-                const rd = r / 255, gd = g / 255, bd = b / 255;
-                const k = 1 - Math.max(rd, gd, bd);
-                const c = (1 - rd - k) / (1 - k);
-                const m = (1 - gd - k) / (1 - k);
-                const y = (1 - bd - k) / (1 - k);
-                return {
-                    c: Math.round(c * 100),
-                    m: Math.round(m * 100),
-                    y: Math.round(y * 100),
-                    k: Math.round(k * 100)
-                };
-            }
-
-            function cmykToRgb(c, m, y, k) {
-                c /= 100;
-                m /= 100;
-                y /= 100;
-                k /= 100;
-                const r = Math.round(255 * (1 - c) * (1 - k));
-                const g = Math.round(255 * (1 - m) * (1 - k));
-                const b = Math.round(255 * (1 - y) * (1 - k));
-                return { r, g, b };
-            }
-
-            function rgbToHex(r, g, b) {
-                return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
-            }
-
-            function hexToRgb(hex) {
-                hex = hex.replace('#', '').trim();
-                if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
-                if (!/^[0-9a-fA-F]{6}$/.test(hex)) return null;
-                return {
-                    r: parseInt(hex.slice(0, 2), 16),
-                    g: parseInt(hex.slice(2, 4), 16),
-                    b: parseInt(hex.slice(4, 6), 16)
-                };
-            }
-
-            const canvas = document.getElementById('colorWheel');
-            const ctx = canvas.getContext('2d', { alpha: false });
-            const picker = document.getElementById('picker');
-            const preview = document.getElementById('preview-swatch');
-            const hexEl = document.getElementById('hex');
-            const hexInput = document.getElementById('hexInput');
-            const copyHex = document.getElementById('copyHex');
-            const slidersContainer = document.getElementById('sliders');
-            const readouts = document.getElementById('readouts');
-            const presetSwatches = document.getElementById('presetSwatches');
-            const userSwatches = document.getElementById('userSwatches');
-            const saveSwatchBtn = document.getElementById('saveSwatch');
-            const randomizeBtn = document.getElementById('randomize');
-            const clearPaletteBtn = document.getElementById('clearPalette');
-            const exportPaletteBtn = document.getElementById('exportPalette');
-
-            let mode = 'rgb';
-            let current = { r: 255, g: 0, b: 0, a: 1 };
-            let userPalette = [];
-
-            const presets = [
-                '#ff3b30', '#ff9500', '#ffcc00', '#34c759', '#5ac8fa', '#007aff',
-                '#5856d6', '#ff2d55', '#8e8e93', '#1c1c1e', '#ffffff', '#000000',
-                '#ff6b6b', '#ffd93d', '#7bed9f', '#70a1ff', '#5352ed', '#3ae374'
-            ];
-
-            function makeSwatches(container, list, isUser = false) {
-                container.innerHTML = '';
-                list.forEach((hex, i) => {
-                    const el = document.createElement('div');
-                    el.className = 'sw';
-                    el.style.background = hex;
-                    el.title = hex;
-                    el.dataset.hex = hex;
-                    el.addEventListener('click', () => {
-                        const rgb = hexToRgb(hex);
-                        if (!rgb) return;
-                        setColor(rgb.r, rgb.g, rgb.b);
-                    });
-                    if (isUser) {
-                        const rem = document.createElement('button');
-                        rem.textContent = 'x';
-                        rem.style.position = 'absolute';
-                        rem.style.right = '6px';
-                        rem.style.top = '6px';
-                        rem.style.background = 'rgba(0,0,0,0.2)';
-                        rem.style.border = 'none';
-                        rem.style.color = 'white';
-                        rem.style.borderRadius = '6px';
-                        rem.style.padding = '2px 6px';
-                        rem.style.cursor = 'pointer';
-                        rem.title = 'Remove';
-                        rem.addEventListener('click', (e) => {
-                            e.stopPropagation();
-                            userPalette.splice(i, 1);
-                            saveUserPalette();
-                            makeSwatches(userSwatches, userPalette, true);
-                        });
-                        el.appendChild(rem);
-                    }
-                    container.appendChild(el);
-                });
-            }
-
-            function saveUserPalette() {
-                try {
-                    localStorage.setItem('pretty_picker_palette', JSON.stringify(userPalette));
-                } catch (e) {
-                }
-            }
-
-            function loadUserPalette() {
-                try {
-                    const s = localStorage.getItem('pretty_picker_palette');
-                    if (s) userPalette = JSON.parse(s);
-                } catch (e) {
-                }
-            }
-
-            function drawWheel() {
-                const dpr = window.devicePixelRatio || 1;
-                const w = canvas.clientWidth;
-                const h = canvas.clientHeight;
-
-                canvas.width = w * dpr;
-                canvas.height = h * dpr;
-                ctx.scale(dpr, dpr);
-
-                const cx = w / 2, cy = h / 2, r = Math.min(w, h) / 2;
-
-                ctx.clearRect(0, 0, w, h);
-
-                const hueG = ctx.createConicGradient(0, cx, cy);
-                for (let i = 0; i <= 360; i += 30) {
-                    hueG.addColorStop(i / 360, `hsl(${i}, 100%, 50%)`);
-                }
-
-                ctx.beginPath();
-                ctx.arc(cx, cy, r, 0, Math.PI * 2);
-                ctx.closePath();
-                ctx.fillStyle = hueG;
-                ctx.fill();
-
-                const satGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-                satGrad.addColorStop(0, 'rgba(255,255,255,1)');
-                satGrad.addColorStop(1, 'rgba(255,255,255,0)');
-                ctx.fillStyle = satGrad;
-                ctx.beginPath();
-                ctx.arc(cx, cy, r, 0, Math.PI * 2);
-                ctx.closePath();
-                ctx.fill();
-
-                const valGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-                valGrad.addColorStop(0, 'rgba(0,0,0,0)');
-                valGrad.addColorStop(1, 'rgba(0,0,0,1)');
-                ctx.fillStyle = valGrad;
-                ctx.beginPath();
-                ctx.arc(cx, cy, r, 0, Math.PI * 2);
-                ctx.closePath();
-                ctx.fill();
-
-                ctx.setTransform(1, 0, 0, 1, 0, 0);
-            }
-
-            function getCanvasColor(clientX, clientY) {
-                const rect = canvas.getBoundingClientRect();
-                const x = clientX - rect.left;
-                const y = clientY - rect.top;
-                const cx = rect.width / 2, cy = rect.height / 2;
-                const dx = x - cx, dy = y - cy;
-                const d = Math.sqrt(dx * dx + dy * dy);
-                const r = Math.min(cx, cy);
-                if (d > r) return null;
-
-                const dpr = window.devicePixelRatio || 1;
-                try {
-                    const px = Math.floor(x * dpr);
-                    const py = Math.floor(y * dpr);
-                    const data = ctx.getImageData(px, py, 1, 1).data;
-                    return { r: data[0], g: data[1], b: data[2], a: data[3] / 255 };
-                } catch (e) {
-                    const angle = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360;
-                    const sat = clamp(d / r, 0, 1);
-                    const rgb = hsvToRgb(angle, sat * 100, 100);
-                    return { r: rgb.r, g: rgb.g, b: rgb.b, a: 1 };
-                }
-            }
-
-            function updateUI() {
-                const { r, g, b } = current;
-                preview.style.background = `rgb(${r}, ${g}, ${b})`;
-                const hex = rgbToHex(r, g, b);
-                hexEl.textContent = hex;
-                hexInput.value = hex;
-                document.getElementById('rgb').textContent = `rgb(${r}, ${g}, ${b})`;
-
-                const hsv = rgbToHsv(r, g, b);
-                const hsl = rgbToHsl(r, g, b);
-                const cmyk = rgbToCmyk(r, g, b);
-
-                readouts.innerHTML = `
-        <div style="margin-bottom: 0.5rem;"><strong>HEX:</strong> ${hex}</div>
-        <div style="margin-bottom: 0.5rem;"><strong>RGB:</strong> ${r}, ${g}, ${b}</div>
-        <div style="margin-bottom: 0.5rem;"><strong>HSL:</strong> ${hsl.h}°, ${hsl.s}%, ${hsl.l}%</div>
-        <div style="margin-bottom: 0.5rem;"><strong>HSV:</strong> ${hsv.h}°, ${hsv.s}%, ${hsv.v}%</div>
-        <div><strong>CMYK:</strong> ${cmyk.c}%, ${cmyk.m}%, ${cmyk.y}%, ${cmyk.k}%</div>
-    `;
-
-                updateSliderValues();
-            }
-
-            function updateSliderValues() {
-                if (Object.keys(sliderElements).length === 0) return;
-
-                const rgb = { r: current.r, g: current.g, b: current.b };
-                const hsv = rgbToHsv(rgb.r, rgb.g, rgb.b);
-                const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
-                const cmyk = rgbToCmyk(rgb.r, rgb.g, rgb.b);
-
-                const valuesMap = {
-                    r: rgb.r, g: rgb.g, b: rgb.b,
-                    h: mode === 'hsl' ? hsl.h : hsv.h,
-                    s: mode === 'hsl' ? hsl.s : hsv.s,
-                    v: hsv.v,
-                    l: hsl.l,
-                    c: cmyk.c, m: cmyk.m, y: cmyk.y, k: cmyk.k
-                };
-
-                Object.keys(sliderElements).forEach(id => {
-                    if (valuesMap[id] !== undefined) {
-                        sliderElements[id].input.value = valuesMap[id];
-                        sliderElements[id].valueDisplay.textContent = Math.round(valuesMap[id]);
-                    }
-                });
-            }
-
-            function setColor(r, g, b) {
-                current.r = clamp(Math.round(r), 0, 255);
-                current.g = clamp(Math.round(g), 0, 255);
-                current.b = clamp(Math.round(b), 0, 255);
-                updateUI();
-            }
-
-            const sliderDefinitions = {
-                rgb: [
-                    { id: 'r', label: 'R', min: 0, max: 255 },
-                    { id: 'g', label: 'G', min: 0, max: 255 },
-                    { id: 'b', label: 'B', min: 0, max: 255 }
-                ],
-                hsv: [
-                    { id: 'h', label: 'H', min: 0, max: 360 },
-                    { id: 's', label: 'S', min: 0, max: 100 },
-                    { id: 'v', label: 'V', min: 0, max: 100 }
-                ],
-                hsl: [
-                    { id: 'h', label: 'H', min: 0, max: 360 },
-                    { id: 's', label: 'S', min: 0, max: 100 },
-                    { id: 'l', label: 'L', min: 0, max: 100 }
-                ],
-                cmyk: [
-                    { id: 'c', label: 'C', min: 0, max: 100 },
-                    { id: 'm', label: 'M', min: 0, max: 100 },
-                    { id: 'y', label: 'Y', min: 0, max: 100 },
-                    { id: 'k', label: 'K', min: 0, max: 100 }
-                ]
+        function rgbToCmyk(r, g, b) {
+            const k = 1 - Math.max(r, g, b) / 255;
+            if (k >= 1) return { c: 0, m: 0, y: 0, k: 1 };
+            return {
+                c: (1 - r / 255 - k) / (1 - k),
+                m: (1 - g / 255 - k) / (1 - k),
+                y: (1 - b / 255 - k) / (1 - k),
+                k
             };
+        }
 
-            let sliderElements = {};
+        function cmykToRgb(c, m, y, k) {
+            return { r: 255 * (1 - c) * (1 - k), g: 255 * (1 - m) * (1 - k), b: 255 * (1 - y) * (1 - k) };
+        }
 
-            function renderSliders() {
-                const defs = sliderDefinitions[mode];
-                slidersContainer.innerHTML = '';
-                sliderElements = {};
+        const toHex = ({ r, g, b }) => '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
 
-                const rgb = { r: current.r, g: current.g, b: current.b };
-                const hsv = rgbToHsv(rgb.r, rgb.g, rgb.b);
-                const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
-                const cmyk = rgbToCmyk(rgb.r, rgb.g, rgb.b);
+        function parseHex(text) {
+            let hex = text.trim().replace(/^#/, '');
+            if (/^[0-9a-f]{3}$/i.test(hex)) hex = hex.split('').map(c => c + c).join('');
+            if (!/^[0-9a-f]{6}$/i.test(hex)) return null;
+            return { r: parseInt(hex.slice(0, 2), 16), g: parseInt(hex.slice(2, 4), 16), b: parseInt(hex.slice(4, 6), 16) };
+        }
 
-                const valuesMap = {
-                    r: rgb.r, g: rgb.g, b: rgb.b,
-                    h: mode === 'hsl' ? hsl.h : hsv.h,
-                    s: mode === 'hsl' ? hsl.s : hsv.s,
-                    v: hsv.v,
-                    l: hsl.l,
-                    c: cmyk.c, m: cmyk.m, y: cmyk.y, k: cmyk.k
-                };
+        const roundRgb = c => ({ r: Math.round(c.r), g: Math.round(c.g), b: Math.round(c.b) });
+        const cssRgb = c => `rgb(${Math.round(c.r)}, ${Math.round(c.g)}, ${Math.round(c.b)})`;
+        const num = n => String(+n.toFixed(1));
 
-                defs.forEach(def => {
-                    const row = document.createElement('div');
-                    row.className = 'slider-row';
+        const START = { h: 0, s: 0, v: 1 };
+        const state = { ...START };
+        let mode = 'rgb';
+        let userPalette = [];
 
-                    const label = document.createElement('label');
-                    label.textContent = def.label;
-                    label.style.width = '30px';
+        const wheel = $('wheel');
+        const wheelShade = $('wheelShade');
+        const picker = $('picker');
+        const brightness = $('brightness');
+        const brightnessVal = $('brightnessVal');
+        const preview = $('preview-swatch');
+        const hexEl = $('hex');
+        const rgbEl = $('rgb');
+        const hexInput = $('hexInput');
+        const copyHex = $('copyHex');
+        const slidersContainer = $('sliders');
+        const readouts = $('readouts');
+        const presetSwatches = $('presetSwatches');
+        const userSwatches = $('userSwatches');
+        const paletteStatus = $('paletteStatus');
 
-                    const rangeWrap = document.createElement('div');
-                    rangeWrap.className = 'range';
+        const presets = [
+            '#ff3b30', '#ff9500', '#ffcc00', '#34c759', '#5ac8fa', '#007aff',
+            '#5856d6', '#ff2d55', '#8e8e93', '#1c1c1e', '#ffffff', '#000000',
+            '#ff6b6b', '#ffd93d', '#7bed9f', '#70a1ff', '#5352ed', '#3ae374'
+        ];
 
-                    const input = document.createElement('input');
-                    input.type = 'range';
-                    input.min = def.min;
-                    input.max = def.max;
-                    input.value = valuesMap[def.id] ?? def.min;
-                    input.dataset.id = def.id;
+        function setHsv(h, s, v, source) {
+            state.h = ((h % 360) + 360) % 360;
+            state.s = clamp(s, 0, 1);
+            state.v = clamp(v, 0, 1);
+            render(source);
+        }
 
-                    input.addEventListener('input', onSliderInput);
-                    input.addEventListener('mousedown', () => {
-                        document.addEventListener('mousemove', onSliderInput);
-                        document.addEventListener('mouseup', () => {
-                            document.removeEventListener('mousemove', onSliderInput);
-                        }, { once: true });
-                    });
+        function setRgb(r, g, b, source) {
+            const c = rgbToHsv(clamp(r, 0, 255), clamp(g, 0, 255), clamp(b, 0, 255));
+            setHsv(c.s === 0 || c.v === 0 ? state.h : c.h, c.v === 0 ? state.s : c.s, c.v, source);
+        }
 
-                    rangeWrap.appendChild(input);
+        const currentRgb = () => roundRgb(hsvToRgb(state.h, state.s, state.v));
 
-                    const valueDisplay = document.createElement('div');
-                    valueDisplay.className = 'small-info';
-                    valueDisplay.style.minWidth = '42px';
-                    valueDisplay.style.fontFamily = 'var(--mono)';
+        const sliderDefinitions = {
+            rgb: [
+                { id: 'r', label: 'R', max: 255 },
+                { id: 'g', label: 'G', max: 255 },
+                { id: 'b', label: 'B', max: 255 }
+            ],
+            hsl: [
+                { id: 'h', label: 'H', max: 360 },
+                { id: 's', label: 'S', max: 100 },
+                { id: 'l', label: 'L', max: 100 }
+            ],
+            hsv: [
+                { id: 'h', label: 'H', max: 360 },
+                { id: 's', label: 'S', max: 100 },
+                { id: 'v', label: 'V', max: 100 }
+            ],
+            cmyk: [
+                { id: 'c', label: 'C', max: 100 },
+                { id: 'm', label: 'M', max: 100 },
+                { id: 'y', label: 'Y', max: 100 },
+                { id: 'k', label: 'K', max: 100 }
+            ]
+        };
+
+        let sliderElements = {};
+
+        function sliderValues() {
+            const rgb = currentRgb();
+            const hsl = hsvToHsl(state.h, state.s, state.v);
+            const cmyk = rgbToCmyk(rgb.r, rgb.g, rgb.b);
+            return {
+                rgb: { r: rgb.r, g: rgb.g, b: rgb.b },
+                hsl: { h: state.h, s: hsl.s * 100, l: hsl.l * 100 },
+                hsv: { h: state.h, s: state.s * 100, v: state.v * 100 },
+                cmyk: { c: cmyk.c * 100, m: cmyk.m * 100, y: cmyk.y * 100, k: cmyk.k * 100 }
+            }[mode];
+        }
+
+        const gradient = stops => `linear-gradient(to right, ${stops.map(cssRgb).join(', ')})`;
+        const hueStops = fn => [0, 60, 120, 180, 240, 300, 360].map(h => fn(h % 360));
+
+        function sliderTracks() {
+            const { h, s, v } = state;
+            const rgb = hsvToRgb(h, s, v);
+            const hsl = hsvToHsl(h, s, v);
+            const cmyk = rgbToCmyk(rgb.r, rgb.g, rgb.b);
+            return {
+                rgb: {
+                    r: gradient([{ ...rgb, r: 0 }, { ...rgb, r: 255 }]),
+                    g: gradient([{ ...rgb, g: 0 }, { ...rgb, g: 255 }]),
+                    b: gradient([{ ...rgb, b: 0 }, { ...rgb, b: 255 }])
+                },
+                hsl: {
+                    h: gradient(hueStops(x => hslToRgb(x, hsl.s, hsl.l))),
+                    s: gradient([hslToRgb(h, 0, hsl.l), hslToRgb(h, 1, hsl.l)]),
+                    l: gradient([hslToRgb(h, hsl.s, 0), hslToRgb(h, hsl.s, 0.5), hslToRgb(h, hsl.s, 1)])
+                },
+                hsv: {
+                    h: gradient(hueStops(x => hsvToRgb(x, s, v))),
+                    s: gradient([hsvToRgb(h, 0, v), hsvToRgb(h, 1, v)]),
+                    v: gradient([hsvToRgb(h, s, 0), hsvToRgb(h, s, 1)])
+                },
+                cmyk: {
+                    c: gradient([cmykToRgb(0, cmyk.m, cmyk.y, cmyk.k), cmykToRgb(1, cmyk.m, cmyk.y, cmyk.k)]),
+                    m: gradient([cmykToRgb(cmyk.c, 0, cmyk.y, cmyk.k), cmykToRgb(cmyk.c, 1, cmyk.y, cmyk.k)]),
+                    y: gradient([cmykToRgb(cmyk.c, cmyk.m, 0, cmyk.k), cmykToRgb(cmyk.c, cmyk.m, 1, cmyk.k)]),
+                    k: gradient([cmykToRgb(cmyk.c, cmyk.m, cmyk.y, 0), cmykToRgb(cmyk.c, cmyk.m, cmyk.y, 1)])
+                }
+            }[mode];
+        }
+
+        function renderSliders() {
+            slidersContainer.innerHTML = '';
+            sliderElements = {};
+
+            sliderDefinitions[mode].forEach(def => {
+                const row = document.createElement('div');
+                row.className = 'slider-row';
+
+                const label = document.createElement('label');
+                label.textContent = def.label;
+                label.htmlFor = 'slider-' + def.id;
+                label.style.width = '30px';
+
+                const rangeWrap = document.createElement('div');
+                rangeWrap.className = 'range';
+
+                const input = document.createElement('input');
+                input.type = 'range';
+                input.id = 'slider-' + def.id;
+                input.min = 0;
+                input.max = def.max;
+                input.step = 1;
+                input.dataset.id = def.id;
+                input.addEventListener('input', onSliderInput);
+                rangeWrap.appendChild(input);
+
+                const valueDisplay = document.createElement('div');
+                valueDisplay.className = 'small-info';
+                valueDisplay.style.minWidth = '42px';
+                valueDisplay.style.fontFamily = 'var(--mono)';
+
+                row.append(label, rangeWrap, valueDisplay);
+                slidersContainer.appendChild(row);
+                sliderElements[def.id] = { input, valueDisplay };
+            });
+
+            syncSliders(null);
+        }
+
+        function syncSliders(source) {
+            const values = sliderValues();
+            const tracks = sliderTracks();
+            Object.keys(sliderElements).forEach(id => {
+                const { input, valueDisplay } = sliderElements[id];
+  
+                if (source !== 'sliders') {
+                    input.value = Math.round(values[id]);
+                    input.dataset.exact = String(values[id]);
                     valueDisplay.textContent = input.value;
-
-                    row.appendChild(label);
-                    row.appendChild(rangeWrap);
-                    row.appendChild(valueDisplay);
-                    slidersContainer.appendChild(row);
-
-                    sliderElements[def.id] = { input, valueDisplay };
-                });
-            }
-
-            function onSliderInput(e) {
-                const id = e.target.dataset.id;
-                sliderElements[id].valueDisplay.textContent = e.target.value;
-
-                if (mode === 'rgb') {
-                    const r = Number(sliderElements.r.input.value);
-                    const g = Number(sliderElements.g.input.value);
-                    const b = Number(sliderElements.b.input.value);
-                    setColor(r, g, b);
-                } else if (mode === 'hsv') {
-                    const h = Number(sliderElements.h.input.value);
-                    const s = Number(sliderElements.s.input.value);
-                    const v = Number(sliderElements.v.input.value);
-                    const rgb = hsvToRgb(h, s, v);
-                    setColor(rgb.r, rgb.g, rgb.b);
-                } else if (mode === 'hsl') {
-                    const h = Number(sliderElements.h.input.value);
-                    const s = Number(sliderElements.s.input.value);
-                    const l = Number(sliderElements.l.input.value);
-                    const rgb = hslToRgb(h, s, l);
-                    setColor(rgb.r, rgb.g, rgb.b);
-                } else if (mode === 'cmyk') {
-                    const c = Number(sliderElements.c.input.value);
-                    const m = Number(sliderElements.m.input.value);
-                    const y = Number(sliderElements.y.input.value);
-                    const k = Number(sliderElements.k.input.value);
-                    const rgb = cmykToRgb(c, m, y, k);
-                    setColor(rgb.r, rgb.g, rgb.b);
                 }
+                input.style.setProperty('--track', tracks[id]);
+            });
+        }
+
+        function onSliderInput(e) {
+            const read = id => {
+                const input = sliderElements[id].input;
+                const shown = Number(input.value);
+                const exact = Number(input.dataset.exact);
+                return id !== e.target.dataset.id && Math.round(exact) === shown ? exact : shown;
+            };
+            sliderElements[e.target.dataset.id].valueDisplay.textContent = e.target.value;
+
+            if (mode === 'rgb') setRgb(read('r'), read('g'), read('b'), 'sliders');
+            else if (mode === 'hsv') setHsv(read('h'), read('s') / 100, read('v') / 100, 'sliders');
+            else if (mode === 'hsl') {
+                const c = hslToHsv(read('h'), read('s') / 100, read('l') / 100);
+                setHsv(c.h, c.s, c.v, 'sliders');
+            } else {
+                const c = cmykToRgb(read('c') / 100, read('m') / 100, read('y') / 100, read('k') / 100);
+                setRgb(c.r, c.g, c.b, 'sliders');
             }
+        }
 
-            const modeRadios = document.querySelectorAll('input[name="mode"]');
-            modeRadios.forEach(r => {
-                r.addEventListener('change', (e) => {
-                    mode = e.target.value;
-                    renderSliders();
+        function placePicker() {
+            const angle = state.h * Math.PI / 180;
+            picker.style.left = (50 + Math.cos(angle) * state.s * 50) + '%';
+            picker.style.top = (50 + Math.sin(angle) * state.s * 50) + '%';
+        }
 
-                    document.querySelectorAll('.mode-btn').forEach(label => {
-                        label.classList.remove('active');
-                    });
+        const readoutRows = () => {
+            const rgb = currentRgb();
+            const hsl = hsvToHsl(state.h, state.s, state.v);
+            const cmyk = rgbToCmyk(rgb.r, rgb.g, rgb.b);
+            return [
+                ['HEX', toHex(rgb)],
+                ['RGB', `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`],
+                ['HSL', `hsl(${num(state.h)}, ${num(hsl.s * 100)}%, ${num(hsl.l * 100)}%)`],
+                ['HSV', `hsv(${num(state.h)}, ${num(state.s * 100)}%, ${num(state.v * 100)}%)`],
+                ['CMYK', `cmyk(${num(cmyk.c * 100)}%, ${num(cmyk.m * 100)}%, ${num(cmyk.y * 100)}%, ${num(cmyk.k * 100)}%)`]
+            ];
+        };
 
-                    e.target.closest('.mode-btn').classList.add('active');
-                });
+        function render(source) {
+            const rgb = currentRgb();
+            const hex = toHex(rgb);
+            const css = `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
 
-                if (r.checked) {
-                    r.closest('.mode-btn').classList.add('active');
-                }
+            placePicker();
+            picker.style.setProperty('--picked', css);
+            wheelShade.style.opacity = String(1 - state.v);
+            wheel.setAttribute('aria-valuenow', String(Math.round(state.h)));
+            wheel.setAttribute('aria-valuetext',
+                `Hue ${Math.round(state.h)} degrees, saturation ${Math.round(state.s * 100)} percent, ${hex}`);
+
+            preview.style.background = css;
+            hexEl.textContent = hex;
+            rgbEl.textContent = css;
+            if (source !== 'hex') { hexInput.value = hex; hexInput.classList.remove('invalid'); }
+
+            if (source !== 'brightness') brightness.value = Math.round(state.v * 100);
+            brightnessVal.textContent = String(Math.round(state.v * 100));
+            brightness.style.setProperty('--track', gradient([hsvToRgb(state.h, state.s, 0), hsvToRgb(state.h, state.s, 1)]));
+
+            readouts.innerHTML = '';
+            readoutRows().forEach(([name, value]) => {
+                const row = document.createElement('button');
+                row.type = 'button';
+                row.className = 'readout';
+                row.dataset.copy = value;
+                row.title = 'Copy ' + value;
+                row.innerHTML = '<span class="readout-name"></span><span class="readout-value"></span><span class="readout-action">Copy</span>';
+                row.children[0].textContent = name;
+                row.children[1].textContent = value;
+                readouts.appendChild(row);
             });
 
-            let isPointerDown = false;
+            syncSliders(source);
+        }
 
-            function onPointerDown(e) {
-                isPointerDown = true;
-                pickFromEvent(e);
-                window.addEventListener('pointermove', onPointerMove);
-                window.addEventListener('pointerup', onPointerUp, { once: true });
-            }
+        let dragging = false;
 
-            function onPointerMove(e) {
-                if (!isPointerDown) return;
-                pickFromEvent(e);
-            }
+        function pickFromEvent(e) {
+            const rect = wheel.getBoundingClientRect();
+            const radius = rect.width / 2;
+            const dx = e.clientX - (rect.left + radius);
+            const dy = e.clientY - (rect.top + rect.height / 2);
+            const dist = Math.hypot(dx, dy);
+            const hue = dist < 1 ? state.h : (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360;
+            setHsv(hue, Math.min(1, dist / radius), state.v, 'wheel');
+        }
 
-            function onPointerUp() {
-                isPointerDown = false;
-                window.removeEventListener('pointermove', onPointerMove);
-            }
+        wheel.addEventListener('pointerdown', e => {
+            if (e.button !== 0) return;
+            dragging = true;
+            wheel.setPointerCapture(e.pointerId);
+            pickFromEvent(e);
+        });
+        wheel.addEventListener('pointermove', e => { if (dragging) pickFromEvent(e); });
+        const stopDrag = () => { dragging = false; };
+        wheel.addEventListener('pointerup', stopDrag);
+        wheel.addEventListener('pointercancel', stopDrag);
 
-            function pickFromEvent(e) {
-                const color = getCanvasColor(e.clientX, e.clientY);
-                if (!color) return;
-                setColor(color.r, color.g, color.b);
-                positionPicker(e.clientX, e.clientY);
-            }
+        wheel.addEventListener('keydown', e => {
+            const step = e.shiftKey ? 10 : 1;
+            if (e.key === 'ArrowRight') setHsv(state.h + step, state.s, state.v, 'wheel');
+            else if (e.key === 'ArrowLeft') setHsv(state.h - step, state.s, state.v, 'wheel');
+            else if (e.key === 'ArrowUp') setHsv(state.h, state.s + step / 100, state.v, 'wheel');
+            else if (e.key === 'ArrowDown') setHsv(state.h, state.s - step / 100, state.v, 'wheel');
+            else return;
+            e.preventDefault();
+        });
 
-            function positionPicker(clientX, clientY) {
-                const rect = canvas.getBoundingClientRect();
-                picker.style.left = (clientX - rect.left) + 'px';
-                picker.style.top = (clientY - rect.top) + 'px';
-                picker.style.display = 'block';
-            }
+        brightness.addEventListener('input', () => setHsv(state.h, state.s, Number(brightness.value) / 100, 'brightness'));
 
-            hexInput.addEventListener('change', () => {
-                const rgb = hexToRgb(hexInput.value);
-                if (rgb) setColor(rgb.r, rgb.g, rgb.b);
-                else hexInput.classList.add('invalid');
-                setTimeout(() => hexInput.classList.remove('invalid'), 800);
-            });
-
-            copyHex.addEventListener('click', async () => {
-                try {
-                    await navigator.clipboard.writeText(hexInput.value);
-                    copyHex.textContent = 'Copied!';
-                    setTimeout(() => copyHex.textContent = 'Copy', 900);
-                } catch (e) {
-                    copyHex.textContent = 'Failed';
-                    setTimeout(() => copyHex.textContent = 'Copy', 900);
-                }
-            });
-
-            saveSwatchBtn.addEventListener('click', () => {
-                const hex = rgbToHex(current.r, current.g, current.b);
-                userPalette.unshift(hex);
-                if (userPalette.length > 36) userPalette.length = 36;
-                saveUserPalette();
-                makeSwatches(userSwatches, userPalette, true);
-            });
-
-            randomizeBtn.addEventListener('click', () => {
-                const h = Math.floor(Math.random() * 360);
-                const s = 70 + Math.random() * 30;
-                const v = 60 + Math.random() * 40;
-                const rgb = hsvToRgb(h, s, v);
-                setColor(rgb.r, rgb.g, rgb.b);
-            });
-
-            clearPaletteBtn.addEventListener('click', () => {
-                userPalette = [];
-                saveUserPalette();
-                makeSwatches(userSwatches, userPalette, true);
-            });
-
-            exportPaletteBtn.addEventListener('click', () => {
-                if (userPalette.length === 0) {
-                    alert('Your palette is empty. Save some colors first.');
-                    return;
-                }
-
-                try {
-                    const data = JSON.stringify(userPalette, null, 2);
-                    const blob = new Blob([data], { type: 'application/json' });
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.download = 'color-palette.json';
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);
-                    URL.revokeObjectURL(url);
-
-                    exportPaletteBtn.textContent = 'Exported!';
-                    setTimeout(() => {
-                        exportPaletteBtn.textContent = 'Export JSON';
-                    }, 2000);
-                } catch (error) {
-                    console.error('Export failed:', error);
-                    alert('Failed to export palette. Please try again.');
-                }
-            });
-
-            function placePickerForRgb(r, g, b) {
-                const rect = canvas.getBoundingClientRect();
-                const cx = rect.width / 2, cy = rect.height / 2;
-                const hsv = rgbToHsv(r, g, b);
-                const angle = hsv.h * Math.PI / 180;
-                const sat = hsv.s / 100;
-                const rdist = Math.max(8, (Math.min(rect.width, rect.height) / 2 - 6) * sat);
-                const x = cx + Math.cos(angle) * rdist;
-                const y = cy + Math.sin(angle) * rdist;
-                picker.style.left = x + 'px';
-                picker.style.top = y + 'px';
-                picker.style.display = 'block';
-            }
-
-            function init() {
-                drawWheel();
+        document.querySelectorAll('input[name="mode"]').forEach(radio => {
+            radio.addEventListener('change', e => {
+                mode = e.target.value;
+                document.querySelectorAll('.mode-btn').forEach(label => label.classList.remove('active'));
+                e.target.closest('.mode-btn').classList.add('active');
                 renderSliders();
-                updateUI();
-
-                canvas.addEventListener('pointerdown', onPointerDown);
-                window.addEventListener('resize', () => {
-                    drawWheel();
-                    updateUI();
-                });
-
-                placePickerForRgb(current.r, current.g, current.b);
-            }
-
-            canvas.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') {
-                    const rect = canvas.getBoundingClientRect();
-                    const centerX = rect.left + rect.width / 2;
-                    const centerY = rect.top + rect.height / 2;
-                    const color = getCanvasColor(centerX, centerY);
-                    if (color) setColor(color.r, color.g, color.b);
-                }
             });
+            if (radio.checked) radio.closest('.mode-btn').classList.add('active');
+        });
 
-            // Initial preset swatches
-            makeSwatches(presetSwatches, presets, false);
-            loadUserPalette();
+        hexInput.addEventListener('input', () => {
+            const rgb = parseHex(hexInput.value);
+            if (rgb) setRgb(rgb.r, rgb.g, rgb.b, 'hex');
+            else hexInput.classList.remove('invalid');
+        });
+
+        function settleHex() {
+            if (parseHex(hexInput.value)) { hexInput.value = toHex(currentRgb()); return; }
+            hexInput.classList.add('invalid');
+            setTimeout(() => {
+                hexInput.value = toHex(currentRgb());
+                hexInput.classList.remove('invalid');
+            }, 800);
+        }
+        hexInput.addEventListener('change', settleHex);
+        hexInput.addEventListener('keydown', e => { if (e.key === 'Enter') settleHex(); });
+
+        async function copyText(text, button, idle, done = 'Copied!') {
+            try {
+                await navigator.clipboard.writeText(text);
+                button.textContent = done;
+            } catch (e) {
+                button.textContent = 'Failed';
+            }
+            setTimeout(() => { button.textContent = idle; }, 900);
+        }
+
+        copyHex.addEventListener('click', () => copyText(hexInput.value, copyHex, 'Copy'));
+
+        readouts.addEventListener('click', e => {
+            const row = e.target.closest('.readout');
+            if (row) copyText(row.dataset.copy, row.querySelector('.readout-action'), 'Copy');
+        });
+
+        $('randomize').addEventListener('click', () => {
+            setHsv(Math.random() * 360, 0.7 + Math.random() * 0.3, 0.6 + Math.random() * 0.4, 'random');
+        });
+
+        $('reset').addEventListener('click', () => setHsv(START.h, START.s, START.v, 'reset'));
+
+        if ('EyeDropper' in window) {
+            const eyedropper = $('eyedropper');
+            eyedropper.hidden = false;
+            eyedropper.addEventListener('click', async () => {
+                try {
+                    const result = await new window.EyeDropper().open();
+                    const rgb = parseHex(result.sRGBHex);
+                    if (rgb) setRgb(rgb.r, rgb.g, rgb.b, 'eyedropper');
+                } catch (e) { /* cancelled with Escape */ }
+            });
+        }
+
+        const PALETTE_KEY = 'pretty_picker_palette';
+        const say = text => { paletteStatus.textContent = text; };
+
+        function savePalette() {
+            try { localStorage.setItem(PALETTE_KEY, JSON.stringify(userPalette)); } catch (e) { /* storage can be blocked */ }
+        }
+
+        function loadPalette() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(PALETTE_KEY) || '[]');
+                if (Array.isArray(saved)) {
+                    userPalette = saved.filter(h => typeof h === 'string' && /^#[0-9a-f]{6}$/i.test(h)).map(h => h.toLowerCase());
+                }
+            } catch (e) { /* start with an empty palette */ }
+        }
+
+        function makeSwatches(container, list, removable) {
+            container.innerHTML = '';
+            list.forEach((hex, i) => {
+                const item = document.createElement('div');
+                item.className = 'sw-item';
+
+                const sw = document.createElement('button');
+                sw.type = 'button';
+                sw.className = 'sw';
+                sw.style.background = hex;
+                sw.title = hex;
+                sw.setAttribute('aria-label', 'Use ' + hex);
+                sw.addEventListener('click', () => {
+                    const rgb = parseHex(hex);
+                    if (rgb) setRgb(rgb.r, rgb.g, rgb.b, 'swatch');
+                });
+                item.appendChild(sw);
+
+                if (removable) {
+                    const remove = document.createElement('button');
+                    remove.type = 'button';
+                    remove.className = 'sw-remove';
+                    remove.textContent = 'x';
+                    remove.title = 'Remove ' + hex;
+                    remove.setAttribute('aria-label', 'Remove ' + hex);
+                    remove.addEventListener('click', () => {
+                        userPalette.splice(i, 1);
+                        savePalette();
+                        makeSwatches(userSwatches, userPalette, true);
+                        say('Removed ' + hex + '.');
+                    });
+                    item.appendChild(remove);
+                }
+                container.appendChild(item);
+            });
+        }
+
+        $('saveSwatch').addEventListener('click', () => {
+            const hex = toHex(currentRgb());
+            const existing = userPalette.indexOf(hex);
+            if (existing !== -1) userPalette.splice(existing, 1);
+            userPalette.unshift(hex);
+            if (userPalette.length > 36) userPalette.length = 36;
+            savePalette();
             makeSwatches(userSwatches, userPalette, true);
+            say(existing !== -1 ? hex + ' was already saved, so it moved to the front.' : 'Saved ' + hex + '.');
+        });
 
-            document.addEventListener('DOMContentLoaded', init);
-        })();
-    </script>
+        $('clearPalette').addEventListener('click', () => {
+            if (userPalette.length === 0) { say('Your palette is already empty.'); return; }
+            if (!confirm('Remove all ' + userPalette.length + ' saved colors?')) return;
+            userPalette = [];
+            savePalette();
+            makeSwatches(userSwatches, userPalette, true);
+            say('Palette cleared.');
+        });
+
+        $('exportPalette').addEventListener('click', () => {
+            if (userPalette.length === 0) { say('Your palette is empty. Save some colors first.'); return; }
+            try {
+                const blob = new Blob([JSON.stringify(userPalette, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'color-palette.json';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                say('Exported ' + userPalette.length + (userPalette.length === 1 ? ' color.' : ' colors.'));
+            } catch (error) {
+                console.error('Export failed:', error);
+                say('Export failed. Please try again.');
+            }
+        });
+
+        makeSwatches(presetSwatches, presets, false);
+        loadPalette();
+        makeSwatches(userSwatches, userPalette, true);
+        renderSliders();
+        render(null);
+    })();
+</script>

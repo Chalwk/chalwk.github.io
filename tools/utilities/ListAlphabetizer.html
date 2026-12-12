@@ -298,30 +298,28 @@ permalink: /tools/utilities/ListAlphabetizer.html
         flex: none;
     }
 
-    .help-icon {
-        position: relative;
-        color: var(--muted);
-        font-size: .8em;
-        cursor: help;
-        border-bottom: 1px dotted var(--muted);
-    }
-
-    .help-icon:hover::after,
-    .help-icon:focus-visible::after {
-        content: attr(data-tip);
-        position: absolute;
-        bottom: 160%;
-        left: 50%;
-        transform: translateX(-50%);
-        padding: .3rem .55rem;
+    .tip {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 1000;
+        max-width: min(22rem, calc(100vw - 16px));
+        padding: .4rem .65rem;
         border-radius: 6px;
         background: var(--ink);
         color: var(--paper);
-        font-size: .75rem;
-        line-height: 1.3;
-        white-space: nowrap;
-        z-index: 100;
+        font-size: .78rem;
+        line-height: 1.4;
         pointer-events: none;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
+    }
+
+    .tip[hidden] {
+        display: none;
+    }
+
+    .is-off {
+        opacity: .45;
     }
 
     .textarea-group {
@@ -342,6 +340,14 @@ permalink: /tools/utilities/ListAlphabetizer.html
         font-weight: 600;
         font-size: .9rem;
         color: var(--ink);
+    }
+
+    .textarea-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: .5rem .75rem;
     }
 
     .large-textarea {
@@ -411,6 +417,11 @@ permalink: /tools/utilities/ListAlphabetizer.html
         opacity: 1;
     }
 
+    .btn-small {
+        padding: .35rem .75rem;
+        font-size: .82rem;
+    }
+
     @media (max-width: 480px) {
         .btn {
             flex: 1 1 auto;
@@ -454,20 +465,32 @@ permalink: /tools/utilities/ListAlphabetizer.html
             <h3><i class="fa-solid fa-arrow-up-wide-short"></i> Sort mode</h3>
 
             <div class="radio-grid">
-                <label><input checked name="sortMode" type="radio" value="az"> A → Z</label>
-                <label><input name="sortMode" type="radio" value="za"> Z → A</label>
-                <label><input name="sortMode" type="radio" value="lastName"> By last name</label>
-                <label><input name="sortMode" type="radio" value="random"> Randomize</label>
-                <label><input name="sortMode" type="radio" value="wordNum"> By word number</label>
+                <label
+                    data-tip="Sorts in ascending order using your browser's language rules, so accented letters and mixed case sort sensibly."><input
+                        checked name="sortMode" type="radio" value="az"> A → Z</label>
+                <label data-tip="Same comparison as A → Z, in reverse."><input name="sortMode" type="radio" value="za">
+                    Z → A</label>
+                <label
+                    data-tip="Sorts by the last word on each line, so 'Ada Lovelace' goes under L. Items with the same last name are ordered by the whole line."><input
+                        name="sortMode" type="radio" value="lastName"> By last name</label>
+                <label data-tip="Shuffles the items into a random order."><input name="sortMode" type="radio"
+                        value="random"> Randomize</label>
+                <label
+                    data-tip="Sorts by one chosen word in each line, for example the 2nd word. Set the word number below."><input
+                        name="sortMode" type="radio" value="wordNum"> By word number</label>
             </div>
 
             <div class="option-row with-input" id="wordNumRow" style="display:none;">
-                <label for="sortWordNum">Word index (1-based):</label>
-                <input id="sortWordNum" min="1" type="number" value="1">
+                <label for="sortWordNum" data-tip="Which word to sort by. 1 is the first word on each line.">Word index
+                    (1-based):</label>
+                <input id="sortWordNum" min="1" type="number" value="1"
+                    data-tip="Which word to sort by. 1 is the first word on each line.">
             </div>
 
             <div class="option-row">
-                <label><input id="reverseOrder" type="checkbox"> Reverse final order</label>
+                <label
+                    data-tip="Flips the finished list upside down after sorting. Numbering, if it is on, still runs 1, 2, 3 from the top."><input
+                        id="reverseOrder" type="checkbox"> Reverse final order</label>
             </div>
         </div>
 
@@ -475,22 +498,33 @@ permalink: /tools/utilities/ListAlphabetizer.html
             <h3><i class="fa-solid fa-broom"></i> Clean list</h3>
 
             <div class="checkbox-grid">
-                <label><input id="removeDuplicates" type="checkbox"> Remove duplicates</label>
-                <label><input id="stripHtml" type="checkbox"> Strip HTML tags</label>
-                <label><input id="normalizeSpaces" type="checkbox"> Normalize spaces</label>
-                <label><input id="removePunctuation" type="checkbox"> Remove punctuation</label>
+                <label
+                    data-tip="Keeps the first copy of each repeated item. Matching is exact, so 'Apple' and 'apple' count as different."><input
+                        id="removeDuplicates" type="checkbox"> Remove duplicates</label>
+                <label
+                    data-tip="Removes anything between &lt; and &gt;, so '&lt;li&gt;Apple&lt;/li&gt;' becomes 'Apple'."><input
+                        id="stripHtml" type="checkbox"> Strip HTML tags</label>
+                <label
+                    data-tip="Squashes runs of spaces and tabs into a single space and trims the ends of each item."><input
+                        id="normalizeSpaces" type="checkbox"> Normalize spaces</label>
+                <label data-tip="Deletes punctuation and symbols but keeps letters, numbers, accents and spaces."><input
+                        id="removePunctuation" type="checkbox"> Remove punctuation</label>
             </div>
 
             <div class="option-row">
-                <label><input id="removeFirstWord" type="checkbox"> Remove first word</label>
+                <label
+                    data-tip="Deletes the first word of every item from the output, for example a title like 'Mr'. To skip it only while sorting, use Ignore first word(s) instead."><input
+                        id="removeFirstWord" type="checkbox"> Remove first word</label>
             </div>
 
             <div class="option-row with-input">
-                <label for="removeCharsCount">
+                <label for="removeCharsCount"
+                    data-tip="Cuts the first N characters off every item, for example a fixed '01. ' prefix. They are removed from the output, not just from sorting.">
                     <input id="removeFirstChars" type="checkbox">
                     <span>Remove first N chars</span>
                 </label>
-                <input id="removeCharsCount" min="0" type="number" value="0">
+                <input id="removeCharsCount" min="0" type="number" value="0"
+                    data-tip="How many characters to cut from the start of each item.">
             </div>
         </div>
 
@@ -498,23 +532,29 @@ permalink: /tools/utilities/ListAlphabetizer.html
             <h3><i class="fa-solid fa-eye-slash"></i> Ignore when sorting</h3>
 
             <div class="option-row with-input">
-                <label for="ignoreWordsCount">
+                <label for="ignoreWordsCount"
+                    data-tip="Skips the first N words when comparing items, but leaves them in the output. Applies to A → Z and Z → A.">
                     <input id="ignoreFirstWords" type="checkbox">
                     <span>Ignore first word(s)</span>
                 </label>
-                <input id="ignoreWordsCount" min="1" type="number" value="1">
+                <input id="ignoreWordsCount" min="1" type="number" value="1"
+                    data-tip="How many leading words to skip when sorting.">
             </div>
 
             <div class="checkbox-grid">
-                <label><input id="ignoreDefinite" type="checkbox"> Ignore definite (The)</label>
-                <label><input id="ignoreIndefinite" type="checkbox"> Ignore indefinite (A, An)</label>
+                <label
+                    data-tip="Skips a leading 'the' when sorting, so 'The Hobbit' sorts under H. The text itself is not changed. Applies to A → Z and Z → A."><input
+                        id="ignoreDefinite" type="checkbox"> Ignore definite (The)</label>
+                <label
+                    data-tip="Skips a leading 'a' or 'an' when sorting, so 'A Wrinkle in Time' sorts under W. The text itself is not changed. Applies to A → Z and Z → A."><input
+                        id="ignoreIndefinite" type="checkbox"> Ignore indefinite (A, An)</label>
             </div>
 
             <div class="option-row">
-                <label>
+                <label
+                    data-tip="Treats 'Apple' and 'apple' as equal when sorting, so they keep their original order. Applies to A → Z and Z → A.">
                     <input id="ignoreCase" type="checkbox">
                     <span>Ignore case</span>
-                    <span class="help-icon" tabindex="0" data-tip="Treat 'Apple' and 'apple' as equal">&#9432;</span>
                 </label>
             </div>
         </div>
@@ -523,69 +563,103 @@ permalink: /tools/utilities/ListAlphabetizer.html
             <h3><i class="fa-solid fa-paint-roller"></i> Format output</h3>
 
             <div class="option-row">
-                <label>Case:</label>
+                <label
+                    data-tip="Changes capitalisation in the output only. It does not affect the sort order.">Case:</label>
             </div>
 
             <div class="radio-grid">
                 <label><input checked name="caseOption" type="radio" value="none"> Keep</label>
                 <label><input name="caseOption" type="radio" value="lower"> lower</label>
                 <label><input name="caseOption" type="radio" value="upper"> UPPER</label>
-                <label><input name="caseOption" type="radio" value="title"> Title</label>
-                <label><input name="caseOption" type="radio" value="sentence"> Sentence</label>
+                <label data-tip="Capitalises the first letter of every word."><input name="caseOption" type="radio"
+                        value="title"> Title</label>
+                <label data-tip="Capitalises the first letter of each item and lower-cases the rest."><input
+                        name="caseOption" type="radio" value="sentence"> Sentence</label>
             </div>
 
             <div class="option-row" style="margin-top:.5rem;">
-                <label><input id="addCustomText" type="checkbox"> Add text</label>
+                <label data-tip="Adds the prefix and suffix below to every item."><input id="addCustomText"
+                        type="checkbox"> Add text</label>
             </div>
 
             <div class="option-row with-input">
-                <label for="customPrefix">Prefix:</label>
-                <input id="customPrefix" placeholder="pre" type="text" style="width:5.5rem;">
-                <label for="customSuffix">Suffix:</label>
-                <input id="customSuffix" placeholder="suf" type="text" style="width:5.5rem;">
+                <label for="customPrefix"
+                    data-tip="Text added to the start of every item. Needs Add text ticked.">Prefix:</label>
+                <input id="customPrefix" placeholder="pre" type="text" style="width:5.5rem;"
+                    data-tip="Text added to the start of every item. Needs Add text ticked.">
+                <label for="customSuffix"
+                    data-tip="Text added to the end of every item. Needs Add text ticked.">Suffix:</label>
+                <input id="customSuffix" placeholder="suf" type="text" style="width:5.5rem;"
+                    data-tip="Text added to the end of every item. Needs Add text ticked.">
+            </div>
+
+            <div id="joinGroup">
+                <div class="option-row">
+                    <label
+                        data-tip="What goes between items in the output. New line puts each item on its own line.">Join
+                        items with:</label>
+                </div>
+
+                <div class="radio-grid" id="outputSeparatorGroup">
+                    <label><input checked name="outputSeparator" type="radio" value="newline"> New line</label>
+                    <label><input name="outputSeparator" type="radio" value="comma"> Comma</label>
+                    <label><input name="outputSeparator" type="radio" value="tab"> Tab</label>
+                    <label data-tip="Join items with your own text instead."><input name="outputSeparator" type="radio"
+                            value="custom"> Custom</label>
+                </div>
+
+                <div class="option-row with-input" id="outputCustomRow" style="display:none;">
+                    <label for="outputCustomDelimiter"
+                        data-tip="The text placed between items when Custom is selected.">Custom delimiter:</label>
+                    <input id="outputCustomDelimiter" placeholder="e.g. ," type="text" value="," style="width:5.5rem;"
+                        data-tip="The text placed between items when Custom is selected.">
+                </div>
             </div>
 
             <div class="option-row">
-                <label>Join items with:</label>
-            </div>
-
-            <div class="radio-grid" id="outputSeparatorGroup">
-                <label><input checked name="outputSeparator" type="radio" value="newline"> New line</label>
-                <label><input name="outputSeparator" type="radio" value="comma"> Comma</label>
-                <label><input name="outputSeparator" type="radio" value="tab"> Tab</label>
-                <label><input name="outputSeparator" type="radio" value="custom"> Custom</label>
-            </div>
-
-            <div class="option-row with-input" id="outputCustomRow" style="display:none;">
-                <label for="outputCustomDelimiter">Custom delimiter:</label>
-                <input id="outputCustomDelimiter" placeholder="e.g. ," type="text" value="," style="width:5.5rem;">
-            </div>
-
-            <div class="option-row">
-                <label><input id="numberResults" type="checkbox"> Number results</label>
+                <label
+                    data-tip="Puts 1, 2, 3 and so on at the start of each item. In Markdown mode it replaces the existing bullet or number."><input
+                        id="numberResults" type="checkbox"> Number results</label>
             </div>
 
             <div class="option-row with-input">
-                <label for="numberSeparator">Separator:</label>
-                <input id="numberSeparator" placeholder=". " type="text" value=". " style="width:5.5rem;">
+                <label for="numberSeparator"
+                    data-tip="The text between the number and the item. For example '. ' gives '1. Apple' and ') ' gives '1) Apple'.">Separator:</label>
+                <input id="numberSeparator" placeholder=". " type="text" value=". " style="width:5.5rem;"
+                    data-tip="The text between the number and the item. For example '. ' gives '1. Apple' and ') ' gives '1) Apple'.">
             </div>
         </div>
 
         <div class="option-section">
             <h3><i class="fa-solid fa-code-branch"></i> Split items by</h3>
 
-            <div class="radio-grid">
-                <label><input checked name="separator" type="radio" value="auto"> Auto</label>
-                <label><input name="separator" type="radio" value="newline"> New line</label>
-                <label><input name="separator" type="radio" value="comma"> Comma</label>
-                <label><input name="separator" type="radio" value="tab"> Tab</label>
-                <label><input name="separator" type="radio" value="blankline"> Blank line</label>
-                <label><input name="separator" type="radio" value="custom"> Custom</label>
+            <div class="option-row">
+                <label
+                    data-tip="Treats the text as a Markdown list. Items are sorted by their text, ignoring list markers (-, *, +, 1.), bold, italic, links and code marks. Indented lines move with their parent item. The split and join settings are ignored, and text-changing options (clean list, case, add text) apply to the first line of each item only."><input
+                        id="markdownMode" type="checkbox"> Markdown</label>
             </div>
 
-            <div class="option-row with-input" style="margin-top:.5rem;">
-                <label for="customDelimiter">Custom delimiter:</label>
-                <input id="customDelimiter" placeholder="e.g. ;" type="text" value="," style="width:5.5rem;">
+            <div id="splitGroup">
+                <div class="radio-grid">
+                    <label
+                        data-tip="Works it out for you. Several lines are treated as one item per line, and a single line with commas is split at the commas."><input
+                            checked name="separator" type="radio" value="auto"> Auto</label>
+                    <label><input name="separator" type="radio" value="newline"> New line</label>
+                    <label><input name="separator" type="radio" value="comma"> Comma</label>
+                    <label><input name="separator" type="radio" value="tab"> Tab</label>
+                    <label data-tip="Items are separated by blank lines, so one item can span several lines."><input
+                            name="separator" type="radio" value="blankline"> Blank line</label>
+                    <label data-tip="Splits at the exact text you type below."><input name="separator" type="radio"
+                            value="custom"> Custom</label>
+                </div>
+
+                <div class="option-row with-input" style="margin-top:.5rem;">
+                    <label for="customDelimiter"
+                        data-tip="Used when Custom is selected. Matched literally, not as a regular expression.">Custom
+                        delimiter:</label>
+                    <input id="customDelimiter" placeholder="e.g. ;" type="text" value="," style="width:5.5rem;"
+                        data-tip="Used when Custom is selected. Matched literally, not as a regular expression.">
+                </div>
             </div>
         </div>
     </aside>
@@ -593,23 +667,37 @@ permalink: /tools/utilities/ListAlphabetizer.html
     <section class="panel textarea-group">
 
         <div class="textarea-box">
-            <label for="inputText">
-                <i class="fa-solid fa-paste" style="margin-right:6px;"></i>
-                Paste or type your list
-            </label>
+            <div class="textarea-head">
+                <label for="inputText">
+                    <i class="fa-solid fa-paste" style="margin-right:6px;"></i>
+                    Paste or type your list
+                </label>
 
-            <textarea class="large-textarea" id="inputText"
+                <button class="btn btn-secondary btn-small" id="wrapBtn" type="button" aria-pressed="false"
+                    data-tip="Wraps long lines onto the next row, or keeps each line whole and scrolls sideways. Off by default so long lines stay easy to scan.">
+                    <i class="fa-solid fa-text-width"></i> Line wrap: <span id="wrapState">Off</span>
+                </button>
+            </div>
+
+            <textarea class="large-textarea" id="inputText" wrap="off"
                 placeholder="One item per line&#10;or use custom separators below"></textarea>
 
             <div class="button-group">
-                <button class="btn btn-primary" id="alphabetizeBtn" type="button">
+                <button class="btn btn-primary" id="alphabetizeBtn" type="button"
+                    data-tip="Sorts the text in the box using the options on the left.">
                     <i class="fa-solid fa-sort-alpha-down"></i> Alphabetize
                 </button>
-                <button class="btn btn-secondary" id="scrambleBtn" type="button">
+                <button class="btn btn-secondary" id="scrambleBtn" type="button"
+                    data-tip="Shuffles the items into a random order, whatever the sort mode is.">
                     <i class="fa-solid fa-shuffle"></i> Scramble
                 </button>
-                <button class="btn btn-secondary" id="copyBtn" type="button">
+                <button class="btn btn-secondary" id="copyBtn" type="button"
+                    data-tip="Copies everything in the box to the clipboard.">
                     <i class="fa-solid fa-copy"></i> Copy
+                </button>
+                <button class="btn btn-secondary" id="clearBtn" type="button"
+                    data-tip="Empties the box. Press Ctrl+Z straight away to bring the text back.">
+                    <i class="fa-solid fa-eraser"></i> Clear
                 </button>
             </div>
         </div>
@@ -618,63 +706,152 @@ permalink: /tools/utilities/ListAlphabetizer.html
 
 <script>
     (function () {
-        const inputTextarea = document.getElementById('inputText');
-        const alphabetizeBtn = document.getElementById('alphabetizeBtn');
-        const scrambleBtn = document.getElementById('scrambleBtn');
-        const copyBtn = document.getElementById('copyBtn');
+        'use strict';
+
+        const $ = id => document.getElementById(id);
+        const inputTextarea = $('inputText');
+        const alphabetizeBtn = $('alphabetizeBtn');
+        const scrambleBtn = $('scrambleBtn');
+        const copyBtn = $('copyBtn');
+        const clearBtn = $('clearBtn');
+        const wrapBtn = $('wrapBtn');
+        const wrapState = $('wrapState');
 
         const sortModes = document.getElementsByName('sortMode');
-        const sortWordNum = document.getElementById('sortWordNum');
-        const wordNumRow = document.getElementById('wordNumRow');
-        const reverseOrderChk = document.getElementById('reverseOrder');
+        const sortWordNum = $('sortWordNum');
+        const wordNumRow = $('wordNumRow');
+        const reverseOrderChk = $('reverseOrder');
 
-        const removeDuplicatesChk = document.getElementById('removeDuplicates');
-        const stripHtmlChk = document.getElementById('stripHtml');
-        const normalizeSpacesChk = document.getElementById('normalizeSpaces');
-        const removePunctuationChk = document.getElementById('removePunctuation');
-        const removeFirstWordChk = document.getElementById('removeFirstWord');
-        const removeFirstCharsChk = document.getElementById('removeFirstChars');
-        const removeCharsCount = document.getElementById('removeCharsCount');
+        const removeDuplicatesChk = $('removeDuplicates');
+        const stripHtmlChk = $('stripHtml');
+        const normalizeSpacesChk = $('normalizeSpaces');
+        const removePunctuationChk = $('removePunctuation');
+        const removeFirstWordChk = $('removeFirstWord');
+        const removeFirstCharsChk = $('removeFirstChars');
+        const removeCharsCount = $('removeCharsCount');
 
-        const ignoreFirstWordsChk = document.getElementById('ignoreFirstWords');
-        const ignoreWordsCount = document.getElementById('ignoreWordsCount');
-        const ignoreDefiniteChk = document.getElementById('ignoreDefinite');
-        const ignoreIndefiniteChk = document.getElementById('ignoreIndefinite');
-        const ignoreCaseChk = document.getElementById('ignoreCase');
+        const ignoreFirstWordsChk = $('ignoreFirstWords');
+        const ignoreWordsCount = $('ignoreWordsCount');
+        const ignoreDefiniteChk = $('ignoreDefinite');
+        const ignoreIndefiniteChk = $('ignoreIndefinite');
+        const ignoreCaseChk = $('ignoreCase');
 
-        const numberResultsChk = document.getElementById('numberResults');
-        const numberSeparator = document.getElementById('numberSeparator');
-        const addCustomTextChk = document.getElementById('addCustomText');
-        const customPrefix = document.getElementById('customPrefix');
-        const customSuffix = document.getElementById('customSuffix');
+        const numberResultsChk = $('numberResults');
+        const numberSeparator = $('numberSeparator');
+        const addCustomTextChk = $('addCustomText');
+        const customPrefix = $('customPrefix');
+        const customSuffix = $('customSuffix');
 
         const sepRadios = document.getElementsByName('separator');
-        const customDelimiter = document.getElementById('customDelimiter');
+        const customDelimiter = $('customDelimiter');
 
         const outputSepRadios = document.getElementsByName('outputSeparator');
-        const outputCustomRow = document.getElementById('outputCustomRow');
-        const outputCustomDelimiter = document.getElementById('outputCustomDelimiter');
+        const outputCustomRow = $('outputCustomRow');
+        const outputCustomDelimiter = $('outputCustomDelimiter');
 
-        function showWordNumRow() {
-            const selected = Array.from(sortModes).find(r => r.checked)?.value;
-            wordNumRow.style.display = selected === 'wordNum' ? 'flex' : 'none';
+        const markdownChk = $('markdownMode');
+        const splitGroup = $('splitGroup');
+        const joinGroup = $('joinGroup');
+
+        const checkedValue = (name, fallback) =>
+            document.querySelector(`input[name="${name}"]:checked`)?.value || fallback;
+
+        const tip = document.createElement('div');
+        tip.className = 'tip';
+        tip.hidden = true;
+        tip.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(tip);
+
+        const hints = document.createElement('div');
+        hints.hidden = true;
+        document.body.appendChild(hints);
+
+        document.querySelectorAll('[data-tip]').forEach((host, i) => {
+            const control = host.matches('input, button, select, textarea')
+                ? host
+                : host.querySelector('input, button, select, textarea');
+            if (!control || control.hasAttribute('aria-describedby')) return;
+            const note = document.createElement('span');
+            note.id = 'hint-' + i;
+            note.textContent = host.dataset.tip;
+            hints.appendChild(note);
+            control.setAttribute('aria-describedby', note.id);
+        });
+
+        let tipHost = null;
+        let tipTimer = 0;
+
+        function hideTip() {
+            clearTimeout(tipTimer);
+            tipHost = null;
+            tip.hidden = true;
         }
 
+        function showTip(host) {
+            tipHost = host;
+            tip.textContent = host.dataset.tip;
+            tip.hidden = false;
+            const r = host.getBoundingClientRect();
+            const gap = 8;
+            const w = tip.offsetWidth;
+            const h = tip.offsetHeight;
+            const x = Math.min(Math.max(gap, r.left), Math.max(gap, innerWidth - w - gap));
+            let y = r.bottom + gap;
+            if (y + h > innerHeight - gap) y = Math.max(gap, r.top - h - gap);
+            tip.style.left = x + 'px';
+            tip.style.top = y + 'px';
+        }
+
+        document.addEventListener('pointerover', e => {
+            if (e.pointerType !== 'mouse') return;
+            const host = e.target.closest?.('[data-tip]');
+            if (host === tipHost) return;
+            hideTip();
+            if (host) tipTimer = setTimeout(() => showTip(host), 300);
+        });
+        document.addEventListener('pointerout', e => {
+            if (e.pointerType !== 'mouse') return;
+            const host = e.target.closest?.('[data-tip]');
+            if (host && !host.contains(e.relatedTarget)) hideTip();
+        });
+        document.addEventListener('pointerdown', hideTip);
+        document.addEventListener('scroll', hideTip, true);
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
+        document.addEventListener('focusin', e => {
+            const host = e.target.closest?.('[data-tip]');
+            if (host && e.target.matches(':focus-visible')) { hideTip(); showTip(host); }
+        });
+        document.addEventListener('focusout', hideTip);
+
+        function showWordNumRow() {
+            wordNumRow.style.display = checkedValue('sortMode', 'az') === 'wordNum' ? 'flex' : 'none';
+        }
         Array.from(sortModes).forEach(r => r.addEventListener('change', showWordNumRow));
         showWordNumRow();
 
         function showOutputCustomRow() {
-            const selected = Array.from(outputSepRadios).find(r => r.checked)?.value;
-            outputCustomRow.style.display = selected === 'custom' ? 'flex' : 'none';
+            outputCustomRow.style.display = checkedValue('outputSeparator', 'newline') === 'custom' ? 'flex' : 'none';
         }
-
         Array.from(outputSepRadios).forEach(r => r.addEventListener('change', showOutputCustomRow));
         showOutputCustomRow();
 
-        function getSelectedSeparator() {
-            for (let r of sepRadios) if (r.checked) return r.value;
-            return 'auto';
+        function syncMarkdownUi() {
+            const on = markdownChk.checked;
+            [splitGroup, joinGroup].forEach(group => {
+                group.classList.toggle('is-off', on);
+                group.querySelectorAll('input').forEach(input => { input.disabled = on; });
+            });
         }
+        markdownChk.addEventListener('change', syncMarkdownUi);
+        syncMarkdownUi();
+
+        function setWrap(on) {
+            inputTextarea.wrap = on ? 'soft' : 'off';
+            wrapBtn.setAttribute('aria-pressed', String(on));
+            wrapState.textContent = on ? 'On' : 'Off';
+        }
+        wrapBtn.addEventListener('click', () => setWrap(wrapBtn.getAttribute('aria-pressed') !== 'true'));
+        setWrap(false);
 
         function stripHtmlTags(str) {
             return str.replace(/<[^>]*>/g, '');
@@ -685,46 +862,109 @@ permalink: /tools/utilities/ListAlphabetizer.html
         }
 
         function removePunctuation(str) {
-            return str.replace(/[^\w\s]/g, '');
+            return str.replace(/[^\p{L}\p{M}\p{N}\s_]/gu, '');
         }
 
         function escapeRegex(string) {
             return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         }
 
+        function autoSeparator(text) {
+            const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const newlines = (text.match(/\n/g) || []).length;
+            const commas = (text.match(/,/g) || []).length;
+            const tabs = (text.match(/\t/g) || []).length;
+            const blanks = (text.match(/\n\s*\n/g) || []).length;
+
+            if (blanks > Math.max(newlines / 2, 2)) return 'blankline';
+            if (tabs > commas && tabs > newlines) return 'tab';
+            if (lines.length <= 1) return commas ? 'comma' : 'newline';
+            const trailing = lines.filter(l => l.endsWith(',')).length;
+            return trailing >= lines.length / 2 ? 'comma' : 'newline';
+        }
+
         function splitInput(text) {
-            const mode = getSelectedSeparator();
-            let raw = [];
+            let mode = checkedValue('separator', 'auto');
+            if (mode === 'auto') mode = autoSeparator(text);
+
+            let raw;
             if (mode === 'newline') raw = text.split(/\r?\n/);
-            else if (mode === 'comma') raw = text.split(',').map(s => s.trim());
-            else if (mode === 'tab') raw = text.split('\t').map(s => s.trim());
-            else if (mode === 'blankline') raw = text.split(/\n\s*\n/).map(s => s.trim());
-            else if (mode === 'custom') {
-                const delim = customDelimiter.value || ',';
-                const escaped = escapeRegex(delim);
-                raw = text.split(new RegExp(escaped)).map(s => s.trim());
-            } else {
-                const newlines = (text.match(/\n/g) || []).length;
-                const commas = (text.match(/,/g) || []).length;
-                const tabs = (text.match(/\t/g) || []).length;
-                const blanks = (text.match(/\n\s*\n/g) || []).length;
-                if (blanks > Math.max(newlines / 2, 2)) raw = text.split(/\n\s*\n/).map(s => s.trim());
-                else if (tabs > commas && tabs > newlines) raw = text.split('\t').map(s => s.trim());
-                else if (commas > newlines) raw = text.split(',').map(s => s.trim());
-                else raw = text.split(/\r?\n/).map(s => s.trim());
+            else if (mode === 'comma') raw = text.split(',');
+            else if (mode === 'tab') raw = text.split('\t');
+            else if (mode === 'blankline') raw = text.split(/\n\s*\n/);
+            else raw = text.split(new RegExp(escapeRegex(customDelimiter.value || ',')));
+
+            return raw.map(s => s.trim()).filter(item => item.length > 0);
+        }
+
+        const MD_MARKER = /^([ \t]*)((?:[-*+]|\d+[.)])[ \t]+(?:\[[ xX]\][ \t]+)?)/;
+        const indentOf = s => s.replace(/\t/g, '    ').length;
+
+        function markdownPlain(s) {
+            return s
+                .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+                .replace(/\[([^\]]*)\]\[[^\]]*\]/g, '$1')
+                .replace(/<[^>]*>/g, '')
+                .replace(/`+/g, '')
+                .replace(/\*\*|__|~~/g, '')
+                .replace(/\*/g, '')
+                .replace(/(^|[\s(])_+|_+(?=$|[\s).,;:!?])/g, (m, lead) => lead || '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function parseMarkdown(text) {
+            const lines = text.split(/\r?\n/);
+            let base = Infinity;
+            for (const line of lines) {
+                const m = MD_MARKER.exec(line);
+                if (m) base = Math.min(base, indentOf(m[1]));
             }
-            return raw.filter(item => item.length > 0);
+
+            const doc = { preface: [], items: [], loose: false, renumber: false, start: 1 };
+
+            if (base === Infinity) {
+                doc.items = lines.filter(l => l.trim())
+                    .map(l => ({ indent: '', marker: '', body: l.trim(), rest: [] }));
+                return doc;
+            }
+
+            let current = null;
+            for (const line of lines) {
+                const m = MD_MARKER.exec(line);
+                if (m && indentOf(m[1]) === base) {
+                    current = { indent: m[1], marker: m[2], body: line.slice(m[0].length).trim(), rest: [] };
+                    doc.items.push(current);
+                } else if (current) {
+                    current.rest.push(line);
+                } else {
+                    doc.preface.push(line);
+                }
+            }
+
+            doc.items.forEach((item, i) => {
+                let blanks = 0;
+                while (item.rest.length && !item.rest[item.rest.length - 1].trim()) { item.rest.pop(); blanks++; }
+                if (blanks && i < doc.items.length - 1) doc.loose = true;
+            });
+
+            const numbers = doc.items.map(it => /^(\d+)[.)]/.exec(it.marker)).map(m => m && +m[1]);
+            if (numbers.length && numbers.every(n => n !== null)) {
+                doc.renumber = new Set(numbers).size > 1;
+                doc.start = numbers[0];
+            }
+            return doc;
         }
 
         function cleanItem(str) {
             let s = str;
             if (stripHtmlChk.checked) s = stripHtmlTags(s);
             if (removeFirstWordChk.checked) {
-                let parts = s.trim().split(/\s+/);
+                const parts = s.trim().split(/\s+/);
                 s = parts.length > 1 ? parts.slice(1).join(' ') : '';
             }
             if (removeFirstCharsChk.checked && removeCharsCount.value > 0) {
-                let n = parseInt(removeCharsCount.value) || 0;
+                const n = parseInt(removeCharsCount.value, 10) || 0;
                 s = s.substring(n);
             }
             if (normalizeSpacesChk.checked) s = normalizeSpaces(s);
@@ -737,160 +977,154 @@ permalink: /tools/utilities/ListAlphabetizer.html
             if (ignoreCaseChk.checked) str = str.toLowerCase();
 
             if (ignoreFirstWordsChk.checked) {
-                let n = parseInt(ignoreWordsCount.value) || 1;
-                let parts = str.split(/\s+/);
+                const n = parseInt(ignoreWordsCount.value, 10) || 1;
+                const parts = str.split(/\s+/);
                 str = parts.length > n ? parts.slice(n).join(' ') : '';
             }
 
             if (ignoreDefiniteChk.checked || ignoreIndefiniteChk.checked) {
-                let words = str.split(/\s+/);
-                let articles = [];
+                const words = str.split(/\s+/);
+                const articles = [];
                 if (ignoreDefiniteChk.checked) articles.push('the');
                 if (ignoreIndefiniteChk.checked) articles.push('a', 'an');
-                while (words.length > 0 && articles.includes(words[0].toLowerCase())) {
-                    words.shift();
-                }
+                while (words.length > 0 && articles.includes(words[0].toLowerCase())) words.shift();
                 str = words.join(' ');
             }
             return str;
         }
 
-        function getWordAt(str, pos, zeroBased = false) {
-            let parts = str.trim().split(/\s+/);
-            let idx = zeroBased ? pos : pos - 1;
+        function getWordAt(str, pos) {
+            const parts = str.trim().split(/\s+/);
+            const idx = pos < 0 ? parts.length + pos : pos - 1;
             return (idx >= 0 && idx < parts.length) ? parts[idx] : '';
         }
 
-        function applyOutputFormatting(items) {
-            let outputLines = items.map(line => {
-                let out = line;
-
-                const caseOpt = document.querySelector('input[name="caseOption"]:checked')?.value || 'none';
-                if (caseOpt === 'lower') out = out.toLowerCase();
-                else if (caseOpt === 'upper') out = out.toUpperCase();
-                else if (caseOpt === 'title') {
-                    out = out.replace(/\b\w/g, l => l.toUpperCase());
-                } else if (caseOpt === 'sentence') {
-                    out = out.charAt(0).toUpperCase() + out.slice(1).toLowerCase();
-                }
-
-                return out;
-            });
-
-            if (addCustomTextChk.checked) {
-                const prefix = customPrefix.value || '';
-                const suffix = customSuffix.value || '';
-                outputLines = outputLines.map(line => prefix + line + suffix);
+        function applyCase(text) {
+            switch (checkedValue('caseOption', 'none')) {
+                case 'lower': return text.toLowerCase();
+                case 'upper': return text.toUpperCase();
+                case 'title':
+                    return text.replace(/[\p{L}\p{N}]+(?:['\u2019][\p{L}\p{N}]+)*/gu,
+                        w => w.charAt(0).toUpperCase() + w.slice(1));
+                case 'sentence': return text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
+                default: return text;
             }
-
-            if (numberResultsChk.checked) {
-                const sep = numberSeparator.value || '. ';
-                outputLines = outputLines.map((line, i) => (i + 1) + sep + line);
-            }
-
-            return outputLines;
         }
 
-        function processList() {
-            let rawInput = inputTextarea.value;
-            let items = splitInput(rawInput);
-
-            items = items.map(cleanItem).filter(s => s !== '');
-
-            if (removeDuplicatesChk.checked) {
-                items = [...new Set(items)];
-            }
-
-            const sortMode = document.querySelector('input[name="sortMode"]:checked')?.value || 'az';
-
-            if (sortMode === 'random') {
-                for (let i = items.length - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [items[i], items[j]] = [items[j], items[i]];
-                }
-            } else {
-                items.sort((a, b) => {
-                    let keyA, keyB;
-
-                    if (sortMode === 'lastName') {
-                        keyA = getWordAt(a, -1, true);
-                        keyB = getWordAt(b, -1, true);
-                    } else if (sortMode === 'wordNum') {
-                        const pos = parseInt(sortWordNum.value) || 1;
-                        keyA = getWordAt(a, pos, false);
-                        keyB = getWordAt(b, pos, false);
-                    } else {
-                        keyA = getComparisonKey(a);
-                        keyB = getComparisonKey(b);
-                    }
-
-                    if (sortMode === 'za') {
-                        return keyB.localeCompare(keyA);
-                    } else {
-                        return keyA.localeCompare(keyB);
-                    }
-                });
-            }
-
-            let outputLines = applyOutputFormatting(items);
-
-            if (reverseOrderChk.checked) {
-                outputLines.reverse();
-            }
-
-            const outputSep = document.querySelector('input[name="outputSeparator"]:checked')?.value || 'newline';
-            let joinStr = '\n';
-            if (outputSep === 'comma') joinStr = ', ';
-            else if (outputSep === 'tab') joinStr = '\t';
-            else if (outputSep === 'custom') joinStr = outputCustomDelimiter.value || ',';
-
-            inputTextarea.value = outputLines.join(joinStr);
+        function formatBody(body) {
+            let out = applyCase(body);
+            if (addCustomTextChk.checked) out = (customPrefix.value || '') + out + (customSuffix.value || '');
+            return out;
         }
 
-        function scrambleList() {
-            let rawInput = inputTextarea.value;
-            let items = splitInput(rawInput);
-
-            items = items.map(cleanItem).filter(s => s !== '');
-
-            if (removeDuplicatesChk.checked) {
-                items = [...new Set(items)];
-            }
-
+        function shuffle(items) {
             for (let i = items.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [items[i], items[j]] = [items[j], items[i]];
             }
+        }
 
-            let outputLines = applyOutputFormatting(items);
+        function sortItems(items, mode) {
+            if (mode === 'random') { shuffle(items); return; }
 
-            if (reverseOrderChk.checked) {
-                outputLines.reverse();
-            }
+            const key = item => {
+                if (mode === 'lastName') return getWordAt(item.plain, -1);
+                if (mode === 'wordNum') return getWordAt(item.plain, parseInt(sortWordNum.value, 10) || 1);
+                return getComparisonKey(item.plain);
+            };
+            items.forEach(item => { item.key = key(item); });
 
-            const outputSep = document.querySelector('input[name="outputSeparator"]:checked')?.value || 'newline';
+            items.sort((a, b) => {
+                let result = mode === 'za' ? b.key.localeCompare(a.key) : a.key.localeCompare(b.key);
+                if (result === 0 && (mode === 'lastName' || mode === 'wordNum')) {
+                    result = a.plain.localeCompare(b.plain);
+                }
+                return result;
+            });
+        }
+
+        function renderPlain(items) {
+            const numbering = numberResultsChk.checked;
+            const sep = numberSeparator.value || '. ';
+            const lines = items.map((item, i) => (numbering ? (i + 1) + sep : '') + formatBody(item.body));
+
+            const outputSep = checkedValue('outputSeparator', 'newline');
             let joinStr = '\n';
             if (outputSep === 'comma') joinStr = ', ';
             else if (outputSep === 'tab') joinStr = '\t';
             else if (outputSep === 'custom') joinStr = outputCustomDelimiter.value || ',';
-
-            inputTextarea.value = outputLines.join(joinStr);
+            return lines.join(joinStr);
         }
 
-        alphabetizeBtn.addEventListener('click', processList);
-        scrambleBtn.addEventListener('click', scrambleList);
+        function renderMarkdown(doc, items) {
+            const numbering = numberResultsChk.checked;
+            const sep = numberSeparator.value || '. ';
+
+            const blocks = items.map((item, i) => {
+                let marker = item.marker;
+                if (numbering) marker = (i + 1) + sep;
+                else if (doc.renumber) marker = (doc.start + i) + marker.replace(/^\d+/, '');
+                return [item.indent + marker + formatBody(item.body), ...item.rest].join('\n');
+            });
+
+            const parts = [];
+            if (doc.preface.length) parts.push(doc.preface.join('\n'));
+            parts.push(blocks.join(doc.loose ? '\n\n' : '\n'));
+            return parts.join('\n');
+        }
+
+        function run(shuffleOnly) {
+            const md = markdownChk.checked;
+            const text = inputTextarea.value;
+
+            const doc = md
+                ? parseMarkdown(text)
+                : { preface: [], items: splitInput(text).map(s => ({ indent: '', marker: '', body: s, rest: [] })) };
+
+            let items = doc.items.map(item => ({ ...item, body: cleanItem(item.body) }))
+                .filter(item => item.body !== '' || item.rest.length > 0);
+
+            if (removeDuplicatesChk.checked) {
+                const seen = new Set();
+                items = items.filter(item => {
+                    const id = item.body + '\u0000' + item.rest.join('\n');
+                    if (seen.has(id)) return false;
+                    seen.add(id);
+                    return true;
+                });
+            }
+
+            items.forEach(item => { item.plain = md ? markdownPlain(item.body) : item.body; });
+
+            sortItems(items, shuffleOnly ? 'random' : checkedValue('sortMode', 'az'));
+            if (reverseOrderChk.checked) items.reverse();
+
+            inputTextarea.value = md ? renderMarkdown(doc, items) : renderPlain(items);
+            inputTextarea.scrollTop = 0;
+            inputTextarea.scrollLeft = 0;
+        }
+
+        alphabetizeBtn.addEventListener('click', () => run(false));
+        scrambleBtn.addEventListener('click', () => run(true));
 
         copyBtn.addEventListener('click', async () => {
-            try {
-                await navigator.clipboard.writeText(inputTextarea.value);
+            const done = () => {
                 copyBtn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
                 setTimeout(() => copyBtn.innerHTML = '<i class="fa-solid fa-copy"></i> Copy', 1500);
+            };
+            try {
+                await navigator.clipboard.writeText(inputTextarea.value);
             } catch (err) {
                 inputTextarea.select();
                 document.execCommand('copy');
-                copyBtn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
-                setTimeout(() => copyBtn.innerHTML = '<i class="fa-solid fa-copy"></i> Copy', 1500);
             }
+            done();
+        });
+
+        clearBtn.addEventListener('click', () => {
+            inputTextarea.focus();
+            inputTextarea.select();
+            if (!document.execCommand('delete') || inputTextarea.value) inputTextarea.value = '';
         });
     })();
 </script>
