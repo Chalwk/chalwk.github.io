@@ -1,0 +1,481 @@
+---
+layout: app
+title: "HearMeOut-AAC (app)"
+description: "Build phrases from symbols and speak them aloud. A customisable communication board that works offline."
+permalink: /tools/health-and-wellbeing/hear-me-out-aac/
+css:
+  - /assets/css/tools/hear-me-out-aac.css
+js:
+  - /assets/js/tools/hear-me-out-aac.js
+pwa:
+  name: "HearMeOut-AAC"
+  short_name: "HearMeOut"
+  precache:
+    - /tools/health-and-wellbeing/hear-me-out-aac/symbols.txt
+---
+
+<!-- Copyright (c) 2024-2026. Jericho Crosby (Chalwk). All Rights Reserved. -->
+
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="i-cog" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="3" />
+    <path
+      d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+  </symbol>
+  <symbol id="i-info" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10" />
+    <line x1="12" y1="16" x2="12" y2="12" />
+    <line x1="12" y1="8" x2="12.01" y2="8" />
+  </symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24">
+    <line x1="12" y1="5" x2="12" y2="19" />
+    <line x1="5" y1="12" x2="19" y2="12" />
+  </symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24">
+    <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
+  </symbol>
+  <symbol id="i-exit" viewBox="0 0 24 24">
+    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+    <polyline points="16 17 21 12 16 7" />
+    <line x1="21" y1="12" x2="9" y2="12" />
+  </symbol>
+  <symbol id="i-save" viewBox="0 0 24 24">
+    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+    <polyline points="17 21 17 13 7 13 7 21" />
+    <polyline points="7 3 7 8 15 8" />
+  </symbol>
+  <symbol id="i-download" viewBox="0 0 24 24">
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+    <polyline points="7 10 12 15 17 10" />
+    <line x1="12" y1="15" x2="12" y2="3" />
+  </symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24">
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+    <polyline points="17 8 12 3 7 8" />
+    <line x1="12" y1="3" x2="12" y2="15" />
+  </symbol>
+  <symbol id="i-tags" viewBox="0 0 24 24">
+    <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+    <line x1="7" y1="7" x2="7.01" y2="7" />
+  </symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24">
+    <line x1="4" y1="21" x2="4" y2="14" />
+    <line x1="4" y1="10" x2="4" y2="3" />
+    <line x1="12" y1="21" x2="12" y2="12" />
+    <line x1="12" y1="8" x2="12" y2="3" />
+    <line x1="20" y1="21" x2="20" y2="16" />
+    <line x1="20" y1="12" x2="20" y2="3" />
+    <line x1="1" y1="14" x2="7" y2="14" />
+    <line x1="9" y1="8" x2="15" y2="8" />
+    <line x1="17" y1="16" x2="23" y2="16" />
+  </symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24">
+    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+    <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" />
+  </symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24">
+    <polyline points="1 4 1 10 7 10" />
+    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+  </symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24">
+    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+  </symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24">
+    <polyline points="3 6 5 6 21 6" />
+    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+    <line x1="10" y1="11" x2="10" y2="17" />
+    <line x1="14" y1="11" x2="14" y2="17" />
+  </symbol>
+  <symbol id="i-x" viewBox="0 0 24 24">
+    <line x1="18" y1="6" x2="6" y2="18" />
+    <line x1="6" y1="6" x2="18" y2="18" />
+  </symbol>
+  <symbol id="i-check" viewBox="0 0 24 24">
+    <polyline points="20 6 9 17 4 12" />
+  </symbol>
+  <symbol id="i-left" viewBox="0 0 24 24">
+    <polyline points="15 18 9 12 15 6" />
+  </symbol>
+  <symbol id="i-right" viewBox="0 0 24 24">
+    <polyline points="9 18 15 12 9 6" />
+  </symbol>
+</svg>
+
+<div class="hmo" id="hmo">
+  <div class="hmo-toolbar">
+    <p class="mode-note" id="modeNote" role="status" hidden>Edit mode: tap a symbol to change it.</p>
+
+    <div class="hmo-toolbar-actions">
+      <div class="settings-dropdown">
+        <button class="btn btn-secondary btn-icon" id="settingsToggle" type="button" title="Settings"
+          aria-label="Settings" aria-haspopup="true" aria-expanded="false" aria-controls="settingsMenu">
+          <svg class="icon" aria-hidden="true">
+            <use href="#i-cog" />
+          </svg>
+        </button>
+
+        <div class="settings-menu" id="settingsMenu">
+          <div class="settings-group">
+            <button class="btn btn-secondary" id="addSymbolBtn" type="button">
+              <svg class="icon" aria-hidden="true">
+                <use href="#i-plus" />
+              </svg> Add symbol
+            </button>
+            <button class="btn btn-secondary" id="editModeBtn" type="button">
+              <svg class="icon" aria-hidden="true">
+                <use id="editModeIcon" href="#i-edit" />
+              </svg>
+              <span id="editModeLabel">Edit mode</span>
+            </button>
+            <button class="btn" id="saveBtn" type="button">
+              <svg class="icon" aria-hidden="true">
+                <use href="#i-save" />
+              </svg> Save
+            </button>
+          </div>
+
+          <div class="settings-group">
+            <button class="btn btn-secondary" id="exportBtn" type="button" title="Export symbols and settings">
+              <svg class="icon" aria-hidden="true">
+                <use href="#i-download" />
+              </svg> Export
+            </button>
+            <button class="btn btn-secondary" id="importBtn" type="button" title="Import symbols and settings">
+              <svg class="icon" aria-hidden="true">
+                <use href="#i-upload" />
+              </svg> Import
+            </button>
+            <input accept="application/json" id="importFile" type="file" hidden>
+          </div>
+
+          <div class="settings-group">
+            <button class="btn btn-secondary" id="manageCategoriesBtn" type="button">
+              <svg class="icon" aria-hidden="true">
+                <use href="#i-tags" />
+              </svg> Manage categories
+            </button>
+          </div>
+
+          <div class="settings-group">
+            <button class="btn btn-secondary" id="openSettingsPanelBtn" type="button">
+              <svg class="icon" aria-hidden="true">
+                <use href="#i-sliders" />
+              </svg> Additional settings
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-secondary btn-icon" id="infoToggle" type="button" title="How to use"
+        aria-label="How to use">
+        <svg class="icon" aria-hidden="true">
+          <use href="#i-info" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="phrase-bar">
+    <div class="phrase-display" id="phraseDisplay" role="list" aria-label="Your phrase" aria-live="polite">
+      <span class="empty-message">Select symbols to build your phrase</span>
+    </div>
+
+    <div class="phrase-controls">
+      <button class="btn" id="speakBtn" type="button">
+        <svg class="icon" aria-hidden="true">
+          <use href="#i-volume" />
+        </svg> Speak
+      </button>
+      <button class="btn btn-secondary" id="undoBtn" type="button" title="Undo the last phrase change">
+        <svg class="icon" aria-hidden="true">
+          <use href="#i-undo" />
+        </svg> Undo
+      </button>
+      <button class="btn btn-secondary" id="copyBtn" type="button" title="Copy the phrase text to the clipboard">
+        <svg class="icon" aria-hidden="true">
+          <use href="#i-copy" />
+        </svg> Copy
+      </button>
+      <button class="btn btn-secondary" id="clearBtn" type="button">
+        <svg class="icon" aria-hidden="true">
+          <use href="#i-trash" />
+        </svg> Clear
+      </button>
+    </div>
+  </div>
+
+  <div class="board-container" id="boardWrap" aria-label="Symbol board" tabindex="0">
+    <div class="board-nav-group board-nav-prev-group">
+      <button class="board-nav" id="boardPrevBtn" type="button" aria-label="Previous category">
+        <svg class="icon" aria-hidden="true">
+          <use href="#i-left" />
+        </svg>
+      </button>
+      <div class="swipe-hint swipe-hint-left" aria-hidden="true">
+        <span class="arrow arrow-1">&lt;</span>
+        <span class="arrow arrow-2">&lt;</span>
+        <span class="arrow arrow-3">&lt;</span>
+      </div>
+    </div>
+
+    <div class="board-nav-group board-nav-next-group">
+      <button class="board-nav" id="boardNextBtn" type="button" aria-label="Next category">
+        <svg class="icon" aria-hidden="true">
+          <use href="#i-right" />
+        </svg>
+      </button>
+      <div class="swipe-hint swipe-hint-right" aria-hidden="true">
+        <span class="arrow arrow-1">&gt;</span>
+        <span class="arrow arrow-2">&gt;</span>
+        <span class="arrow arrow-3">&gt;</span>
+      </div>
+    </div>
+
+    <div class="category-indicator" id="categoryIndicator" role="button" tabindex="0" aria-live="polite"
+      title="Jump to another category">Category</div>
+    <div class="category-dropdown" id="categoryDropdown" hidden>
+      <div class="category-dropdown-header">Quick jump</div>
+      <ul class="category-list" id="categoryList"></ul>
+    </div>
+
+    <div class="board-scroll-wrapper">
+      <div class="board" id="board" role="list"></div>
+    </div>
+  </div>
+</div>
+
+<noscript>
+  <p class="empty-message">HearMeOut needs JavaScript turned on to work.</p>
+</noscript>
+
+<div class="modal" id="editModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="modalTitle">Edit symbol</h2>
+      <button class="close" id="closeModal" type="button" aria-label="Close">
+        <svg class="icon" aria-hidden="true">
+          <use href="#i-x" />
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <form id="symbolForm">
+        <div class="form-group">
+          <label for="symbolText">Text</label>
+          <input id="symbolText" required type="text" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label for="symbolImage">Image URL or emoji</label>
+          <input id="symbolImage" placeholder="https://, data:, or an emoji" type="text" autocomplete="off">
+          <small>Or upload an image file (up to 2 MB). Larger images are resized automatically.</small>
+          <input accept="image/*" id="symbolImageFile" type="file">
+        </div>
+        <div class="form-group">
+          <label for="symbolColor">Background colour</label>
+          <input id="symbolColor" type="color" value="#4a86e8">
+        </div>
+        <div class="form-group">
+          <label for="symbolCategory">Category</label>
+          <select id="symbolCategory"></select>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-danger" id="deleteBtn" type="button">
+            <svg class="icon" aria-hidden="true">
+              <use href="#i-trash" />
+            </svg> Delete
+          </button>
+          <div class="modal-buttons">
+            <button class="btn btn-secondary" id="cancelEdit" type="button">
+              <svg class="icon" aria-hidden="true">
+                <use href="#i-x" />
+              </svg> Cancel
+            </button>
+            <button class="btn" type="submit">
+              <svg class="icon" aria-hidden="true">
+                <use href="#i-save" />
+              </svg> Save changes
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="categoriesModal" role="dialog" aria-modal="true" aria-labelledby="categoriesModalTitle"
+  aria-hidden="true">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="categoriesModalTitle">Manage categories</h2>
+      <button class="close" id="closeCategoriesModal" type="button" aria-label="Close">
+        <svg class="icon" aria-hidden="true">
+          <use href="#i-x" />
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label for="newCategoryName">New category name</label>
+        <input id="newCategoryName" placeholder="Enter a category name" type="text" autocomplete="off">
+        <button class="btn" id="addCategoryBtn" type="button">
+          <svg class="icon" aria-hidden="true">
+            <use href="#i-plus" />
+          </svg> Add category
+        </button>
+      </div>
+
+      <div class="categories-list" id="categoriesList"></div>
+
+      <div class="form-actions">
+        <button class="btn btn-secondary" id="closeCategoriesBtn" type="button">
+          <svg class="icon" aria-hidden="true">
+            <use href="#i-x" />
+          </svg> Close
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle"
+  aria-hidden="true">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="settingsModalTitle">Settings</h2>
+      <button class="close" id="closeSettingsModal" type="button" aria-label="Close">
+        <svg class="icon" aria-hidden="true">
+          <use href="#i-x" />
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="settings-panel">
+        <div class="settings-section">
+          <h3>Appearance</h3>
+          <div class="form-group">
+            <label for="settingsThemeSelect">Theme</label>
+            <select id="settingsThemeSelect">
+              <option value="auto">Auto (match the site or device)</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+              <option value="high-contrast">High contrast</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>Speech</h3>
+          <div class="form-group">
+            <label for="settingsVolumeSelect">Speech volume</label>
+            <select id="settingsVolumeSelect">
+              <option value="1">100% (loud)</option>
+              <option value="0.8">80%</option>
+              <option value="0.6">60% (medium)</option>
+              <option value="0.4">40%</option>
+              <option value="0.2">20% (quiet)</option>
+              <option value="0.1">10% (very quiet)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="settingsVoiceSelect">Voice</label>
+            <select id="settingsVoiceSelect"></select>
+          </div>
+          <div class="form-group">
+            <label for="settingsAutoSpeakSelect">Speak as I build</label>
+            <select id="settingsAutoSpeakSelect">
+              <option value="off">Off: only speak the full phrase</option>
+              <option value="on">On: speak each symbol as I tap it</option>
+            </select>
+            <small>Gives immediate spoken feedback for every tap.</small>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>Board layout</h3>
+          <div class="form-group">
+            <label for="settingsGridSizeSelect">Grid columns</label>
+            <select id="settingsGridSizeSelect">
+              <option value="auto">Auto (responsive)</option>
+              <option value="3x4">Fixed: 3 columns per row</option>
+              <option value="4x6">Fixed: 4 columns per row</option>
+              <option value="6x8">Fixed: 6 columns per row</option>
+            </select>
+            <small>Fixed options keep the same number of columns. Rows are added as needed.</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-secondary" id="closeSettingsBtn" type="button">
+          <svg class="icon" aria-hidden="true">
+            <use href="#i-x" />
+          </svg> Close
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle" aria-hidden="true">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="infoModalTitle">How to use</h2>
+      <button class="close" id="closeInfoModal" type="button" aria-label="Close">
+        <svg class="icon" aria-hidden="true">
+          <use href="#i-x" />
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="info-content">
+        <ul>
+          <li><strong>Tap a symbol</strong> to add it to your phrase.</li>
+          <li><strong>Press and hold a symbol</strong> for about half a second to hear it without adding it.</li>
+          <li><strong>Phrase bar:</strong> drag items to reorder them, or tap an item to remove it.</li>
+          <li><strong>Speak</strong> reads the whole phrase aloud.</li>
+          <li><strong>Undo</strong> restores the previous phrase.</li>
+          <li><strong>Copy</strong> copies the phrase text to your clipboard.</li>
+          <li><strong>Clear</strong> empties the phrase bar.</li>
+          <li><strong>Change category</strong> with the side buttons, by swiping, or by tapping the category name.</li>
+        </ul>
+
+        <h3>Settings (cog button)</h3>
+        <ul>
+          <li><strong>Add symbol</strong> and <strong>Edit mode</strong> let you build your own board.</li>
+          <li><strong>Save</strong> keeps your changes on this device.</li>
+          <li><strong>Export</strong> and <strong>Import</strong> back up or share your symbols and settings.</li>
+          <li><strong>Manage categories</strong> renames or deletes categories.</li>
+          <li><strong>Additional settings</strong> has the theme (auto, light, dark or high contrast), speech
+            volume, voice, speak as I build, and the number of grid columns.</li>
+        </ul>
+
+        <h3>Keyboard shortcuts</h3>
+        <ul>
+          <li><kbd>E</kbd> toggles edit mode.</li>
+          <li><kbd>Ctrl+Z</kbd> undoes the last phrase change.</li>
+          <li><kbd>Enter</kbd> or <kbd>Space</kbd> adds the focused symbol.</li>
+          <li><kbd>Left</kbd> and <kbd>Right</kbd> arrows switch category.</li>
+          <li><kbd>Delete</kbd> or <kbd>Backspace</kbd> removes the focused phrase item.</li>
+          <li><kbd>1</kbd> to <kbd>9</kbd> speak cards 1 to 9, and <kbd>0</kbd> speaks card 10.</li>
+          <li><kbd>Ctrl+1</kbd> to <kbd>Ctrl+9</kbd> speak cards 11 to 19, and <kbd>Ctrl+0</kbd> speaks card 20.</li>
+          <li><kbd>Alt+1</kbd> to <kbd>Alt+9</kbd> speak cards 21 to 29, and <kbd>Alt+0</kbd> speaks card 30.</li>
+          <li><kbd>Ctrl+Alt+1</kbd> to <kbd>Ctrl+Alt+9</kbd> speak cards 31 to 39, and <kbd>Ctrl+Alt+0</kbd> speaks
+            card 40.</li>
+          <li><kbd>Escape</kbd> closes the open window or menu.</li>
+        </ul>
+
+        <div class="form-actions">
+          <button class="btn" id="closeInfoBtn" type="button">
+            <svg class="icon" aria-hidden="true">
+              <use href="#i-check" />
+            </svg> Got it
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="assertive" aria-atomic="true"></div>
