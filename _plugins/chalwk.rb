@@ -260,7 +260,7 @@ module Chalwk
   end
 
   module Search
-    HEADING = %r{<h([23])\b[^>]*\bid="([^"]+)"[^>]*>(.*?)</h\1>}m.freeze
+    HEADING = %r{<h([2-6])\b[^>]*\bid="([^"]+)"[^>]*>(.*?)</h\1>}m.freeze
 
     class << self
       def headings(html)

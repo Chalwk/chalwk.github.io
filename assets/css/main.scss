@@ -462,8 +462,10 @@ main {
   line-height: 1.5;
 }
 
-.toc .l3 {
-  margin-left: 1rem;
+@for $i from 3 through 6 {
+  .toc .l#{$i} {
+    margin-left: ($i - 2) * 1rem;
+  }
 }
 
 .prose {
