@@ -1,438 +1,2095 @@
-Hello;😊;#4a86e8;Basic Communication
-Goodbye;👋;#4a86e8;Basic Communication
-Yes;👍;#4a86e8;Basic Communication
-No;👎;#4a86e8;Basic Communication
-Please;✨;#4a86e8;Basic Communication
-Thank you;🙏;#4a86e8;Basic Communication
-Sorry;🙇;#4a86e8;Basic Communication
-OK;👌;#4a86e8;Basic Communication
-Excuse me;🗣️;#4a86e8;Basic Communication
-Maybe;💭;#4a86e8;Basic Communication
-I understand;✅;#4a86e8;Basic Communication
-I don't understand;❓;#4a86e8;Basic Communication
-Love;❤️;#4a86e8;Basic Communication
-Good morning;🌅;#4a86e8;Basic Communication
-Good night;🌙;#4a86e8;Basic Communication
-Welcome;👐;#4a86e8;Basic Communication
-Again;🔁;#4a86e8;Basic Communication
-I don't know;🤷;#4a86e8;Basic Communication
-Yes please;🤝;#4a86e8;Basic Communication
-No thanks;❌;#4a86e8;Basic Communication
-My turn;🔃;#4a86e8;Basic Communication
-Your turn;↩️;#4a86e8;Basic Communication
-Speak louder;📢;#4a86e8;Basic Communication
-Please wait;⌛;#4a86e8;Basic Communication
-Tell me;👄;#4a86e8;Basic Communication
-Good afternoon;🌤️;#4a86e8;Basic Communication
-Good evening;🌆;#4a86e8;Basic Communication
-See you later;🤙;#4a86e8;Basic Communication
-Take care;💛;#4a86e8;Basic Communication
-I'm here;📍;#4a86e8;Basic Communication
-I'm ready;🆗;#4a86e8;Basic Communication
-I love you;💕;#4a86e8;Basic Communication
-I miss you;🥺;#4a86e8;Basic Communication
-My name is;👤;#4a86e8;Basic Communication
-YOUR_NAME_HERE;📛;#4a86e8;Basic Communication
-
-Help;🆘;#ea4335;Needs & Wants
-I want;👉;#ea4335;Needs & Wants
-I need;👐;#ea4335;Needs & Wants
-Stop;🛑;#ea4335;Needs & Wants
-More;➕;#ea4335;Needs & Wants
-Finished;✔️;#ea4335;Needs & Wants
-Toilet;🚽;#ea4335;Needs & Wants
-Pain;🤕;#ea4335;Needs & Wants
-Pee;💦;#ea4335;Needs & Wants
-Poop;💩;#ea4335;Needs & Wants
-Tired;😴;#ea4335;Needs & Wants
-Break;⏸️;#ea4335;Needs & Wants
-I don't want;🙅;#ea4335;Needs & Wants
-Space;🚶;#ea4335;Needs & Wants
-Alone;🚪;#ea4335;Needs & Wants
-Too much;🔥;#ea4335;Needs & Wants
-Hungry;🍽️;#ea4335;Needs & Wants
-Thirsty;💧;#ea4335;Needs & Wants
-Something else;🤔;#ea4335;Needs & Wants
-Need help;🔔;#ea4335;Needs & Wants
-Need a break;☕;#ea4335;Needs & Wants
-Need space;↔️;#ea4335;Needs & Wants
-Change it;♻️;#ea4335;Needs & Wants
-Stop now;⏹️;#ea4335;Needs & Wants
-All done now;🏁;#ea4335;Needs & Wants
-Too much;💥;#ea4335;Needs & Wants
-Hug;🤗;#ea4335;Needs & Wants
-Cuddle;🧸;#ea4335;Needs & Wants
-Rest;🛌;#ea4335;Needs & Wants
-Warm up;♨️;#ea4335;Needs & Wants
-Cool down;❄️;#ea4335;Needs & Wants
-Something different;🔄;#ea4335;Needs & Wants
-
-Happy;😄;#fbbc04;Feelings & Emotions
-Sad;😢;#fbbc04;Feelings & Emotions
-Angry;😡;#fbbc04;Feelings & Emotions
-Scared;😨;#fbbc04;Feelings & Emotions
-Excited;🤩;#fbbc04;Feelings & Emotions
-Calm;😌;#fbbc04;Feelings & Emotions
-Surprised;😲;#fbbc04;Feelings & Emotions
-Lonely;🥺;#fbbc04;Feelings & Emotions
-Overwhelmed;🌊;#fbbc04;Feelings & Emotions
-Anxious;😰;#fbbc04;Feelings & Emotions
-Frustrated;😤;#fbbc04;Feelings & Emotions
-Confused;😕;#fbbc04;Feelings & Emotions
-Proud;😊;#fbbc04;Feelings & Emotions
-Loved;💝;#fbbc04;Feelings & Emotions
-Brave;🦁;#fbbc04;Feelings & Emotions
-Bored;🥱;#fbbc04;Feelings & Emotions
-Curious;🤔;#fbbc04;Feelings & Emotions
-Embarrassed;😳;#fbbc04;Feelings & Emotions
-Disappointed;😞;#fbbc04;Feelings & Emotions
-Grateful;🙏;#fbbc04;Feelings & Emotions
-Hopeful;🤞;#fbbc04;Feelings & Emotions
-Shy;😰;#fbbc04;Feelings & Emotions
-Worried;😟;#fbbc04;Feelings & Emotions
-Nervous;😬;#fbbc04;Feelings & Emotions
-Sad;☹️;#fbbc04;Feelings & Emotions
-Happy;😃;#fbbc04;Feelings & Emotions
-Loved;💖;#fbbc04;Feelings & Emotions
-Safe;🛡️;#fbbc04;Feelings & Emotions
-Proud;🏆;#fbbc04;Feelings & Emotions
-Calm;🧘;#fbbc04;Feelings & Emotions
-Angry;🤬;#fbbc04;Feelings & Emotions
-Jealous;😒;#fbbc04;Feelings & Emotions
-Disgusted;🤮;#fbbc04;Feelings & Emotions
-Relieved;😅;#fbbc04;Feelings & Emotions
-Neutral;😐;#fbbc04;Feelings & Emotions
-Determined;😠;#fbbc04;Feelings & Emotions
-
-Headphones;🎧;#9c27b0;Sensory Needs
-Quiet;🔇;#9c27b0;Sensory Needs
-Dark;🌙;#9c27b0;Sensory Needs
-Weighted blanket;🛏️;#9c27b0;Sensory Needs
-Stim;🌀;#9c27b0;Sensory Needs
-Fidget;߷;#9c27b0;Sensory Needs
-Hug;🤗;#9c27b0;Sensory Needs
-No touch;✋;#9c27b0;Sensory Needs
-Different clothes;👕;#9c27b0;Sensory Needs
-Soft;☁️;#9c27b0;Sensory Needs
-Loud;🔊;#9c27b0;Sensory Needs
-Bright;💡;#9c27b0;Sensory Needs
-Pressure;⏬;#9c27b0;Sensory Needs
-Chew;😬;#9c27b0;Sensory Needs
-Swing;🎠;#9c27b0;Sensory Needs
-Too loud;🗣;#9c27b0;Sensory Needs
-Too bright;💡;#9c27b0;Sensory Needs
-Texture;👆;#9c27b0;Sensory Needs
-Deep pressure;⚖️;#9c27b0;Sensory Needs
-Soft clothes;🧸;#9c27b0;Sensory Needs
-Chewy;🥨;#9c27b0;Sensory Needs
-Spin;🎡;#9c27b0;Sensory Needs
-Smells bother me;👃;#9c27b0;Sensory Needs
-Too noisy;🔉;#9c27b0;Sensory Needs
-Less noise;🔈;#9c27b0;Sensory Needs
-Weighted vest;🦺;#9c27b0;Sensory Needs
-Sensory bin;🧺;#9c27b0;Sensory Needs
-Tent;⛺;#9c27b0;Sensory Needs
-Light;💡;#9c27b0;Sensory Needs
-
-Me;🙂;#00bcd4;People & Pronouns
-You;👉;#00bcd4;People & Pronouns
-Friend;🧑‍🤝‍🧑;#00bcd4;People & Pronouns
-Family;👨‍👩‍👦;#00bcd4;People & Pronouns
-Teacher;👩‍🏫;#00bcd4;People & Pronouns
-Mum;👩;#00bcd4;People & Pronouns
-Dad;👨;#00bcd4;People & Pronouns
-Doctor;👨‍⚕️;#00bcd4;People & Pronouns
-Therapist;🧠;#00bcd4;People & Pronouns
-Support worker;👥;#00bcd4;People & Pronouns
-They;👥;#00bcd4;People & Pronouns
-He;👨;#00bcd4;People & Pronouns
-She;👩;#00bcd4;People & Pronouns
-We;👥;#00bcd4;People & Pronouns
-Brother;👦;#00bcd4;People & Pronouns
-Sister;👩;#00bcd4;People & Pronouns
-Grandma;👵;#00bcd4;People & Pronouns
-Grandpa;👴;#00bcd4;People & Pronouns
-Baby;👶;#00bcd4;People & Pronouns
-Pet;🐶;#00bcd4;People & Pronouns
-Nurse;💉;#00bcd4;People & Pronouns
-Caregiver;⚕️;#00bcd4;People & Pronouns
-Everybody;🌍;#00bcd4;People & Pronouns
-Someone;🧑;#00bcd4;People & Pronouns
-Cousin;🔗;#00bcd4;People & Pronouns
-Aunt;👩‍🦰;#00bcd4;People & Pronouns
-Uncle;👨‍🦰;#00bcd4;People & Pronouns
-Older person;🧓;#00bcd4;People & Pronouns
-Student;🎓;#00bcd4;People & Pronouns
-Neighbour;🏡;#00bcd4;People & Pronouns
-Visitor;🚪;#00bcd4;People & Pronouns
-Animal;🐾;#00bcd4;People & Pronouns
-Stranger;🕵️;#00bcd4;People & Pronouns
-
-Eat;🍽️;#9c27b0;Common Actions
-Drink;🥤;#9c27b0;Common Actions
-Play;🎮;#9c27b0;Common Actions
-Go;🏃;#9c27b0;Common Actions
-Come;👣;#9c27b0;Common Actions
-Look;👀;#9c27b0;Common Actions
-Listen;👂;#9c27b0;Common Actions
-Wait;⏳;#9c27b0;Common Actions
-Talk;💬;#9c27b0;Common Actions
-Sleep;🛌;#9c27b0;Common Actions
-Read;📖;#9c27b0;Common Actions
-Write;✍️;#9c27b0;Common Actions
-Watch;📺;#9c27b0;Common Actions
-Breathe;🌬️;#9c27b0;Common Actions
-Rest;😴;#9c27b0;Common Actions
-Run;🏃;#9c27b0;Common Actions
-Jump;🦘;#9c27b0;Common Actions
-Sit;🪑;#9c27b0;Common Actions
-Stand;🧍;#9c27b0;Common Actions
-Open;📭;#9c27b0;Common Actions
-Close;🔒;#9c27b0;Common Actions
-Wash hands;🧼;#9c27b0;Common Actions
-Brush teeth;🦷;#9c27b0;Common Actions
-Open it;🔓;#9c27b0;Common Actions
-Close it;🔐;#9c27b0;Common Actions
-Give;🎁;#9c27b0;Common Actions
-Take;🖐️;#9c27b0;Common Actions
-Make;🔨;#9c27b0;Common Actions
-Fix;🧰;#9c27b0;Common Actions
-Clean up;🧹;#9c27b0;Common Actions
-Cut;✂️;#9c27b0;Common Actions
-Turn on;🔛;#9c27b0;Common Actions
-Turn off;🔌;#9c27b0;Common Actions
-Share;📤;#9c27b0;Common Actions
-Cook;🍳;#9c27b0;Common Actions
-Shower;🚿;#9c27b0;Common Actions
-Exercise;🏋️;#9c27b0;Common Actions
-Climb;🧗;#9c27b0;Common Actions
-Drive;🚗;#9c27b0;Common Actions
-Fly;✈️;#9c27b0;Common Actions
-Shop;🛒;#9c27b0;Common Actions
-
-Home;🏠;#34a853;Places
-School;🏫;#34a853;Places
-Bathroom;🚻;#34a853;Places
-Outside;🌳;#34a853;Places
-Shop;🛒;#34a853;Places
-Car;🚗;#34a853;Places
-Park;🌲;#34a853;Places
-Work;💼;#34a853;Places
-Quiet room;🚪;#34a853;Places
-Bedroom;🛏️;#34a853;Places
-Hospital;🏥;#34a853;Places
-Restaurant;🍽️;#34a853;Places
-Kitchen;🍳;#34a853;Places
-Playground;⚽;#34a853;Places
-Beach;🏖️;#34a853;Places
-Library;📚;#34a853;Places
-Bus stop;🚏;#34a853;Places
-Town;🏘️;#34a853;Places
-Office;🏢;#34a853;Places
-Store;🏪;#34a853;Places
-Cafe;🥐;#34a853;Places
-Airport;✈️;#34a853;Places
-Train station;🚉;#34a853;Places
-Farm;🚜;#34a853;Places
-Garden;🌻;#34a853;Places
-Dentist;🦷;#34a853;Places
-Pharmacy;⚕️;#34a853;Places
-Church;⛪;#34a853;Places
-Mall;🏬;#34a853;Places
-Cinema;🎦;#34a853;Places
-Zoo;🐘;#34a853;Places
-Museum;🏛️;#34a853;Places
-Stadium;🏟️;#34a853;Places
-Hotel;🏨;#34a853;Places
-
-What?;❓;#9b59b6;Questions
-Where?;🗺️;#9b59b6;Questions
-When?;🕒;#9b59b6;Questions
-Why?;🤔;#9b59b6;Questions
-How?;🛠️;#9b59b6;Questions
-Who?;👤;#9b59b6;Questions
-How long?;⏱️;#9b59b6;Questions
-What next?;➡️;#9b59b6;Questions
-How are you?;🙂;#9b59b6;Questions
-What is that?;❔;#9b59b6;Questions
-Which?;❔;#9b59b6;Questions
-How many?;🔢;#9b59b6;Questions
-Can I?;🤨;#9b59b6;Questions
-What happened?;⁉️;#9b59b6;Questions
-Where is it?;📍;#9b59b6;Questions
-Why not?;❗;#9b59b6;Questions
-Which one?;🔘;#9b59b6;Questions
-How much?;💲;#9b59b6;Questions
-How many?;🔟;#9b59b6;Questions
-Can you help?;⛑️;#9b59b6;Questions
-Is it okay?;🚩;#9b59b6;Questions
-How come?;🤷;#9b59b6;Questions
-Really?;😲;#9b59b6;Questions
-What for?;🎯;#9b59b6;Questions
-What time?;⌚;#9b59b6;Questions
-Where to?;🧭;#9b59b6;Questions
-Who's there?;🚪;#9b59b6;Questions
-
-Now;⏰;#ff9800;Time & Schedule
-Later;⏲️;#ff9800;Time & Schedule
-Time;⏰;#ff9800;Time & Schedule
-Today;📅;#ff9800;Time & Schedule
-Tomorrow;➡️;#ff9800;Time & Schedule
-Yesterday;⬅️;#ff9800;Time & Schedule
-Soon;🔜;#ff9800;Time & Schedule
-Change;🔄;#ff9800;Time & Schedule
-Morning;🌅;#ff9800;Time & Schedule
-Afternoon;🌞;#ff9800;Time & Schedule
-Evening;🌆;#ff9800;Time & Schedule
-Night;🌙;#ff9800;Time & Schedule
-Next;➡️;#ff9800;Time & Schedule
-Last;🔚;#ff9800;Time & Schedule
-Week;🗓️;#ff9800;Time & Schedule
-Month;📅;#ff9800;Time & Schedule
-Earlier;⏪;#ff9800;Time & Schedule
-Later;⏩;#ff9800;Time & Schedule
-Today;📆;#ff9800;Time & Schedule
-Weekday;🗒️;#ff9800;Time & Schedule
-Weekend;🥳;#ff9800;Time & Schedule
-Before school;🔙;#ff9800;Time & Schedule
-Next;⏭️;#ff9800;Time & Schedule
-Last;⏮️;#ff9800;Time & Schedule
-Minute;🕰️;#ff9800;Time & Schedule
-Hour;🕛;#ff9800;Time & Schedule
-Always;♾️;#ff9800;Time & Schedule
-Never;🚫;#ff9800;Time & Schedule
-Sometimes;🔀;#ff9800;Time & Schedule
-Day;☀️;#ff9800;Time & Schedule
-
-Water;💧;#e74c3c;Food & Drink
-Juice;🧃;#e74c3c;Food & Drink
-Snack;🍎;#e74c3c;Food & Drink
-Lunch;🥪;#e74c3c;Food & Drink
-Dinner;🍽️;#e74c3c;Food & Drink
-Safe food;⭐;#e74c3c;Food & Drink
-Breakfast;🍳;#e74c3c;Food & Drink
-Fruit;🍎;#e74c3c;Food & Drink
-Vegetable;🥦;#e74c3c;Food & Drink
-Milk;🥛;#e74c3c;Food & Drink
-Cereal;🥣;#e74c3c;Food & Drink
-Pizza;🍕;#e74c3c;Food & Drink
-Chicken;🍗;#e74c3c;Food & Drink
-Pasta;🍝;#e74c3c;Food & Drink
-Candy;🍬;#e74c3c;Food & Drink
-Ice cream;🍦;#e74c3c;Food & Drink
-Bread;🍞;#e74c3c;Food & Drink
-Cheese;🧀;#e74c3c;Food & Drink
-Egg;🥚;#e74c3c;Food & Drink
-Banana;🍌;#e74c3c;Food & Drink
-Soup;🍜;#e74c3c;Food & Drink
-Tea;🍵;#e74c3c;Food & Drink
-Rice;🍚;#e74c3c;Food & Drink
-Fish;🐟;#e74c3c;Food & Drink
-Cake;🎂;#e74c3c;Food & Drink
-Salad;🥗;#e74c3c;Food & Drink
-Peanuts;🥜;#e74c3c;Food & Drink
-Cookie;🍪;#e74c3c;Food & Drink
-Chocolate;🍫;#e74c3c;Food & Drink
-Chips;🍟;#e74c3c;Food & Drink
-Popcorn;🍿;#e74c3c;Food & Drink
-Sandwich;🥙;#e74c3c;Food & Drink
-Ramen;🍲;#e74c3c;Food & Drink
-Hot dog;🌭;#e74c3c;Food & Drink
-Burger;🍔;#e74c3c;Food & Drink
-Taco;🌮;#e74c3c;Food & Drink
-Sushi;🍣;#e74c3c;Food & Drink
-Donut;🍩;#e74c3c;Food & Drink
-
-Game;🎲;#2ecc71;Activities & Play
-Music;🎵;#2ecc71;Activities & Play
-Draw;🎨;#2ecc71;Activities & Play
-Walk;🚶;#2ecc71;Activities & Play
-Special interest;❤️;#2ecc71;Activities & Play
-Routine;📋;#2ecc71;Activities & Play
-Swim;🏊;#2ecc71;Activities & Play
-Dance;💃;#2ecc71;Activities & Play
-Sing;🎤;#2ecc71;Activities & Play
-Bubbles;🧼;#2ecc71;Activities & Play
-Ball;⚽;#2ecc71;Activities & Play
-Puzzle;🧩;#2ecc71;Activities & Play
-Bike;🚲;#2ecc71;Activities & Play
-iPad;📱;#2ecc71;Activities & Play
-Craft;🧵;#2ecc71;Activities & Play
-Build;🧱;#2ecc71;Activities & Play
-color;🖍️;#2ecc71;Activities & Play
-Movie;🎬;#2ecc71;Activities & Play
-Computer;💻;#2ecc71;Activities & Play
-Console;🕹️;#2ecc71;Activities & Play
-Dance;🕺;#2ecc71;Activities & Play
-Sing;🎶;#2ecc71;Activities & Play
-Adventure;🧭;#2ecc71;Activities & Play
-Story;📜;#2ecc71;Activities & Play
-Trampoline;🤸;#2ecc71;Activities & Play
-Skate;🛹;#2ecc71;Activities & Play
-Board game;♟️;#2ecc71;Activities & Play
-Cards;🃏;#2ecc71;Activities & Play
-Sensory play;🌀;#2ecc71;Activities & Play
-Science;🔬;#2ecc71;Activities & Play
-Cooking;🍳;#2ecc71;Activities & Play
-Gardening;🌱;#2ecc71;Activities & Play
-Reading;📖;#2ecc71;Activities & Play
-Pet care;🐶;#2ecc71;Activities & Play
-
-Headache;🤕;#8e44ad;Body & Health
-Stomach ache;🤢;#8e44ad;Body & Health
-Medicine;💊;#8e44ad;Body & Health
-Meltdown;🌪️;#8e44ad;Body & Health
-Allergy;🤧;#8e44ad;Body & Health
-Temperature;🌡️;#8e44ad;Body & Health
-Cough;😷;#8e44ad;Body & Health
-Itchy;🦟;#8e44ad;Body & Health
-Headache;🤯;#8e44ad;Body & Health
-Medicine;🩺;#8e44ad;Body & Health
-Meltdown;🌋;#8e44ad;Body & Health
-Shutdown;📴;#8e44ad;Body & Health
-Allergy;🌸;#8e44ad;Body & Health
-Temperature;♨️;#8e44ad;Body & Health
-Cough;🤒;#8e44ad;Body & Health
-Itchy;🐜;#8e44ad;Body & Health
-Dizzy;🥴;#8e44ad;Body & Health
-Need doctor;🚑;#8e44ad;Body & Health
-Sore throat;😫;#8e44ad;Body & Health
-Broken bone;🦴;#8e44ad;Body & Health
-Bandage;🩹;#8e44ad;Body & Health
-Injection;💉;#8e44ad;Body & Health
-Cough drop;🍬;#8e44ad;Body & Health
-Sick;🤢;#8e44ad;Body & Health
-Hot;🥵;#8e44ad;Body & Health
-Cold;🥶;#8e44ad;Body & Health
-
-Big;👐;#f39c12;Descriptors
-Small;🤏;#f39c12;Descriptors
-Fast;⚡;#f39c12;Descriptors
-Slow;🐢;#f39c12;Descriptors
-Wet;💦;#f39c12;Descriptors
-Dry;☀️;#f39c12;Descriptors
-Clean;🧼;#f39c12;Descriptors
-Dirty;🟤;#f39c12;Descriptors
-Same;🔁;#f39c12;Descriptors
-Different;🔀;#f39c12;Descriptors
-All;💯;#f39c12;Descriptors
-None;🙅‍♂️;#f39c12;Descriptors
-Down;⬇️;#f39c12;Descriptors
-Up;⬆️;#f39c12;Descriptors
-Less;📉;#f39c12;Descriptors
-Near;🧲;#f39c12;Descriptors
-Far;🏹;#f39c12;Descriptors
-New;🆕;#f39c12;Descriptors
-Old;🏚️;#f39c12;Descriptors
-Heavy;🏋️;#f39c12;Descriptors
-Light;☁️;#f39c12;Descriptors
-Easy;✌️;#f39c12;Descriptors
-Hard;💪;#f39c12;Descriptors
-Open;🔓;#f39c12;Descriptors
-Closed;🔒;#f39c12;Descriptors
-Loud;🔊;#f39c12;Descriptors
-Quiet;🔇;#f39c12;Descriptors
-Soft;☁️;#f39c12;Descriptors
-Rough;🧱;#f39c12;Descriptors
-Smooth;🧈;#f39c12;Descriptors
-Sticky;🍯;#f39c12;Descriptors
+Hello;😊;#4a86e8;Phrases/Greetings & Farewells;false;false;false
+Good morning;🌅;#4a86e8;Phrases/Greetings & Farewells;false;false;false
+Good afternoon;🌤️;#4a86e8;Phrases/Greetings & Farewells;false;false;false
+Good evening;🌆;#4a86e8;Phrases/Greetings & Farewells;false;false;false
+Good night;🌙;#4a86e8;Phrases/Greetings & Farewells;false;false;false
+Goodbye;👋;#4a86e8;Phrases/Greetings & Farewells;false;false;false
+Welcome;👐;#4a86e8;Phrases/Greetings & Farewells;false;false;false
+See you later;🤙;#4a86e8;Phrases/Greetings & Farewells;false;false;false
+Take care;💛;#4a86e8;Phrases/Greetings & Farewells;false;false;false
+Hi;👋;#4a86e8;Phrases/Greetings & Farewells;false;false;false
+Hey;🙋;#4a86e8;Phrases/Greetings & Farewells;false;false;false
+Bye;👋;#4a86e8;Phrases/Greetings & Farewells;false;false;false
+Bye bye;👋;#4a86e8;Phrases/Greetings & Farewells;false;false;false
+Nice to meet you;🤝;#4a86e8;Phrases/Greetings & Farewells;false;false;false
+Good to see you;😃;#4a86e8;Phrases/Greetings & Farewells;false;false;false
+See you tomorrow;📅;#4a86e8;Phrases/Greetings & Farewells;false;false;false
+See you soon;🤗;#4a86e8;Phrases/Greetings & Farewells;false;false;false
+Have a good day;☀️;#4a86e8;Phrases/Greetings & Farewells;false;false;false
+Sweet dreams;😴;#4a86e8;Phrases/Greetings & Farewells;false;false;false
+Welcome back;🏠;#4a86e8;Phrases/Greetings & Farewells;false;false;false
+Happy birthday;🎂;#4a86e8;Phrases/Celebrations & Well Wishes;false;false;false
+Congratulations;🎉;#4a86e8;Phrases/Celebrations & Well Wishes;false;false;false
+Good luck;🍀;#4a86e8;Phrases/Celebrations & Well Wishes;false;false;false
+Merry Christmas;🎄;#4a86e8;Phrases/Celebrations & Well Wishes;false;false;false
+Happy new year;🎆;#4a86e8;Phrases/Celebrations & Well Wishes;false;false;false
+Bless you;🤧;#4a86e8;Phrases/Celebrations & Well Wishes;false;false;false
+Cheers;🥂;#4a86e8;Phrases/Celebrations & Well Wishes;false;false;false
+Long time no see;⌛;#4a86e8;Phrases/Greetings & Farewells;false;false;false
+Please;✨;#4a86e8;Core Words/Social Words;false;true;false
+Thank you;🙏;#4a86e8;Core Words/Social Words;false;true;false
+Sorry;🙇;#4a86e8;Core Words/Social Words;false;true;false
+Excuse me;🗣️;#4a86e8;Core Words/Social Words;false;true;false
+Yes please;🤝;#4a86e8;Phrases/Manners;false;false;false
+No thanks;❌;#4a86e8;Phrases/Manners;false;false;false
+Thanks;🙏;#4a86e8;Core Words/Social Words;false;true;false
+You're welcome;😊;#4a86e8;Phrases/Manners;false;false;false
+No problem;👌;#4a86e8;Phrases/Manners;false;false;false
+Pardon;👂;#4a86e8;Phrases/Manners;false;false;false
+I'm sorry;😔;#4a86e8;Phrases/Manners;false;false;false
+Thank you very much;💐;#4a86e8;Phrases/Manners;false;false;false
+My pleasure;😊;#4a86e8;Phrases/Manners;false;false;false
+After you;➡️;#4a86e8;Phrases/Manners;false;false;false
+Excuse me please;🙋;#4a86e8;Phrases/Manners;false;false;false
+Please stop;✋;#4a86e8;Phrases/Polite Requests;false;false;false
+Please help;🆘;#4a86e8;Phrases/Polite Requests;false;false;false
+Please can I have;🙏;#4a86e8;Phrases/Polite Requests;false;false;false
+May I;🙋;#4a86e8;Phrases/Polite Requests;false;false;false
+Be careful;⚠️;#4a86e8;Safety & Emergency/Emergency;false;false;false
+Well done;👏;#4a86e8;Phrases/Praise & Encouragement;false;false;false
+Good job;👍;#4a86e8;Phrases/Praise & Encouragement;false;false;false
+Nice one;👍;#4a86e8;Phrases/Praise & Encouragement;false;false;false
+Sorry I'm late;⏰;#4a86e8;Phrases/Manners;false;false;false
+Sorry I hurt you;💔;#4a86e8;Phrases/Manners;false;false;false
+That's kind;💝;#4a86e8;Phrases/Praise & Encouragement;false;false;false
+No worries;😌;#4a86e8;Phrases/Manners;false;false;false
+Please move;↔️;#4a86e8;Phrases/Polite Requests;false;false;false
+Don't worry;💝;#4a86e8;Phrases/Manners;false;false;false
+Yes;👍;#4a86e8;Core Words/Responses;false;true;false
+No;👎;#4a86e8;Core Words/Responses;false;true;false
+OK;👌;#4a86e8;Core Words/Responses;false;true;false
+Maybe;💭;#4a86e8;Core Words/Responses;false;true;false
+I understand;✅;#4a86e8;Phrases/Clarifying;false;false;false
+I don't understand;❓;#4a86e8;Phrases/Clarifying;false;false;false
+I don't know;🤷;#4a86e8;Core Words/Responses;false;true;false
+Yeah;👍;#4a86e8;Core Words/Responses;false;true;false
+Nope;🙅;#4a86e8;Core Words/Responses;false;true;false
+Of course;👍;#4a86e8;Core Words/Responses;false;false;false
+Sure;👌;#4a86e8;Core Words/Responses;false;true;false
+Definitely;💯;#4a86e8;Core Words/Responses;false;false;false
+Absolutely;💯;#4a86e8;Core Words/Responses;false;false;false
+Not sure;🤷;#4a86e8;Core Words/Responses;false;false;false
+I think so;🤔;#4a86e8;Phrases/Replies & Opinions;false;false;false
+I don't think so;🙅;#4a86e8;Phrases/Replies & Opinions;false;false;false
+I agree;🤝;#4a86e8;Phrases/Replies & Opinions;false;false;false
+I disagree;🙅;#4a86e8;Phrases/Replies & Opinions;false;false;false
+I like it;👍;#4a86e8;Phrases/Replies & Opinions;false;false;false
+I don't like it;👎;#4a86e8;Phrases/Replies & Opinions;false;false;false
+Good idea;💡;#4a86e8;Phrases/Replies & Opinions;false;false;false
+Not now;⏸️;#4a86e8;Core Words/Responses;false;true;false
+Maybe later;⏳;#4a86e8;Phrases/Replies & Opinions;false;false;false
+I can;💪;#4a86e8;Core Words/Responses;false;true;false
+I can't;🚫;#4a86e8;Core Words/Responses;false;true;false
+I know;🧠;#4a86e8;Core Words/Responses;false;true;false
+Right;✅;#4a86e8;Core Words/Responses;false;true;false
+Wrong;❌;#4a86e8;Core Words/Responses;false;true;false
+That's funny;😂;#4a86e8;Phrases/Replies & Opinions;false;false;false
+That's right;✅;#4a86e8;Phrases/Replies & Opinions;false;false;false
+Never mind;🤷;#4a86e8;Phrases/Replies & Opinions;false;false;false
+I forgot;🤯;#4a86e8;Phrases/Clarifying;false;false;false
+Hold on;✋;#4a86e8;Core Words/Responses;false;false;false
+Just a minute;☝️;#4a86e8;Phrases/Replies & Opinions;false;false;false
+Say it again;🔁;#4a86e8;Phrases/Clarifying;false;false;false
+I didn't hear;👂;#4a86e8;Phrases/Clarifying;false;false;false
+Slow down;🐢;#4a86e8;Phrases/Clarifying;false;false;false
+Go ahead;➡️;#4a86e8;Phrases/Replies & Opinions;false;false;false
+Me too;🙋;#4a86e8;Core Words/Responses;false;true;false
+Me first;1️⃣;#4a86e8;Core Words/Responses;false;false;false
+I did it;🎉;#4a86e8;Phrases/Replies & Opinions;false;false;false
+I'm done;✅;#4a86e8;Phrases/Replies & Opinions;false;false;false
+I'm listening;👂;#4a86e8;Phrases/Replies & Opinions;false;false;false
+I'm thinking;🤔;#4a86e8;Phrases/Replies & Opinions;false;false;false
+I'm trying;💪;#4a86e8;Phrases/Replies & Opinions;false;false;false
+Not me;🙅;#4a86e8;Phrases/Replies & Opinions;false;false;false
+It's okay;👌;#4a86e8;Phrases/Replies & Opinions;false;false;false
+I need help;🆘;#4a86e8;Phrases/Wants & Needs;false;false;false
+I'm confused;😕;#4a86e8;Phrases/Clarifying;false;false;false
+I'm finished;🏁;#4a86e8;Phrases/Replies & Opinions;false;false;false
+Love;❤️;#4a86e8;Feelings/Positive;false;true;false
+Again;🔁;#4a86e8;Core Words/Requests & Commands;false;true;false
+My turn;🔃;#4a86e8;Phrases/Social Interaction;false;false;false
+Your turn;↩️;#4a86e8;Phrases/Social Interaction;false;false;false
+Speak louder;📢;#4a86e8;Phrases/Social Interaction;false;false;false
+Please wait;⌛;#4a86e8;Phrases/Social Interaction;false;false;false
+Tell me;👄;#4a86e8;Phrases/Social Interaction;false;false;false
+I'm here;📍;#4a86e8;Phrases/Social Interaction;false;false;false
+I'm ready;🆗;#4a86e8;Phrases/Social Interaction;false;false;false
+I love you;💕;#4a86e8;Phrases/Social Interaction;false;false;false
+I miss you;🥺;#4a86e8;Phrases/Social Interaction;false;false;false
+My name is;👤;#4a86e8;About Me/Personal Info;false;false;false
+I'm autistic;🧩;#4a86e8;About Me/Support Needs;false;false;false
+I have ADHD;⚡;#4a86e8;About Me/Support Needs;false;false;false
+I use this to talk;📱;#4a86e8;About Me/Support Needs;false;false;false
+I'm non-speaking;🤐;#4a86e8;About Me/Support Needs;false;false;false
+Please be patient;⏳;#4a86e8;About Me/Support Needs;false;false;false
+I need time to answer;⏱️;#4a86e8;About Me/Support Needs;false;false;false
+Give me time;⏱️;#4a86e8;About Me/Support Needs;false;false;false
+My favourite;⭐;#4a86e8;About Me/Likes & Dislikes;false;false;false
+Favourite color;🎨;#4a86e8;About Me/Likes & Dislikes;false;false;false
+Favourite food;🍽️;#4a86e8;About Me/Likes & Dislikes;false;false;false
+Favourite game;🎮;#4a86e8;About Me/Likes & Dislikes;false;false;false
+Favourite show;📺;#4a86e8;About Me/Likes & Dislikes;false;false;false
+Favourite song;🎵;#4a86e8;About Me/Likes & Dislikes;false;false;false
+I like;👍;#4a86e8;About Me/Likes & Dislikes;false;false;false
+I don't like;👎;#4a86e8;About Me/Likes & Dislikes;false;false;false
+I'm allergic;🚫;#4a86e8;About Me/Health & Access;false;false;false
+My birthday;🎂;#4a86e8;About Me/Personal Info;false;false;false
+My address;🏠;#4a86e8;About Me/Personal Info;false;false;false
+My phone number;📞;#4a86e8;About Me/Personal Info;false;false;false
+I live at;🏡;#4a86e8;About Me/Personal Info;false;false;false
+I'm lost;🗺️;#4a86e8;Safety & Emergency/Emergency;false;false;false
+I'm learning;📚;#4a86e8;About Me/Skills & Learning;false;false;false
+I'm a boy;👦;#4a86e8;About Me/Personal Info;false;false;false
+I'm a girl;👧;#4a86e8;About Me/Personal Info;false;false;false
+I'm left handed;🤚;#4a86e8;About Me/Personal Info;false;false;false
+I'm right handed;✋;#4a86e8;About Me/Personal Info;false;false;false
+I'm good at;🏆;#4a86e8;About Me/Skills & Learning;false;false;false
+I'm not good at;🤷;#4a86e8;About Me/Skills & Learning;false;false;false
+I use a wheelchair;♿;#4a86e8;About Me/Health & Access;false;false;false
+I wear glasses;👓;#4a86e8;About Me/Health & Access;false;false;false
+I can't hear well;👂;#4a86e8;About Me/Health & Access;false;false;false
+I can't see well;👁️;#4a86e8;About Me/Health & Access;false;false;false
+I get overwhelmed;🌀;#4a86e8;About Me/Support Needs;false;false;false
+I need routine;📅;#4a86e8;About Me/Support Needs;false;false;false
+I need a plan;📋;#4a86e8;About Me/Support Needs;false;false;false
+I take medicine;💊;#4a86e8;About Me/Health & Access;false;false;false
+Please ask me;❓;#4a86e8;About Me/Support Needs;false;false;false
+Please don't touch me;🚫;#4a86e8;About Me/Support Needs;false;false;false
+This is how I talk;💬;#4a86e8;About Me/Support Needs;false;false;false
+I'm years old;🔢;#4a86e8;About Me/Personal Info;false;false;false
+Help;🆘;#ea4335;Core Words/Requests & Commands;false;true;false
+I want;👉;#ea4335;Core Words/Requests & Commands;false;true;false
+I need;👐;#ea4335;Core Words/Requests & Commands;false;true;false
+Stop;🛑;#ea4335;Core Words/Requests & Commands;false;true;false
+More;➕;#ea4335;Core Words/Requests & Commands;false;true;false
+Finished;✔️;#ea4335;Core Words/Requests & Commands;false;true;false
+I don't want;🙅;#ea4335;Core Words/Requests & Commands;false;true;false
+Need help;🔔;#ea4335;Core Words/Requests & Commands;false;true;false
+Stop now;⏹️;#ea4335;Core Words/Requests & Commands;false;false;false
+All done now;🏁;#ea4335;Core Words/Requests & Commands;false;true;false
+Change it;♻️;#ea4335;Core Words/Requests & Commands;false;false;false
+Something else;🤔;#ea4335;Phrases/Making Choices;false;false;false
+Something different;🔄;#ea4335;Phrases/Making Choices;false;false;false
+I want that;👉;#ea4335;Phrases/Wants & Needs;false;false;false
+I want this;👈;#ea4335;Phrases/Wants & Needs;false;false;false
+I want to go;🚶;#ea4335;Phrases/Wants & Needs;false;false;false
+I want to play;🧸;#ea4335;Phrases/Wants & Needs;false;false;false
+I want to eat;🍽️;#ea4335;Phrases/Wants & Needs;false;false;false
+I want to drink;🥤;#ea4335;Phrases/Wants & Needs;false;false;false
+I want to stop;🛑;#ea4335;Phrases/Wants & Needs;false;false;false
+I want to go home;🏠;#ea4335;Phrases/Wants & Needs;false;false;false
+I'm okay;👌;#ea4335;Phrases/Replies & Opinions;false;false;false
+I'm not okay;🆘;#ea4335;Phrases/Replies & Opinions;false;false;false
+Mine;🙋;#ea4335;Core Words/Requests & Commands;false;true;false
+Yours;🤲;#ea4335;Core Words/Requests & Commands;false;false;false
+Give me;🤲;#ea4335;Core Words/Requests & Commands;false;true;false
+Show me;👀;#ea4335;Core Words/Requests & Commands;false;true;false
+Help me;🆘;#ea4335;Core Words/Requests & Commands;false;true;false
+Again;🔁;#ea4335;Core Words/Requests & Commands;false;true;false
+Enough;✋;#ea4335;Core Words/Requests & Commands;false;true;false
+No more;🚫;#ea4335;Core Words/Requests & Commands;false;true;false
+A lot;➕;#ea4335;Core Words/Quantity;false;true;false
+A little;👌;#ea4335;Core Words/Quantity;false;true;false
+This one;👇;#ea4335;Phrases/Making Choices;false;false;false
+That one;👉;#ea4335;Phrases/Making Choices;false;false;false
+Not that;🙅;#ea4335;Phrases/Making Choices;false;false;false
+Different one;🔄;#ea4335;Phrases/Making Choices;false;false;false
+Bring me;🤲;#ea4335;Core Words/Requests & Commands;false;false;false
+Hold this;✊;#ea4335;Core Words/Requests & Commands;false;false;false
+Let go;🖐️;#ea4335;Core Words/Requests & Commands;false;true;false
+Hurry;🏃;#ea4335;Core Words/Requests & Commands;false;true;false
+Wait;⏳;#ea4335;Core Words/Requests & Commands;false;true;false
+Get;🤲;#ea4335;Core Words/Requests & Commands;false;true;false
+Have;🤲;#ea4335;Core Words/Requests & Commands;false;true;false
+Put;📥;#ea4335;Core Words/Requests & Commands;false;true;false
+Emergency;🚨;#ea4335;Safety & Emergency/Emergency;false;false;false
+Danger;⚠️;#ea4335;Safety & Emergency/Emergency;false;false;false
+Fire;🔥;#ea4335;Safety & Emergency/Emergency;false;false;false
+Call police;👮;#ea4335;Safety & Emergency/Emergency;false;false;false
+Call ambulance;🚑;#ea4335;Safety & Emergency/Emergency;false;false;false
+Call 111;📞;#ea4335;Safety & Emergency/Emergency;false;false;false
+Call mum;📞;#ea4335;Safety & Emergency/Emergency;false;false;false
+Call dad;📞;#ea4335;Safety & Emergency/Emergency;false;false;false
+Call someone;📞;#ea4335;Safety & Emergency/Emergency;false;false;false
+Not safe;⛔;#ea4335;Safety & Emergency/Emergency;false;false;false
+Go away;🚷;#ea4335;Core Words/Requests & Commands;false;true;false
+Come here;👋;#ea4335;Core Words/Requests & Commands;false;true;false
+Choose;👆;#ea4335;Phrases/Making Choices;false;false;false
+My turn please;🙋;#ea4335;Phrases/Social Interaction;false;false;false
+Toilet;🚽;#ea4335;Self-Care/Toileting & Hygiene;false;true;false
+Pee;💦;#ea4335;Self-Care/Toileting & Hygiene;false;false;false
+Poop;💩;#ea4335;Self-Care/Toileting & Hygiene;false;false;false
+Hungry;🍽️;#ea4335;Self-Care/Basic Needs;false;true;false
+Thirsty;💧;#ea4335;Self-Care/Basic Needs;false;true;false
+Tired;😴;#ea4335;Self-Care/Basic Needs;false;true;false
+Sleepy;😴;#ea4335;Self-Care/Basic Needs;false;false;false
+Need toilet;🚻;#ea4335;Self-Care/Toileting & Hygiene;false;false;false
+Need a drink;🥤;#ea4335;Self-Care/Basic Needs;false;false;false
+Need to eat;🍽️;#ea4335;Self-Care/Basic Needs;false;false;false
+Need to sleep;🛏️;#ea4335;Self-Care/Basic Needs;false;false;false
+Need a wash;🛁;#ea4335;Self-Care/Toileting & Hygiene;false;false;false
+Need a bath;🛁;#ea4335;Self-Care/Toileting & Hygiene;false;false;false
+Need to rest;🛋️;#ea4335;Self-Care/Basic Needs;false;false;false
+Need fresh air;🌬️;#ea4335;Self-Care/Basic Needs;false;false;false
+Need water;💧;#ea4335;Self-Care/Basic Needs;false;false;false
+Wash;🛁;#ea4335;Self-Care/Toileting & Hygiene;false;false;false
+Bath;🛁;#ea4335;Self-Care/Toileting & Hygiene;false;false;false
+Wipe;🛁;#ea4335;Self-Care/Toileting & Hygiene;false;false;false
+Change nappy;👶;#ea4335;Self-Care/Toileting & Hygiene;false;false;false
+Change clothes;👕;#ea4335;Self-Care/Dressing;false;false;false
+Hair brush;💇;#ea4335;Self-Care/Toileting & Hygiene;false;false;false
+Wash face;🛁;#ea4335;Self-Care/Toileting & Hygiene;false;false;false
+Blow nose;🤧;#ea4335;Self-Care/Toileting & Hygiene;false;false;false
+Hurt;🤕;#ea4335;Body & Health/Pain & Symptoms;false;false;false
+Full;😋;#ea4335;Self-Care/Basic Needs;false;false;false
+Break;⏸️;#ea4335;Self-Regulation/Breaks & Space;false;false;false
+Space;🚶;#ea4335;Self-Regulation/Breaks & Space;false;false;false
+Alone;🚪;#ea4335;Self-Regulation/Breaks & Space;false;false;false
+Too much;🔥;#ea4335;Self-Regulation/Breaks & Space;false;false;false
+Need a break;☕;#ea4335;Self-Regulation/Breaks & Space;false;false;false
+Need space;↔️;#ea4335;Self-Regulation/Breaks & Space;false;false;false
+Hug;🤗;#ea4335;Self-Regulation/Comfort & Connection;false;false;false
+Cuddle;🧸;#ea4335;Self-Regulation/Comfort & Connection;false;false;false
+Rest;🛌;#ea4335;Self-Regulation/Breaks & Space;false;false;false
+Warm up;♨️;#ea4335;Self-Regulation/Environment Changes;false;false;false
+Cool down;❄️;#ea4335;Self-Regulation/Environment Changes;false;false;false
+Blanket;🛏️;#ea4335;Self-Regulation/Comfort Items;false;false;false
+Pillow;🛏️;#ea4335;Self-Regulation/Comfort Items;false;false;false
+Teddy;🧸;#ea4335;Self-Regulation/Comfort Items;false;false;false
+Comfort item;🧸;#ea4335;Self-Regulation/Comfort Items;false;false;false
+Quiet time;🤫;#ea4335;Self-Regulation/Breaks & Space;false;false;false
+Lights off;🌑;#ea4335;Self-Regulation/Environment Changes;false;false;false
+Lights on;💡;#ea4335;Self-Regulation/Environment Changes;false;false;false
+Hold hand;🤝;#ea4335;Self-Regulation/Comfort & Connection;false;false;false
+Sit with me;💺;#ea4335;Self-Regulation/Comfort & Connection;false;false;false
+Stay with me;🤗;#ea4335;Self-Regulation/Comfort & Connection;false;false;false
+Leave me alone;🚷;#ea4335;Self-Regulation/Breaks & Space;false;false;false
+Turn it down;🔉;#ea4335;Self-Regulation/Environment Changes;false;false;false
+Turn it up;🔊;#ea4335;Self-Regulation/Environment Changes;false;false;false
+Cover me;🛌;#ea4335;Self-Regulation/Comfort Items;false;false;false
+Put on jacket;🧥;#ea4335;Self-Regulation/Environment Changes;false;false;false
+Take off jacket;🧥;#ea4335;Self-Regulation/Environment Changes;false;false;false
+Lie down;🛌;#ea4335;Self-Regulation/Comfort & Connection;false;false;false
+Fresh air;🌬️;#ea4335;Self-Regulation/Environment Changes;false;false;false
+Fan;🌀;#ea4335;Self-Regulation/Environment Changes;false;false;false
+Heater;🔥;#ea4335;Self-Regulation/Environment Changes;false;false;false
+Cosy;☕;#ea4335;Self-Regulation/Comfort Items;false;false;false
+Safe place;🛡️;#ea4335;Self-Regulation/Breaks & Space;false;false;false
+Calm place;🕊️;#ea4335;Self-Regulation/Breaks & Space;false;false;false
+Music on;🎵;#ea4335;Self-Regulation/Environment Changes;false;false;false
+Music off;🔇;#ea4335;Self-Regulation/Environment Changes;false;false;false
+Don't talk;🤐;#ea4335;Self-Regulation/Breaks & Space;false;false;false
+Don't touch me;✋;#ea4335;Self-Regulation/Breaks & Space;false;false;false
+Give me time;⏳;#ea4335;Self-Regulation/Breaks & Space;false;false;false
+Comfy;🛋️;#ea4335;Self-Regulation/Comfort Items;false;false;false
+Too hot;😓;#ea4335;Self-Regulation/Environment Changes;false;false;false
+Too cold;❄️;#ea4335;Self-Regulation/Environment Changes;false;false;false
+Happy;😄;#fbbc04;Feelings/Positive;false;true;false
+Excited;🤩;#fbbc04;Feelings/Positive;false;false;false
+Proud;😊;#fbbc04;Feelings/Positive;false;false;false
+Loved;💝;#fbbc04;Feelings/Positive;false;false;false
+Brave;🦁;#fbbc04;Feelings/Positive;false;false;false
+Grateful;🙏;#fbbc04;Feelings/Positive;false;false;false
+Hopeful;🤞;#fbbc04;Feelings/Positive;false;false;false
+Relieved;😅;#fbbc04;Feelings/Positive;false;false;false
+Safe;🛡️;#fbbc04;Feelings/Positive;false;false;false
+Calm;😌;#fbbc04;Feelings/Positive;false;false;false
+Good;😊;#fbbc04;Feelings/Positive;false;true;false
+Great;😁;#fbbc04;Feelings/Positive;false;false;false
+Awesome;🤩;#fbbc04;Feelings/Positive;false;false;false
+Fantastic;🌟;#fbbc04;Feelings/Positive;false;false;false
+Glad;🙂;#fbbc04;Feelings/Positive;false;false;false
+Joyful;😄;#fbbc04;Feelings/Positive;false;false;false
+Cheerful;😃;#fbbc04;Feelings/Positive;false;false;false
+Silly;🤪;#fbbc04;Feelings/Positive;false;false;false
+Funny;😂;#fbbc04;Feelings/Positive;false;false;false
+Amazed;🤩;#fbbc04;Feelings/Positive;false;false;false
+Relaxed;😌;#fbbc04;Feelings/Positive;false;false;false
+Content;🙂;#fbbc04;Feelings/Positive;false;false;false
+Peaceful;🕊️;#fbbc04;Feelings/Positive;false;false;false
+Confident;😎;#fbbc04;Feelings/Positive;false;false;false
+Playful;😜;#fbbc04;Feelings/Positive;false;false;false
+Thankful;🙏;#fbbc04;Feelings/Positive;false;false;false
+Lucky;🍀;#fbbc04;Feelings/Positive;false;false;false
+Interested;🧐;#fbbc04;Feelings/Positive;false;false;false
+Energetic;⚡;#fbbc04;Feelings/Positive;false;false;false
+Pleased;😊;#fbbc04;Feelings/Positive;false;false;false
+Satisfied;😌;#fbbc04;Feelings/Positive;false;false;false
+Loving;❤️;#fbbc04;Feelings/Positive;false;false;false
+Friendly;🤗;#fbbc04;Feelings/Positive;false;false;false
+Kind;💝;#fbbc04;Feelings/Positive;false;false;false
+Love it;😍;#fbbc04;Feelings/Positive;false;false;false
+Better;📈;#fbbc04;Feelings/Positive;false;false;false
+Strong;💪;#fbbc04;Feelings/Positive;false;false;false
+Comfortable;🛋️;#fbbc04;Feelings/Positive;false;false;false
+Sad;😢;#fbbc04;Feelings/Negative;false;true;false
+Angry;😡;#fbbc04;Feelings/Negative;false;true;false
+Scared;😨;#fbbc04;Feelings/Negative;false;true;false
+Lonely;🥺;#fbbc04;Feelings/Negative;false;false;false
+Overwhelmed;🌊;#fbbc04;Feelings/Negative;false;false;false
+Anxious;😰;#fbbc04;Feelings/Negative;false;false;false
+Frustrated;😤;#fbbc04;Feelings/Negative;false;false;false
+Confused;😕;#fbbc04;Feelings/Negative;false;false;false
+Embarrassed;😳;#fbbc04;Feelings/Negative;false;false;false
+Disappointed;😞;#fbbc04;Feelings/Negative;false;false;false
+Worried;😟;#fbbc04;Feelings/Negative;false;false;false
+Nervous;😬;#fbbc04;Feelings/Negative;false;false;false
+Shy;😰;#fbbc04;Feelings/Negative;false;false;false
+Jealous;😒;#fbbc04;Feelings/Negative;false;false;false
+Disgusted;🤮;#fbbc04;Feelings/Negative;false;false;false
+Upset;😢;#fbbc04;Feelings/Negative;false;false;false
+Mad;😠;#fbbc04;Feelings/Negative;false;false;false
+Cross;😤;#fbbc04;Feelings/Negative;false;false;false
+Crying;😭;#fbbc04;Feelings/Negative;false;false;false
+Hurt feelings;💔;#fbbc04;Feelings/Negative;false;false;false
+Afraid;😨;#fbbc04;Feelings/Negative;false;false;false
+Stressed;😫;#fbbc04;Feelings/Negative;false;false;false
+Annoyed;😒;#fbbc04;Feelings/Negative;false;false;false
+Grumpy;😾;#fbbc04;Feelings/Negative;false;false;false
+Irritated;😣;#fbbc04;Feelings/Negative;false;false;false
+Unhappy;☹️;#fbbc04;Feelings/Negative;false;false;false
+Miserable;😞;#fbbc04;Feelings/Negative;false;false;false
+Hopeless;😔;#fbbc04;Feelings/Negative;false;false;false
+Left out;🚪;#fbbc04;Feelings/Negative;false;false;false
+Ignored;🙉;#fbbc04;Feelings/Negative;false;false;false
+Guilty;😳;#fbbc04;Feelings/Negative;false;false;false
+Ashamed;🙈;#fbbc04;Feelings/Negative;false;false;false
+Helpless;🆘;#fbbc04;Feelings/Negative;false;false;false
+Panicked;😱;#fbbc04;Feelings/Negative;false;false;false
+Terrified;😱;#fbbc04;Feelings/Negative;false;false;false
+Furious;🤬;#fbbc04;Feelings/Negative;false;false;false
+Hate it;😡;#fbbc04;Feelings/Negative;false;false;false
+Stuck;🔒;#fbbc04;Feelings/Negative;false;false;false
+Unsafe;⚠️;#fbbc04;Feelings/Negative;false;false;false
+Rushed;⏰;#fbbc04;Feelings/Negative;false;false;false
+Tense;😬;#fbbc04;Feelings/Negative;false;false;false
+Exhausted;😩;#fbbc04;Feelings/Negative;false;false;false
+Homesick;🏠;#fbbc04;Feelings/Negative;false;false;false
+Being bullied;🚫;#fbbc04;Feelings/Negative;false;false;false
+Burnt out;🔋;#fbbc04;Feelings/Negative;false;false;false
+Worse;📉;#fbbc04;Feelings/Negative;false;false;false
+Fed up;😑;#fbbc04;Feelings/Negative;false;false;false
+Sick of it;😖;#fbbc04;Feelings/Negative;false;false;false
+Surprised;😲;#fbbc04;Feelings/Neutral;false;false;false
+Bored;🥱;#fbbc04;Feelings/Neutral;false;false;false
+Curious;🤔;#fbbc04;Feelings/Neutral;false;false;false
+Neutral;😐;#fbbc04;Feelings/Neutral;false;false;false
+Determined;😠;#fbbc04;Feelings/Neutral;false;false;false
+Okay;😐;#fbbc04;Feelings/Neutral;false;false;false
+Fine;🙂;#fbbc04;Feelings/Neutral;false;false;false
+So-so;😐;#fbbc04;Feelings/Neutral;false;false;false
+Unsure;🤷;#fbbc04;Feelings/Neutral;false;false;false
+Thinking;🤔;#fbbc04;Feelings/Neutral;false;false;false
+Wondering;💭;#fbbc04;Feelings/Neutral;false;false;false
+Focused;🎯;#fbbc04;Feelings/Neutral;false;false;false
+Distracted;🌀;#fbbc04;Feelings/Neutral;false;false;false
+Busy;⏳;#fbbc04;Feelings/Neutral;false;false;false
+Restless;😖;#fbbc04;Feelings/Neutral;false;false;false
+Normal;😶;#fbbc04;Feelings/Neutral;false;false;false
+Numb;😶;#fbbc04;Feelings/Neutral;false;false;false
+Mixed feelings;🎭;#fbbc04;Feelings/Neutral;false;false;false
+Hesitant;😬;#fbbc04;Feelings/Neutral;false;false;false
+Impatient;⌚;#fbbc04;Feelings/Neutral;false;false;false
+Undecided;⚖️;#fbbc04;Feelings/Neutral;false;false;false
+Alert;👀;#fbbc04;Feelings/Neutral;false;false;false
+Ready;✅;#fbbc04;Feelings/Neutral;false;false;false
+Awake;👁️;#fbbc04;Feelings/Neutral;false;false;false
+Headphones;🎧;#9c27b0;Sensory/Sound, Light & Clothing;false;false;false
+Weighted blanket;🛏️;#9c27b0;Sensory/Pressure & Movement;false;false;false
+Weighted vest;🦺;#9c27b0;Sensory/Pressure & Movement;false;false;false
+Fidget;🪀;#9c27b0;Sensory/Fidgets & Sensory Play;false;false;false
+Sensory bin;🧺;#9c27b0;Sensory/Fidgets & Sensory Play;false;false;false
+Tent;⛺;#9c27b0;Sensory/Fidgets & Sensory Play;false;false;false
+Swing;🎠;#9c27b0;Sensory/Pressure & Movement;false;false;false
+Spin;🎡;#9c27b0;Sensory/Pressure & Movement;false;false;false
+Chew;😬;#9c27b0;Sensory/Fidgets & Sensory Play;false;false;false
+Chewy;🥨;#9c27b0;Sensory/Fidgets & Sensory Play;false;false;false
+Deep pressure;⚖️;#9c27b0;Sensory/Pressure & Movement;false;false;false
+Pressure;⏬;#9c27b0;Sensory/Pressure & Movement;false;false;false
+Soft clothes;🧸;#9c27b0;Sensory/Sound, Light & Clothing;false;false;false
+Stim;🌀;#9c27b0;Sensory/Fidgets & Sensory Play;false;false;false
+Earplugs;👂;#9c27b0;Sensory/Sound, Light & Clothing;false;false;false
+Sunglasses;🕶️;#9c27b0;Sensory/Sound, Light & Clothing;false;false;false
+Hat;🧢;#9c27b0;Sensory/Sound, Light & Clothing;false;false;false
+Sensory room;🏠;#9c27b0;Sensory/Fidgets & Sensory Play;false;false;false
+Calm corner;🕊️;#9c27b0;Sensory/Fidgets & Sensory Play;false;false;false
+Bean bag;🛋️;#9c27b0;Sensory/Fidgets & Sensory Play;false;false;false
+Squishy;🧸;#9c27b0;Sensory/Fidgets & Sensory Play;false;false;false
+Stress ball;🔵;#9c27b0;Sensory/Fidgets & Sensory Play;false;false;false
+Putty;🔬;#9c27b0;Sensory/Fidgets & Sensory Play;false;false;false
+Spinner;🌀;#9c27b0;Sensory/Fidgets & Sensory Play;false;false;false
+Pop it;🔘;#9c27b0;Sensory/Fidgets & Sensory Play;false;false;false
+Light up toy;💡;#9c27b0;Sensory/Fidgets & Sensory Play;false;false;false
+Lava lamp;💧;#9c27b0;Sensory/Fidgets & Sensory Play;false;false;false
+Timer;⏱️;#9c27b0;Daily Routines/Planning & Schedules;false;false;false
+Visual schedule;📅;#9c27b0;Daily Routines/Planning & Schedules;false;false;false
+Noise cancelling;🎧;#9c27b0;Sensory/Sound, Light & Clothing;false;false;false
+Rocking;💺;#9c27b0;Sensory/Pressure & Movement;false;false;false
+Bounce;🏀;#9c27b0;Sensory/Pressure & Movement;false;false;false
+Squeeze;🤝;#9c27b0;Sensory/Pressure & Movement;false;false;false
+Tight hug;🤗;#9c27b0;Sensory/Pressure & Movement;false;false;false
+Massage;💆;#9c27b0;Sensory/Pressure & Movement;false;false;false
+Dim lights;🔅;#9c27b0;Sensory/Sound, Light & Clothing;false;false;false
+Night light;🌙;#9c27b0;Sensory/Sound, Light & Clothing;false;false;false
+Chew necklace;📿;#9c27b0;Sensory/Fidgets & Sensory Play;false;false;false
+Sensory toys;🧸;#9c27b0;Sensory/Fidgets & Sensory Play;false;false;false
+Sand;🏖️;#9c27b0;Sensory/Fidgets & Sensory Play;false;false;false
+Water play;💦;#9c27b0;Sensory/Fidgets & Sensory Play;false;false;false
+Playdough;🎨;#9c27b0;Sensory/Fidgets & Sensory Play;false;false;false
+Slime;💚;#9c27b0;Sensory/Fidgets & Sensory Play;false;false;false
+Rain sounds;🌧️;#9c27b0;Sensory/Sound, Light & Clothing;false;false;false
+White noise;📻;#9c27b0;Sensory/Sound, Light & Clothing;false;false;false
+Blanket wrap;🛏️;#9c27b0;Sensory/Pressure & Movement;false;false;false
+Heavy work;🏋️;#9c27b0;Sensory/Pressure & Movement;false;false;false
+Mirror;🔍;#9c27b0;Sensory/Fidgets & Sensory Play;false;false;false
+Music;🎵;#9c27b0;Sensory/Sound, Light & Clothing;false;false;false
+Cushion;🛋️;#9c27b0;Sensory/Fidgets & Sensory Play;false;false;false
+Fidget toy;🧩;#9c27b0;Sensory/Fidgets & Sensory Play;false;false;false
+Brush;🖌️;#9c27b0;Sensory/Fidgets & Sensory Play;false;false;false
+Vibration;📳;#9c27b0;Sensory/Pressure & Movement;false;false;false
+Compression;🧦;#9c27b0;Sensory/Pressure & Movement;false;false;false
+Quiet;🔇;#9c27b0;Sensory/Sound Triggers;false;false;false
+Dark;🌙;#9c27b0;Sensory/Light, Smell & Taste Triggers;false;false;false
+No touch;✋;#9c27b0;Sensory/Touch & Texture Triggers;false;false;false
+Different clothes;👕;#9c27b0;Sensory/Touch & Texture Triggers;false;false;false
+Soft;☁️;#9c27b0;Sensory/Touch & Texture Triggers;false;false;false
+Loud;🔊;#9c27b0;Sensory/Sound Triggers;false;false;false
+Bright;💡;#9c27b0;Sensory/Light, Smell & Taste Triggers;false;false;false
+Light;💡;#9c27b0;Sensory/Light, Smell & Taste Triggers;false;false;false
+Too loud;🗣;#9c27b0;Sensory/Sound Triggers;false;false;false
+Too bright;💡;#9c27b0;Sensory/Light, Smell & Taste Triggers;false;false;false
+Texture;👆;#9c27b0;Sensory/Touch & Texture Triggers;false;false;false
+Smells bother me;👃;#9c27b0;Sensory/Light, Smell & Taste Triggers;false;false;false
+Too noisy;🔉;#9c27b0;Sensory/Sound Triggers;false;false;false
+Less noise;🔈;#9c27b0;Sensory/Sound Triggers;false;false;false
+Noise;🔊;#9c27b0;Sensory/Sound Triggers;false;false;false
+Crowds;👥;#9c27b0;Sensory/Crowd & Change Triggers;false;false;false
+Flashing lights;⚡;#9c27b0;Sensory/Light, Smell & Taste Triggers;false;false;false
+Strong smell;🤢;#9c27b0;Sensory/Light, Smell & Taste Triggers;false;false;false
+Scratchy;🎀;#9c27b0;Sensory/Touch & Texture Triggers;false;false;false
+Itchy tag;🏷️;#9c27b0;Sensory/Touch & Texture Triggers;false;false;false
+Tight clothes;👕;#9c27b0;Sensory/Touch & Texture Triggers;false;false;false
+Wet clothes;💦;#9c27b0;Sensory/Touch & Texture Triggers;false;false;false
+Sticky hands;🍯;#9c27b0;Sensory/Touch & Texture Triggers;false;false;false
+Too hot;😓;#9c27b0;Sensory/Sound Triggers;false;false;false
+Too cold;❄️;#9c27b0;Sensory/Sound Triggers;false;false;false
+Too crowded;👥;#9c27b0;Sensory/Crowd & Change Triggers;false;false;false
+Too many people;👥;#9c27b0;Sensory/Crowd & Change Triggers;false;false;false
+Too busy;🌀;#9c27b0;Sensory/Crowd & Change Triggers;false;false;false
+Too fast;⏩;#9c27b0;Sensory/Crowd & Change Triggers;false;false;false
+Too much talking;🗣️;#9c27b0;Sensory/Sound Triggers;false;false;false
+Siren;🚨;#9c27b0;Sensory/Sound Triggers;false;false;false
+Vacuum;🧹;#9c27b0;Sensory/Sound Triggers;false;false;false
+Hand dryer;💨;#9c27b0;Sensory/Sound Triggers;false;false;false
+Hair dryer;💨;#9c27b0;Sensory/Sound Triggers;false;false;false
+Fireworks;🎆;#9c27b0;Sensory/Sound Triggers;false;false;false
+Thunder;⛈️;#9c27b0;Sensory/Sound Triggers;false;false;false
+Barking;🐕;#9c27b0;Sensory/Sound Triggers;false;false;false
+Crying baby;👶;#9c27b0;Sensory/Sound Triggers;false;false;false
+Don't touch;✋;#9c27b0;Sensory/Touch & Texture Triggers;false;false;false
+No hugs;🚫;#9c27b0;Sensory/Touch & Texture Triggers;false;false;false
+Being touched;✋;#9c27b0;Sensory/Touch & Texture Triggers;false;false;false
+Being rushed;⏰;#9c27b0;Sensory/Crowd & Change Triggers;false;false;false
+Mess;🛁;#9c27b0;Sensory/Touch & Texture Triggers;false;false;false
+Food texture;🍽️;#9c27b0;Sensory/Touch & Texture Triggers;false;false;false
+Food smell;👃;#9c27b0;Sensory/Light, Smell & Taste Triggers;false;false;false
+Seams;🧦;#9c27b0;Sensory/Touch & Texture Triggers;false;false;false
+Haircut;✂️;#9c27b0;Sensory/Touch & Texture Triggers;false;false;false
+Bright sun;☀️;#9c27b0;Sensory/Light, Smell & Taste Triggers;false;false;false
+Flickering light;💡;#9c27b0;Sensory/Light, Smell & Taste Triggers;false;false;false
+Echo;🔉;#9c27b0;Sensory/Sound Triggers;false;false;false
+Tickling;👆;#9c27b0;Sensory/Touch & Texture Triggers;false;false;false
+Surprise;🎁;#9c27b0;Sensory/Crowd & Change Triggers;false;false;false
+Unexpected change;🔄;#9c27b0;Sensory/Crowd & Change Triggers;false;false;false
+Eye contact;👁️;#9c27b0;Sensory/Crowd & Change Triggers;false;false;false
+Strong taste;👅;#9c27b0;Sensory/Light, Smell & Taste Triggers;false;false;false
+Spicy;🌶️;#9c27b0;Sensory/Light, Smell & Taste Triggers;false;false;false
+Turn lights off;🌑;#9c27b0;Sensory/Light, Smell & Taste Triggers;false;false;false
+Turn it down;🔉;#9c27b0;Sensory/Sound Triggers;false;false;false
+Mum;👩;#00bcd4;People/Family;false;false;false
+Dad;👨;#00bcd4;People/Family;false;false;false
+Brother;👦;#00bcd4;People/Family;false;false;false
+Sister;👩;#00bcd4;People/Family;false;false;false
+Grandma;👵;#00bcd4;People/Family;false;false;false
+Grandpa;👴;#00bcd4;People/Family;false;false;false
+Cousin;🔗;#00bcd4;People/Family;false;false;false
+Aunt;👩‍🦰;#00bcd4;People/Family;false;false;false
+Uncle;👨‍🦰;#00bcd4;People/Family;false;false;false
+Baby;👶;#00bcd4;People/Family;false;false;false
+Family;👨‍👩‍👦;#00bcd4;People/Family;false;false;false
+Mother;👩;#00bcd4;People/Family;false;false;false
+Father;👨;#00bcd4;People/Family;false;false;false
+Nana;👵;#00bcd4;People/Family;false;false;false
+Papa;👴;#00bcd4;People/Family;false;false;false
+Parents;👫;#00bcd4;People/Family;false;false;false
+Son;👦;#00bcd4;People/Family;false;false;false
+Daughter;👧;#00bcd4;People/Family;false;false;false
+Husband;🤵;#00bcd4;People/Family;false;false;false
+Wife;👰;#00bcd4;People/Family;false;false;false
+Partner;💑;#00bcd4;People/Family;false;false;false
+Stepmum;👩;#00bcd4;People/Family;false;false;false
+Stepdad;👨;#00bcd4;People/Family;false;false;false
+Niece;👧;#00bcd4;People/Family;false;false;false
+Nephew;👦;#00bcd4;People/Family;false;false;false
+Twin;👯;#00bcd4;People/Family;false;false;false
+Grandparents;👵;#00bcd4;People/Family;false;false;false
+Foster carer;🏠;#00bcd4;People/Family;false;false;false
+Whanau;👪;#00bcd4;People/Family;false;false;false
+Auntie;👩;#00bcd4;People/Family;false;false;false
+Boyfriend;💑;#00bcd4;People/Family;false;false;false
+Girlfriend;💑;#00bcd4;People/Family;false;false;false
+Kids;🧒;#00bcd4;People/Family;false;false;false
+Children;🧒;#00bcd4;People/Family;false;false;false
+Toddler;🧒;#00bcd4;People/Family;false;false;false
+Brother in law;👨;#00bcd4;People/Family;false;false;false
+Sister in law;👩;#00bcd4;People/Family;false;false;false
+My family;👪;#00bcd4;People/Family;false;false;false
+Everyone at home;🏠;#00bcd4;People/Family;false;false;false
+Friend;🧑‍🤝‍🧑;#00bcd4;People/Friends & Community;false;false;false
+Neighbour;🏡;#00bcd4;People/Friends & Community;false;false;false
+Visitor;🚪;#00bcd4;People/Friends & Community;false;false;false
+Stranger;🕵️;#00bcd4;People/Friends & Community;false;false;false
+Older person;🧓;#00bcd4;People/Friends & Community;false;false;false
+Pet;🐶;#00bcd4;Animals/Pets & Animals;false;false;false
+Animal;🐾;#00bcd4;Animals/Pets & Animals;false;false;false
+Best friend;👫;#00bcd4;People/Friends & Community;false;false;false
+Classmate;🎒;#00bcd4;People/Friends & Community;false;false;false
+Boy;👦;#00bcd4;People/Age & Gender;false;false;false
+Girl;👧;#00bcd4;People/Age & Gender;false;false;false
+Man;👨;#00bcd4;People/Age & Gender;false;false;false
+Woman;👩;#00bcd4;People/Age & Gender;false;false;false
+Child;🧒;#00bcd4;People/Age & Gender;false;false;false
+Kid;🧒;#00bcd4;People/Age & Gender;false;false;false
+Adult;🧑;#00bcd4;People/Age & Gender;false;false;false
+Teenager;🧑;#00bcd4;People/Age & Gender;false;false;false
+Crowd;👥;#00bcd4;People/Friends & Community;false;false;false
+Group;👥;#00bcd4;People/Friends & Community;false;false;false
+Team;🏆;#00bcd4;People/Friends & Community;false;false;false
+Boss;👔;#00bcd4;People/Friends & Community;false;false;false
+Colleague;💼;#00bcd4;People/Friends & Community;false;false;false
+Flatmate;🏠;#00bcd4;People/Friends & Community;false;false;false
+Guest;🛎️;#00bcd4;People/Friends & Community;false;false;false
+Dog;🐶;#00bcd4;Animals/Pets & Animals;false;false;false
+Cat;🐱;#00bcd4;Animals/Pets & Animals;false;false;false
+Bird;🐦;#00bcd4;Animals/Pets & Animals;false;false;false
+Rabbit;🐰;#00bcd4;Animals/Pets & Animals;false;false;false
+Horse;🐴;#00bcd4;Animals/Pets & Animals;false;false;false
+Hamster;🐹;#00bcd4;Animals/Pets & Animals;false;false;false
+Someone I know;🙂;#00bcd4;People/Friends & Community;false;false;false
+Someone new;🆕;#00bcd4;People/Friends & Community;false;false;false
+Teammate;🤝;#00bcd4;People/Friends & Community;false;false;false
+Playmate;🧸;#00bcd4;People/Friends & Community;false;false;false
+Teacher;👩‍🏫;#00bcd4;People/Helpers & Professionals;false;false;false
+Doctor;👨‍⚕️;#00bcd4;People/Helpers & Professionals;false;false;false
+Nurse;💉;#00bcd4;People/Helpers & Professionals;false;false;false
+Therapist;🧠;#00bcd4;People/Helpers & Professionals;false;false;false
+Support worker;👥;#00bcd4;People/Helpers & Professionals;false;false;false
+Caregiver;⚕️;#00bcd4;People/Helpers & Professionals;false;false;false
+Student;🎓;#00bcd4;People/Friends & Community;false;false;false
+Police;👮;#00bcd4;People/Helpers & Professionals;false;false;false
+Firefighter;🚒;#00bcd4;People/Helpers & Professionals;false;false;false
+Paramedic;🚑;#00bcd4;People/Helpers & Professionals;false;false;false
+Bus driver;🚌;#00bcd4;People/Helpers & Professionals;false;false;false
+Teacher aide;🧑;#00bcd4;People/Helpers & Professionals;false;false;false
+Principal;🏫;#00bcd4;People/Helpers & Professionals;false;false;false
+Social worker;📋;#00bcd4;People/Helpers & Professionals;false;false;false
+Speech therapist;🗣️;#00bcd4;People/Helpers & Professionals;false;false;false
+Occupational therapist;🖐️;#00bcd4;People/Helpers & Professionals;false;false;false
+Physio;💪;#00bcd4;People/Helpers & Professionals;false;false;false
+Psychologist;🧠;#00bcd4;People/Helpers & Professionals;false;false;false
+Counsellor;💬;#00bcd4;People/Helpers & Professionals;false;false;false
+Pharmacist;💊;#00bcd4;People/Helpers & Professionals;false;false;false
+Vet;🐾;#00bcd4;People/Helpers & Professionals;false;false;false
+Librarian;📚;#00bcd4;People/Helpers & Professionals;false;false;false
+Shop assistant;🛍️;#00bcd4;People/Helpers & Professionals;false;false;false
+Waiter;🍽️;#00bcd4;People/Helpers & Professionals;false;false;false
+Cleaner;🧹;#00bcd4;People/Helpers & Professionals;false;false;false
+Receptionist;🛎️;#00bcd4;People/Helpers & Professionals;false;false;false
+Security guard;💂;#00bcd4;People/Helpers & Professionals;false;false;false
+Lifeguard;🏊;#00bcd4;People/Helpers & Professionals;false;false;false
+Coach;🏅;#00bcd4;People/Helpers & Professionals;false;false;false
+Babysitter;🍼;#00bcd4;People/Helpers & Professionals;false;false;false
+Manager;👔;#00bcd4;People/Helpers & Professionals;false;false;false
+Driver;🚗;#00bcd4;People/Helpers & Professionals;false;false;false
+Interpreter;🤟;#00bcd4;People/Helpers & Professionals;false;false;false
+Hairdresser;💇;#00bcd4;People/Helpers & Professionals;false;false;false
+Bank teller;🏦;#00bcd4;People/Helpers & Professionals;false;false;false
+Me;🙂;#00bcd4;Core Words/Pronouns;false;true;false
+You;👉;#00bcd4;Core Words/Pronouns;false;true;false
+They;👥;#00bcd4;Core Words/Pronouns;false;true;false
+He;👨;#00bcd4;Core Words/Pronouns;false;true;false
+She;👩;#00bcd4;Core Words/Pronouns;false;true;false
+We;👥;#00bcd4;Core Words/Pronouns;false;true;false
+Everybody;🌍;#00bcd4;Core Words/Pronouns;false;false;false
+Someone;🧑;#00bcd4;Core Words/Pronouns;false;false;false
+I;🙋;#00bcd4;Core Words/Pronouns;false;true;false
+My;🙋;#00bcd4;Core Words/Pronouns;false;true;false
+Your;👉;#00bcd4;Core Words/Pronouns;false;true;false
+Him;👨;#00bcd4;Core Words/Pronouns;false;true;false
+Her;👩;#00bcd4;Core Words/Pronouns;false;true;false
+His;👨;#00bcd4;Core Words/Pronouns;false;true;false
+Hers;👩;#00bcd4;Core Words/Pronouns;false;false;false
+Us;👥;#00bcd4;Core Words/Pronouns;false;true;false
+Our;👥;#00bcd4;Core Words/Pronouns;false;true;false
+Them;👥;#00bcd4;Core Words/Pronouns;false;true;false
+Their;👥;#00bcd4;Core Words/Pronouns;false;true;false
+It;🔘;#00bcd4;Core Words/Pronouns;false;true;false
+This;👇;#00bcd4;Core Words/Pronouns;false;true;false
+That;👉;#00bcd4;Core Words/Pronouns;false;true;false
+These;👇;#00bcd4;Core Words/Pronouns;false;true;false
+Those;👉;#00bcd4;Core Words/Pronouns;false;true;false
+Everyone;👥;#00bcd4;Core Words/Pronouns;false;true;false
+Everything;🌐;#00bcd4;Core Words/Pronouns;false;false;false
+Nothing;🚫;#00bcd4;Core Words/Pronouns;false;true;false
+Something;❓;#00bcd4;Core Words/Pronouns;false;true;false
+Anyone;🧑;#00bcd4;Core Words/Pronouns;false;false;false
+Nobody;🚫;#00bcd4;Core Words/Pronouns;false;false;false
+Other;🔄;#00bcd4;Core Words/Pronouns;false;true;false
+Myself;🙋;#00bcd4;Core Words/Pronouns;false;false;false
+Yourself;👉;#00bcd4;Core Words/Pronouns;false;false;false
+Each other;🤝;#00bcd4;Core Words/Pronouns;false;false;false
+Anything;❓;#00bcd4;Core Words/Pronouns;false;false;false
+Anybody;🧑;#00bcd4;Core Words/Pronouns;false;false;false
+Eat;🍽️;#9c27b0;Core Words/Verbs;false;true;false
+Drink;🥤;#9c27b0;Core Words/Verbs;false;true;false
+Sleep;🛌;#9c27b0;Core Words/Verbs;false;true;false
+Wash hands;🧼;#9c27b0;Self-Care/Toileting & Hygiene;false;false;false
+Brush teeth;🦷;#9c27b0;Self-Care/Toileting & Hygiene;false;false;false
+Shower;🚿;#9c27b0;Self-Care/Toileting & Hygiene;false;false;false
+Cook;🍳;#9c27b0;Daily Routines/Meals & Chores;false;false;false
+Clean up;🧹;#9c27b0;Daily Routines/Meals & Chores;false;false;false
+Wake up;⏰;#9c27b0;Daily Routines/Morning & Bedtime;false;false;false
+Get up;🛏️;#9c27b0;Daily Routines/Morning & Bedtime;false;false;false
+Get dressed;👕;#9c27b0;Self-Care/Dressing;false;false;false
+Get undressed;👚;#9c27b0;Self-Care/Dressing;false;false;false
+Brush hair;💇;#9c27b0;Self-Care/Toileting & Hygiene;false;false;false
+Wash face;🛁;#9c27b0;Self-Care/Toileting & Hygiene;false;false;false
+Have a bath;🛁;#9c27b0;Self-Care/Toileting & Hygiene;false;false;false
+Go to bed;🛏️;#9c27b0;Daily Routines/Morning & Bedtime;false;false;false
+Go to school;🏫;#9c27b0;Daily Routines/School & Work;false;false;false
+Go to work;💼;#9c27b0;Daily Routines/School & Work;false;false;false
+Pack bag;🎒;#9c27b0;Daily Routines/Meals & Chores;false;false;false
+Put on shoes;👟;#9c27b0;Self-Care/Dressing;false;false;false
+Tie shoes;👟;#9c27b0;Self-Care/Dressing;false;false;false
+Put on coat;🧥;#9c27b0;Self-Care/Dressing;false;false;false
+Take off;👕;#9c27b0;Self-Care/Dressing;false;false;false
+Use toilet;🚽;#9c27b0;Self-Care/Toileting & Hygiene;false;false;false
+Flush;🚽;#9c27b0;Self-Care/Toileting & Hygiene;false;false;false
+Dry hands;🛁;#9c27b0;Self-Care/Toileting & Hygiene;false;false;false
+Set table;🍽️;#9c27b0;Daily Routines/Meals & Chores;false;false;false
+Wash dishes;🛁;#9c27b0;Daily Routines/Meals & Chores;false;false;false
+Do homework;📚;#9c27b0;Daily Routines/School & Work;false;false;false
+Take medicine;💊;#9c27b0;Body & Health/Medicine & Treatment;false;false;false
+Feed pet;🐾;#9c27b0;Daily Routines/Meals & Chores;false;false;false
+Tidy up;🧹;#9c27b0;Daily Routines/Meals & Chores;false;false;false
+Make bed;🛏️;#9c27b0;Daily Routines/Morning & Bedtime;false;false;false
+Do laundry;👕;#9c27b0;Daily Routines/Meals & Chores;false;false;false
+Eat breakfast;🥣;#9c27b0;Daily Routines/Meals & Chores;false;false;false
+Eat dinner;🍽️;#9c27b0;Daily Routines/Meals & Chores;false;false;false
+Pack lunch;🍱;#9c27b0;Daily Routines/Meals & Chores;false;false;false
+Tidy room;🧹;#9c27b0;Daily Routines/Meals & Chores;false;false;false
+Go;🏃;#9c27b0;Core Words/Verbs;false;true;false
+Come;👣;#9c27b0;Core Words/Verbs;false;true;false
+Run;🏃;#9c27b0;Core Words/Verbs;false;true;false
+Jump;🦘;#9c27b0;Core Words/Verbs;false;true;false
+Sit;🪑;#9c27b0;Core Words/Verbs;false;true;false
+Stand;🧍;#9c27b0;Core Words/Verbs;false;true;false
+Climb;🧗;#9c27b0;Actions/Movement;false;false;false
+Drive;🚗;#9c27b0;Actions/Movement;false;false;false
+Fly;✈️;#9c27b0;Actions/Movement;false;false;false
+Exercise;🏋️;#9c27b0;Actions/Movement;false;false;false
+Shop;🛒;#9c27b0;Actions/Movement;false;false;false
+Walk;🚶;#9c27b0;Core Words/Verbs;false;true;false
+Move;↔️;#9c27b0;Core Words/Verbs;false;true;false
+Turn;🔄;#9c27b0;Core Words/Verbs;false;true;false
+Push;👉;#9c27b0;Core Words/Verbs;false;true;false
+Pull;👌;#9c27b0;Core Words/Verbs;false;true;false
+Carry;🎒;#9c27b0;Actions/Movement;false;false;false
+Throw;🤾;#9c27b0;Actions/Movement;false;false;false
+Catch;🧤;#9c27b0;Actions/Movement;false;false;false
+Kick;⚽;#9c27b0;Actions/Movement;false;false;false
+Hop;🐸;#9c27b0;Actions/Movement;false;false;false
+Skip;🏃;#9c27b0;Actions/Movement;false;false;false
+Crawl;🐛;#9c27b0;Actions/Movement;false;false;false
+Roll;🎳;#9c27b0;Actions/Movement;false;false;false
+Bend;🙇;#9c27b0;Actions/Movement;false;false;false
+Stretch;🧘;#9c27b0;Actions/Movement;false;false;false
+Lie down;🛌;#9c27b0;Actions/Movement;false;false;false
+Get up from;🚶;#9c27b0;Actions/Movement;false;false;false
+Follow;👣;#9c27b0;Core Words/Verbs;false;true;false
+Lead;🚶;#9c27b0;Actions/Movement;false;false;false
+Leave;🚪;#9c27b0;Core Words/Verbs;false;true;false
+Arrive;📍;#9c27b0;Actions/Movement;false;false;false
+Enter;🚪;#9c27b0;Actions/Movement;false;false;false
+Exit;🚪;#9c27b0;Actions/Movement;false;false;false
+Pass;🤝;#9c27b0;Actions/Movement;false;false;false
+Swing;🎠;#9c27b0;Actions/Movement;false;false;false
+Slide;🎠;#9c27b0;Actions/Movement;false;false;false
+March;🥁;#9c27b0;Actions/Movement;false;false;false
+Back up;⏪;#9c27b0;Actions/Movement;false;false;false
+Turn around;🔄;#9c27b0;Actions/Movement;false;false;false
+Fall down;🍂;#9c27b0;Actions/Movement;false;false;false
+Ride;🚲;#9c27b0;Actions/Movement;false;false;false
+Kneel;🙇;#9c27b0;Actions/Movement;false;false;false
+Wait here;🛑;#9c27b0;Core Words/Requests & Commands;false;false;false
+Come back;↩️;#9c27b0;Core Words/Requests & Commands;false;false;false
+Go back;↩️;#9c27b0;Core Words/Requests & Commands;false;false;false
+Go away;🚷;#9c27b0;Core Words/Requests & Commands;false;true;false
+Go outside;🚪;#9c27b0;Actions/Movement;false;false;false
+Go inside;🏠;#9c27b0;Actions/Movement;false;false;false
+Stop moving;🛑;#9c27b0;Core Words/Requests & Commands;false;false;false
+Squat;🏋️;#9c27b0;Actions/Movement;false;false;false
+Play;🎮;#9c27b0;Core Words/Verbs;false;true;false
+Look;👀;#9c27b0;Core Words/Verbs;false;true;false
+Listen;👂;#9c27b0;Core Words/Verbs;false;true;false
+Talk;💬;#9c27b0;Core Words/Verbs;false;true;false
+Read;📖;#9c27b0;Core Words/Verbs;false;true;false
+Write;✍️;#9c27b0;Core Words/Verbs;false;true;false
+Watch;📺;#9c27b0;Core Words/Verbs;false;true;false
+Wait;⏳;#9c27b0;Core Words/Verbs;false;true;false
+Breathe;🌬️;#9c27b0;Core Words/Verbs;false;false;false
+Share;📤;#9c27b0;Core Words/Verbs;false;true;false
+Say;💬;#9c27b0;Core Words/Verbs;false;true;false
+Ask;❓;#9c27b0;Core Words/Verbs;false;true;false
+Answer;💬;#9c27b0;Core Words/Verbs;false;true;false
+Tell;🗣️;#9c27b0;Core Words/Verbs;false;true;false
+Show;👉;#9c27b0;Core Words/Verbs;false;true;false
+Point;👆;#9c27b0;Core Words/Verbs;false;false;false
+Hug;🤗;#9c27b0;Actions/Social & Expression;false;false;false
+Kiss;😘;#9c27b0;Actions/Social & Expression;false;false;false
+High five;✋;#9c27b0;Actions/Social & Expression;false;false;false
+Shake hands;🤝;#9c27b0;Actions/Social & Expression;false;false;false
+Wave;👋;#9c27b0;Actions/Social & Expression;false;false;false
+Smile;😊;#9c27b0;Actions/Social & Expression;false;false;false
+Laugh;😂;#9c27b0;Actions/Social & Expression;false;false;false
+Cry;😭;#9c27b0;Actions/Social & Expression;false;false;false
+Call;📞;#9c27b0;Core Words/Verbs;false;false;false
+Text;📱;#9c27b0;Core Words/Verbs;false;false;false
+Send;📤;#9c27b0;Core Words/Verbs;false;false;false
+Meet;🤝;#9c27b0;Core Words/Verbs;false;false;false
+Invite;💌;#9c27b0;Core Words/Verbs;false;false;false
+Join;➕;#9c27b0;Core Words/Verbs;false;false;false
+Teach;👩‍🏫;#9c27b0;Core Words/Verbs;false;false;false
+Learn;📚;#9c27b0;Core Words/Verbs;false;true;false
+Think;🤔;#9c27b0;Core Words/Verbs;false;true;false
+Remember;🧠;#9c27b0;Core Words/Verbs;false;true;false
+Forget;🤯;#9c27b0;Core Words/Verbs;false;false;false
+Decide;⚖️;#9c27b0;Core Words/Verbs;false;false;false
+Agree;👍;#9c27b0;Core Words/Verbs;false;false;false
+Argue;🗯️;#9c27b0;Actions/Social & Expression;false;false;false
+Hold hands;🤝;#9c27b0;Actions/Social & Expression;false;false;false
+Hear;👂;#9c27b0;Core Words/Verbs;false;true;false
+Smell;👃;#9c27b0;Core Words/Verbs;false;false;false
+Taste;👅;#9c27b0;Core Words/Verbs;false;false;false
+Touch;✋;#9c27b0;Core Words/Verbs;false;true;false
+Feel;👆;#9c27b0;Core Words/Verbs;false;true;false
+Speak;🗣️;#9c27b0;Core Words/Verbs;false;false;false
+Whisper;🤫;#9c27b0;Actions/Social & Expression;false;false;false
+Shout;📢;#9c27b0;Actions/Social & Expression;false;false;false
+Pretend;🎭;#9c27b0;Core Words/Verbs;false;false;false
+Choose;👆;#9c27b0;Core Words/Verbs;false;true;false
+Visit;🏠;#9c27b0;Core Words/Verbs;false;false;false
+Hit;🚫;#9c27b0;Actions/Social & Expression;false;false;false
+Be quiet;🤫;#9c27b0;Phrases/Social Interaction;false;false;false
+Listen to me;👂;#9c27b0;Phrases/Social Interaction;false;false;false
+Look at me;👀;#9c27b0;Phrases/Social Interaction;false;false;false
+Open;📭;#9c27b0;Core Words/Verbs;false;true;false
+Close;🔒;#9c27b0;Core Words/Verbs;false;true;false
+Open it;🔓;#9c27b0;Core Words/Requests & Commands;false;false;false
+Close it;🔐;#9c27b0;Core Words/Requests & Commands;false;false;false
+Give;🎁;#9c27b0;Core Words/Verbs;false;true;false
+Take;🖐️;#9c27b0;Core Words/Verbs;false;true;false
+Make;🔨;#9c27b0;Core Words/Verbs;false;true;false
+Fix;🧰;#9c27b0;Actions/Handling Objects;false;false;false
+Cut;✂️;#9c27b0;Actions/Handling Objects;false;false;false
+Turn on;🔛;#9c27b0;Core Words/Verbs;false;true;false
+Turn off;🔌;#9c27b0;Core Words/Verbs;false;true;false
+Put down;⬇️;#9c27b0;Core Words/Verbs;false;true;false
+Pick up;⬆️;#9c27b0;Core Words/Verbs;false;true;false
+Hold;✊;#9c27b0;Core Words/Verbs;false;true;false
+Drop;💧;#9c27b0;Actions/Handling Objects;false;false;false
+Bring;🤲;#9c27b0;Core Words/Verbs;false;true;false
+Find;🔍;#9c27b0;Core Words/Verbs;false;true;false
+Lose;❓;#9c27b0;Actions/Handling Objects;false;false;false
+Use;🛠️;#9c27b0;Core Words/Verbs;false;true;false
+Fill;🥛;#9c27b0;Actions/Handling Objects;false;false;false
+Pour;🥛;#9c27b0;Actions/Handling Objects;false;false;false
+Stir;🥄;#9c27b0;Actions/Handling Objects;false;false;false
+Mix;🥣;#9c27b0;Actions/Handling Objects;false;false;false
+Peel;🍌;#9c27b0;Actions/Handling Objects;false;false;false
+Wrap;🎁;#9c27b0;Actions/Handling Objects;false;false;false
+Tie;🎀;#9c27b0;Actions/Handling Objects;false;false;false
+Untie;🎀;#9c27b0;Actions/Handling Objects;false;false;false
+Fold;📄;#9c27b0;Actions/Handling Objects;false;false;false
+Zip;🤐;#9c27b0;Actions/Handling Objects;false;false;false
+Button;🔘;#9c27b0;Actions/Handling Objects;false;false;false
+Plug in;🔌;#9c27b0;Actions/Handling Objects;false;false;false
+Charge;🔋;#9c27b0;Actions/Handling Objects;false;false;false
+Press;🔘;#9c27b0;Actions/Handling Objects;false;false;false
+Break;💔;#9c27b0;Actions/Handling Objects;false;false;false
+Clean;🧹;#9c27b0;Actions/Handling Objects;false;false;false
+Dry;🌬️;#9c27b0;Actions/Handling Objects;false;false;false
+Paint;🎨;#9c27b0;Actions/Handling Objects;false;false;false
+Glue;💧;#9c27b0;Actions/Handling Objects;false;false;false
+Stick;📌;#9c27b0;Actions/Handling Objects;false;false;false
+Tear;📄;#9c27b0;Actions/Handling Objects;false;false;false
+Hang;📌;#9c27b0;Actions/Handling Objects;false;false;false
+Lock;🔒;#9c27b0;Actions/Handling Objects;false;false;false
+Unlock;🔓;#9c27b0;Actions/Handling Objects;false;false;false
+Buy;🛒;#9c27b0;Actions/Handling Objects;false;false;false
+Pay;💳;#9c27b0;Actions/Handling Objects;false;false;false
+Sell;🏷️;#9c27b0;Actions/Handling Objects;false;false;false
+Wear;👕;#9c27b0;Actions/Handling Objects;false;false;false
+Swap;🔁;#9c27b0;Actions/Handling Objects;false;false;false
+Hide;🙈;#9c27b0;Actions/Handling Objects;false;false;false
+Check;✅;#9c27b0;Actions/Handling Objects;false;false;false
+Cup;🥛;#9c27b0;Objects/Kitchen & Dining;false;false;false
+Plate;🍽️;#9c27b0;Objects/Kitchen & Dining;false;false;false
+Bowl;🥣;#9c27b0;Objects/Kitchen & Dining;false;false;false
+Spoon;🥄;#9c27b0;Objects/Kitchen & Dining;false;false;false
+Fork;🍴;#9c27b0;Objects/Kitchen & Dining;false;false;false
+Knife;🔪;#9c27b0;Objects/Kitchen & Dining;false;false;false
+Bag;🎒;#9c27b0;Objects/Personal Items;false;false;false
+Phone;📱;#9c27b0;Technology/Devices;false;false;false
+Key;🔑;#9c27b0;Objects/Personal Items;false;false;false
+Book;📖;#9c27b0;Objects/Personal Items;false;false;false
+Pen;🖊️;#9c27b0;Objects/Personal Items;false;false;false
+Toy;🧸;#9c27b0;Play & Leisure/Toys & Pretend Play;false;false;false
+Bed;🛏️;#9c27b0;Objects/Household;false;false;false
+Chair;💺;#9c27b0;Objects/Household;false;false;false
+Table;💺;#9c27b0;Objects/Household;false;false;false
+Door;🚪;#9c27b0;Objects/Household;false;false;false
+Window;🚪;#9c27b0;Objects/Household;false;false;false
+Light;💡;#9c27b0;Objects/Household;false;false;false
+Clock;🕐;#9c27b0;Objects/Household;false;false;false
+Money;💰;#9c27b0;Objects/Personal Items;false;false;false
+Wallet;👛;#9c27b0;Objects/Personal Items;false;false;false
+Bottle;🍼;#9c27b0;Objects/Kitchen & Dining;false;false;false
+Towel;🛁;#9c27b0;Self-Care/Toileting & Hygiene;false;false;false
+Soap;🛁;#9c27b0;Self-Care/Toileting & Hygiene;false;false;false
+Toothbrush;😁;#9c27b0;Self-Care/Toileting & Hygiene;false;false;false
+Toothpaste;😁;#9c27b0;Self-Care/Toileting & Hygiene;false;false;false
+Comb;💇;#9c27b0;Self-Care/Toileting & Hygiene;false;false;false
+Bin;🗑️;#9c27b0;Objects/Household;false;false;false
+Remote;📺;#9c27b0;Technology/Devices;false;false;false
+Shirt;👕;#9c27b0;Objects/Clothing;false;false;false
+Pants;👖;#9c27b0;Objects/Clothing;false;false;false
+Shoes;👟;#9c27b0;Objects/Clothing;false;false;false
+Socks;🧦;#9c27b0;Objects/Clothing;false;false;false
+Jacket;🧥;#9c27b0;Objects/Clothing;false;false;false
+Jumper;🧥;#9c27b0;Objects/Clothing;false;false;false
+Pyjamas;🛌;#9c27b0;Objects/Clothing;false;false;false
+Underwear;👙;#9c27b0;Objects/Clothing;false;false;false
+Dress;👗;#9c27b0;Objects/Clothing;false;false;false
+Gloves;🧤;#9c27b0;Objects/Clothing;false;false;false
+Scarf;🧣;#9c27b0;Objects/Clothing;false;false;false
+Umbrella;☂️;#9c27b0;Objects/Personal Items;false;false;false
+Backpack;🎒;#9c27b0;Objects/Personal Items;false;false;false
+Glasses;👓;#9c27b0;Objects/Personal Items;false;false;false
+Watch;⌚;#9c27b0;Objects/Personal Items;false;false;false
+Batteries;🔋;#9c27b0;Technology/Devices;false;false;false
+Home;🏠;#34a853;Places/Home;false;false;false
+School;🏫;#34a853;Places/School & Work;false;false;false
+Bedroom;🛏️;#34a853;Places/Home;false;false;false
+Bathroom;🚻;#34a853;Places/Home;false;false;false
+Kitchen;🍳;#34a853;Places/Home;false;false;false
+Garden;🌻;#34a853;Places/Home;false;false;false
+Playground;⚽;#34a853;Places/School & Work;false;false;false
+Quiet room;🚪;#34a853;Places/School & Work;false;false;false
+Library;📚;#34a853;Places/School & Work;false;false;false
+Office;🏢;#34a853;Places/School & Work;false;false;false
+Work;💼;#34a853;Places/School & Work;false;false;false
+Living room;🛋️;#34a853;Places/Home;false;false;false
+Dining room;🍽️;#34a853;Places/Home;false;false;false
+Hallway;🚪;#34a853;Places/Home;false;false;false
+Laundry;👕;#34a853;Places/Home;false;false;false
+Garage;🚗;#34a853;Places/Home;false;false;false
+Backyard;🌳;#34a853;Places/Home;false;false;false
+Classroom;🏫;#34a853;Places/School & Work;false;false;false
+Canteen;🍽️;#34a853;Places/School & Work;false;false;false
+Gym;🏋️;#34a853;Places/School & Work;false;false;false
+School hall;🏫;#34a853;Places/School & Work;false;false;false
+Staff room;👩‍🏫;#34a853;Places/School & Work;false;false;false
+Toilets;🚻;#34a853;Places/School & Work;false;false;false
+Sensory room;🕊️;#34a853;Places/School & Work;false;false;false
+Principal's office;🏫;#34a853;Places/School & Work;false;false;false
+Locker;🗄️;#34a853;Places/School & Work;false;false;false
+Desk;💺;#34a853;Places/School & Work;false;false;false
+House;🏠;#34a853;Places/Home;false;false;false
+Flat;🏢;#34a853;Places/Home;false;false;false
+Stairs;🏠;#34a853;Places/Home;false;false;false
+Balcony;🌇;#34a853;Places/Home;false;false;false
+Pool;🏊;#34a853;Places/Home;false;false;false
+Field;🌿;#34a853;Places/School & Work;false;false;false
+Art room;🎨;#34a853;Places/School & Work;false;false;false
+Music room;🎵;#34a853;Places/School & Work;false;false;false
+Computer room;💻;#34a853;Places/School & Work;false;false;false
+Day care;🧸;#34a853;Places/School & Work;false;false;false
+Kindy;🧸;#34a853;Places/School & Work;false;false;false
+University;🎓;#34a853;Places/School & Work;false;false;false
+My room;🛏️;#34a853;Places/Home;false;false;false
+Cubby;🎒;#34a853;Places/Home;false;false;false
+Shed;🏚️;#34a853;Places/Home;false;false;false
+Driveway;🚗;#34a853;Places/Home;false;false;false
+Outside;🌳;#34a853;Places/Outdoors & Nature;false;false;false
+Park;🌲;#34a853;Places/Outdoors & Nature;false;false;false
+Beach;🏖️;#34a853;Places/Outdoors & Nature;false;false;false
+Town;🏘️;#34a853;Places/Community & Entertainment;false;false;false
+Mall;🏬;#34a853;Places/Shops & Eating Out;false;false;false
+Cinema;🎦;#34a853;Places/Community & Entertainment;false;false;false
+Cafe;🥐;#34a853;Places/Shops & Eating Out;false;false;false
+Restaurant;🍽️;#34a853;Places/Shops & Eating Out;false;false;false
+Store;🏪;#34a853;Places/Shops & Eating Out;false;false;false
+Zoo;🐘;#34a853;Places/Community & Entertainment;false;false;false
+Museum;🏛️;#34a853;Places/Community & Entertainment;false;false;false
+Stadium;🏟️;#34a853;Places/Community & Entertainment;false;false;false
+Farm;🚜;#34a853;Places/Outdoors & Nature;false;false;false
+Church;⛪;#34a853;Places/Community & Entertainment;false;false;false
+Hotel;🏨;#34a853;Places/Community & Entertainment;false;false;false
+Supermarket;🛒;#34a853;Places/Shops & Eating Out;false;false;false
+Bakery;🥖;#34a853;Places/Shops & Eating Out;false;false;false
+Bank;🏦;#34a853;Places/Community & Entertainment;false;false;false
+Post office;📮;#34a853;Places/Community & Entertainment;false;false;false
+Petrol station;⛽;#34a853;Places/Community & Entertainment;false;false;false
+Gym centre;🏋️;#34a853;Places/Community & Entertainment;false;false;false
+Swimming pool;🏊;#34a853;Places/Community & Entertainment;false;false;false
+Skate park;🛴;#34a853;Places/Community & Entertainment;false;false;false
+Hairdresser;💇;#34a853;Places/Community & Entertainment;false;false;false
+Barber;💈;#34a853;Places/Community & Entertainment;false;false;false
+Mosque;🕌;#34a853;Places/Community & Entertainment;false;false;false
+Bookshop;📚;#34a853;Places/Shops & Eating Out;false;false;false
+Toy shop;🧸;#34a853;Places/Shops & Eating Out;false;false;false
+Pet shop;🐾;#34a853;Places/Shops & Eating Out;false;false;false
+Market;👕;#34a853;Places/Shops & Eating Out;false;false;false
+Takeaway;🥡;#34a853;Places/Shops & Eating Out;false;false;false
+Fast food;🍔;#34a853;Places/Shops & Eating Out;false;false;false
+Fair;🎡;#34a853;Places/Community & Entertainment;false;false;false
+Theme park;🎢;#34a853;Places/Community & Entertainment;false;false;false
+Bush;🌲;#34a853;Places/Outdoors & Nature;false;false;false
+Forest;🌳;#34a853;Places/Outdoors & Nature;false;false;false
+Mountain;⛰️;#34a853;Places/Outdoors & Nature;false;false;false
+River;🏞️;#34a853;Places/Outdoors & Nature;false;false;false
+Lake;🏞️;#34a853;Places/Outdoors & Nature;false;false;false
+Campground;⛺;#34a853;Places/Outdoors & Nature;false;false;false
+Bowling alley;🎳;#34a853;Places/Community & Entertainment;false;false;false
+Arcade;🕹️;#34a853;Places/Community & Entertainment;false;false;false
+Hardware store;🔧;#34a853;Places/Shops & Eating Out;false;false;false
+Clothes shop;👗;#34a853;Places/Shops & Eating Out;false;false;false
+Shoe shop;👟;#34a853;Places/Shops & Eating Out;false;false;false
+Public toilet;🚻;#34a853;Places/Community & Entertainment;false;false;false
+Car park;🅿️;#34a853;Places/Community & Entertainment;false;false;false
+Footpath;🛣️;#34a853;Places/Community & Entertainment;false;false;false
+Street;🛣️;#34a853;Places/Community & Entertainment;false;false;false
+Shops;🛍️;#34a853;Places/Shops & Eating Out;false;false;false
+Sports field;🏟️;#34a853;Places/Outdoors & Nature;false;false;false
+Friend's house;🏠;#34a853;Places/Community & Entertainment;false;false;false
+Garden centre;🌱;#34a853;Places/Shops & Eating Out;false;false;false
+Cemetery;⚰️;#34a853;Places/Community & Entertainment;false;false;false
+Library;📚;#34a853;Places/Community & Entertainment;false;false;false
+Ice cream shop;🍦;#34a853;Places/Shops & Eating Out;false;false;false
+Hospital;🏥;#34a853;Places/Medical & Health;false;false;false
+Dentist;🦷;#34a853;Places/Medical & Health;false;false;false
+Pharmacy;⚕️;#34a853;Places/Medical & Health;false;false;false
+Doctor's office;💉;#34a853;Places/Medical & Health;false;false;false
+Medical centre;🏥;#34a853;Places/Medical & Health;false;false;false
+Emergency room;🚑;#34a853;Places/Medical & Health;false;false;false
+Ambulance;🚑;#34a853;Places/Medical & Health;false;false;false
+Police station;👮;#34a853;Places/Community Services;false;false;false
+Fire station;🚒;#34a853;Places/Community Services;false;false;false
+Optician;👓;#34a853;Places/Medical & Health;false;false;false
+Hearing clinic;👂;#34a853;Places/Medical & Health;false;false;false
+Therapy room;🛋️;#34a853;Places/Medical & Health;false;false;false
+Counselling;💬;#34a853;Places/Medical & Health;false;false;false
+X-ray;🏥;#34a853;Body & Health/Medicine & Treatment;false;false;false
+Waiting room;💺;#34a853;Places/Medical & Health;false;false;false
+Reception;🛎️;#34a853;Places/Medical & Health;false;false;false
+Blood test;💉;#34a853;Body & Health/Medicine & Treatment;false;false;false
+Appointment;📅;#34a853;Body & Health/Medicine & Treatment;false;false;false
+Check-up;💉;#34a853;Body & Health/Medicine & Treatment;false;false;false
+Vet clinic;🐾;#34a853;Places/Medical & Health;false;false;false
+Chemist;💊;#34a853;Places/Medical & Health;false;false;false
+Dentist chair;😁;#34a853;Body & Health/Medicine & Treatment;false;false;false
+Day clinic;🏥;#34a853;Places/Medical & Health;false;false;false
+Hospital ward;🛏️;#34a853;Places/Medical & Health;false;false;false
+Lab;🔬;#34a853;Places/Medical & Health;false;false;false
+Council;🏛️;#34a853;Places/Community Services;false;false;false
+Court;⚖️;#34a853;Places/Community Services;false;false;false
+Citizens advice;🏛️;#34a853;Places/Community Services;false;false;false
+Car;🚗;#34a853;Transport/Vehicles;false;false;false
+Bus stop;🚏;#34a853;Transport/Travel & Roads;false;false;false
+Train station;🚉;#34a853;Transport/Travel & Roads;false;false;false
+Airport;✈️;#34a853;Transport/Travel & Roads;false;false;false
+Bus;🚌;#34a853;Transport/Vehicles;false;false;false
+Train;🚆;#34a853;Transport/Vehicles;false;false;false
+Plane;✈️;#34a853;Transport/Vehicles;false;false;false
+Taxi;🚕;#34a853;Transport/Vehicles;false;false;false
+Boat;⛵;#34a853;Transport/Vehicles;false;false;false
+Ferry;⛴️;#34a853;Transport/Vehicles;false;false;false
+Bicycle;🚲;#34a853;Transport/Vehicles;false;false;false
+Motorbike;🏍️;#34a853;Transport/Vehicles;false;false;false
+Truck;🚚;#34a853;Transport/Vehicles;false;false;false
+Wheelchair;♿;#34a853;Body & Health/Mobility & Health Aids;false;false;false
+Seatbelt;🔒;#34a853;Transport/Travel & Roads;false;false;false
+Car seat;💺;#34a853;Transport/Travel & Roads;false;false;false
+Road;🛣️;#34a853;Transport/Travel & Roads;false;false;false
+Traffic light;🚦;#34a853;Transport/Travel & Roads;false;false;false
+Parking;🅿️;#34a853;Transport/Travel & Roads;false;false;false
+Ticket;🎫;#34a853;Transport/Travel & Roads;false;false;false
+Map;🗺️;#34a853;Transport/Travel & Roads;false;false;false
+Passport;🛂;#34a853;Transport/Travel & Roads;false;false;false
+Suitcase;💼;#34a853;Transport/Travel & Roads;false;false;false
+Holiday;🏖️;#34a853;Transport/Travel & Roads;false;false;false
+Trip;🚗;#34a853;Transport/Travel & Roads;false;false;false
+Journey;🛣️;#34a853;Transport/Travel & Roads;false;false;false
+Are we there yet;⏳;#34a853;Transport/Travel & Roads;false;false;false
+Fuel;⛽;#34a853;Transport/Travel & Roads;false;false;false
+Bridge;🌉;#34a853;Transport/Travel & Roads;false;false;false
+Station;🚉;#34a853;Transport/Travel & Roads;false;false;false
+Platform;🚉;#34a853;Transport/Travel & Roads;false;false;false
+Gate;🚪;#34a853;Transport/Travel & Roads;false;false;false
+Motorway;🛣️;#34a853;Transport/Travel & Roads;false;false;false
+Crossing;🚸;#34a853;Transport/Travel & Roads;false;false;false
+Uber;🚕;#34a853;Transport/Vehicles;false;false;false
+Scooter;🛴;#34a853;Transport/Vehicles;false;false;false
+Rental car;🚗;#34a853;Transport/Vehicles;false;false;false
+Drive home;🏠;#34a853;Transport/Travel & Roads;false;false;false
+Pick up time;⏰;#34a853;Transport/Travel & Roads;false;false;false
+Lift;🚗;#34a853;Transport/Travel & Roads;false;false;false
+Stop here;🛑;#34a853;Transport/Travel & Roads;false;false;false
+What?;❓;#9b59b6;Core Words/Question Words;false;true;false
+Where?;🗺️;#9b59b6;Core Words/Question Words;false;true;false
+When?;🕒;#9b59b6;Core Words/Question Words;false;true;false
+Why?;🤔;#9b59b6;Core Words/Question Words;false;true;false
+How?;🛠️;#9b59b6;Core Words/Question Words;false;true;false
+Who?;👤;#9b59b6;Core Words/Question Words;false;true;false
+Which?;❔;#9b59b6;Core Words/Question Words;false;true;false
+How many?;🔢;#9b59b6;Core Words/Question Words;false;true;false
+How much?;💲;#9b59b6;Core Words/Question Words;false;true;false
+How long?;⏱️;#9b59b6;Core Words/Question Words;false;true;false
+What is that?;❔;#9b59b6;Phrases/Questions to Ask;false;false;false
+What happened?;⁉️;#9b59b6;Phrases/Questions to Ask;false;false;false
+Where is it?;📍;#9b59b6;Phrases/Questions to Ask;false;false;false
+Which one?;🔘;#9b59b6;Phrases/Questions to Ask;false;false;false
+What time?;⌚;#9b59b6;Phrases/Questions to Ask;false;false;false
+Where to?;🧭;#9b59b6;Phrases/Questions to Ask;false;false;false
+What's that?;❓;#9b59b6;Phrases/Questions to Ask;false;false;false
+Who is that?;🧑;#9b59b6;Phrases/Questions to Ask;false;false;false
+Where are we going?;🗺️;#9b59b6;Phrases/Questions to Ask;false;false;false
+What are we doing?;❓;#9b59b6;Phrases/Questions to Ask;false;false;false
+What is it?;❓;#9b59b6;Phrases/Questions to Ask;false;false;false
+Whose is it?;🙋;#9b59b6;Phrases/Questions to Ask;false;false;false
+What do you mean?;🤔;#9b59b6;Phrases/Questions to Ask;false;false;false
+What does it mean?;📖;#9b59b6;Phrases/Questions to Ask;false;false;false
+What's your name?;📛;#9b59b6;Phrases/Questions to Ask;false;false;false
+How old?;🔢;#9b59b6;Phrases/Questions to Ask;false;false;false
+Is it far?;📏;#9b59b6;Phrases/Questions to Ask;false;false;false
+Is it ready?;✅;#9b59b6;Phrases/Questions to Ask;false;false;false
+Is it safe?;🛡️;#9b59b6;Phrases/Questions to Ask;false;false;false
+What day is it?;📅;#9b59b6;Phrases/Questions to Ask;false;false;false
+What is next?;➡️;#9b59b6;Phrases/Questions to Ask;false;false;false
+Is it time?;⏰;#9b59b6;Phrases/Questions to Ask;false;false;false
+How do I?;🛠️;#9b59b6;Phrases/Questions to Ask;false;false;false
+What color?;🎨;#9b59b6;Phrases/Questions to Ask;false;false;false
+What's for dinner?;🍽️;#9b59b6;Phrases/Questions to Ask;false;false;false
+What's wrong?;😟;#9b59b6;Phrases/Questions to Ask;false;false;false
+What now?;🤷;#9b59b6;Phrases/Questions to Ask;false;false;false
+Is that right?;✅;#9b59b6;Phrases/Questions to Ask;false;false;false
+How does it work?;⚙️;#9b59b6;Phrases/Questions to Ask;false;false;false
+Where is mum?;👩;#9b59b6;Phrases/Questions to Ask;false;false;false
+Where is dad?;👨;#9b59b6;Phrases/Questions to Ask;false;false;false
+Who is coming?;🚪;#9b59b6;Phrases/Questions to Ask;false;false;false
+Who is it for?;🎁;#9b59b6;Phrases/Questions to Ask;false;false;false
+When is it?;📅;#9b59b6;Phrases/Questions to Ask;false;false;false
+When do we go?;🚗;#9b59b6;Phrases/Questions to Ask;false;false;false
+What's happening?;👀;#9b59b6;Phrases/Questions to Ask;false;false;false
+How far?;📏;#9b59b6;Phrases/Questions to Ask;false;false;false
+How big?;📐;#9b59b6;Phrases/Questions to Ask;false;false;false
+What is this called?;🏷️;#9b59b6;Phrases/Questions to Ask;false;false;false
+How are you?;🙂;#9b59b6;Phrases/Conversation Questions;false;false;false
+Really?;😲;#9b59b6;Phrases/Conversation Questions;false;false;false
+How come?;🤷;#9b59b6;Phrases/Conversation Questions;false;false;false
+Who's there?;🚪;#9b59b6;Phrases/Conversation Questions;false;false;false
+What next?;➡️;#9b59b6;Phrases/Conversation Questions;false;false;false
+What for?;🎯;#9b59b6;Phrases/Conversation Questions;false;false;false
+Is it okay?;🚩;#9b59b6;Phrases/Conversation Questions;false;false;false
+What's up?;👋;#9b59b6;Phrases/Conversation Questions;false;false;false
+How was your day?;🌤️;#9b59b6;Phrases/Conversation Questions;false;false;false
+Are you okay?;🤗;#9b59b6;Phrases/Conversation Questions;false;false;false
+Do you like it?;👍;#9b59b6;Phrases/Conversation Questions;false;false;false
+Do you want to play?;🧸;#9b59b6;Phrases/Conversation Questions;false;false;false
+Do you want some?;🍽️;#9b59b6;Phrases/Conversation Questions;false;false;false
+What do you think?;💭;#9b59b6;Phrases/Conversation Questions;false;false;false
+Can I join?;➕;#9b59b6;Phrases/Conversation Questions;false;false;false
+Want to be friends?;🤝;#9b59b6;Phrases/Conversation Questions;false;false;false
+What's your favourite?;⭐;#9b59b6;Phrases/Conversation Questions;false;false;false
+Are you ready?;✅;#9b59b6;Phrases/Conversation Questions;false;false;false
+Whose turn?;🔄;#9b59b6;Phrases/Conversation Questions;false;false;false
+Are you coming?;🚶;#9b59b6;Phrases/Conversation Questions;false;false;false
+Do you understand?;🤔;#9b59b6;Phrases/Conversation Questions;false;false;false
+Can we talk?;💬;#9b59b6;Phrases/Conversation Questions;false;false;false
+Are you busy?;⏳;#9b59b6;Phrases/Conversation Questions;false;false;false
+Is everything okay?;🤗;#9b59b6;Phrases/Conversation Questions;false;false;false
+What's funny?;😂;#9b59b6;Phrases/Conversation Questions;false;false;false
+Did you have fun?;🎉;#9b59b6;Phrases/Conversation Questions;false;false;false
+Do you need help?;🆘;#9b59b6;Phrases/Conversation Questions;false;false;false
+Are you hungry?;🍽️;#9b59b6;Phrases/Conversation Questions;false;false;false
+Are you tired?;😴;#9b59b6;Phrases/Conversation Questions;false;false;false
+Are you happy?;😊;#9b59b6;Phrases/Conversation Questions;false;false;false
+What did you do?;❓;#9b59b6;Phrases/Conversation Questions;false;false;false
+Where have you been?;🗺️;#9b59b6;Phrases/Conversation Questions;false;false;false
+What's new?;🆕;#9b59b6;Phrases/Conversation Questions;false;false;false
+Can I?;🤨;#9b59b6;Phrases/Polite Requests;false;false;false
+Can you help?;⛑️;#9b59b6;Phrases/Polite Requests;false;false;false
+Why not?;❗;#9b59b6;Phrases/Polite Requests;false;false;false
+Can I have?;🤲;#9b59b6;Phrases/Polite Requests;false;false;false
+Can I go?;🚶;#9b59b6;Phrases/Polite Requests;false;false;false
+Can I play?;🧸;#9b59b6;Phrases/Polite Requests;false;false;false
+Can I have a break?;⏸️;#9b59b6;Phrases/Polite Requests;false;false;false
+Can I have a drink?;🥤;#9b59b6;Phrases/Polite Requests;false;false;false
+Can I go to the toilet?;🚻;#9b59b6;Phrases/Polite Requests;false;false;false
+Can you come?;👋;#9b59b6;Phrases/Polite Requests;false;false;false
+Can you say it again?;🔁;#9b59b6;Phrases/Polite Requests;false;false;false
+Can you show me?;👀;#9b59b6;Phrases/Polite Requests;false;false;false
+Can you slow down?;🐢;#9b59b6;Phrases/Polite Requests;false;false;false
+Can you read it?;📖;#9b59b6;Phrases/Polite Requests;false;false;false
+Can you open it?;🔓;#9b59b6;Phrases/Polite Requests;false;false;false
+Can we go?;🚗;#9b59b6;Phrases/Polite Requests;false;false;false
+Can we stop?;🛑;#9b59b6;Phrases/Polite Requests;false;false;false
+Can I see?;👀;#9b59b6;Phrases/Polite Requests;false;false;false
+Can I try?;🙌;#9b59b6;Phrases/Polite Requests;false;false;false
+Can you wait?;⏳;#9b59b6;Phrases/Polite Requests;false;false;false
+May I have?;🙏;#9b59b6;Phrases/Polite Requests;false;false;false
+Will you help me?;🆘;#9b59b6;Phrases/Polite Requests;false;false;false
+Could you repeat that?;🔁;#9b59b6;Phrases/Polite Requests;false;false;false
+Can I sit here?;💺;#9b59b6;Phrases/Polite Requests;false;false;false
+Can I borrow?;🤲;#9b59b6;Phrases/Polite Requests;false;false;false
+Can I come?;🚶;#9b59b6;Phrases/Polite Requests;false;false;false
+Can I ask?;🙋;#9b59b6;Phrases/Polite Requests;false;false;false
+Can you give me?;🤲;#9b59b6;Phrases/Polite Requests;false;false;false
+Can I use it?;🛠️;#9b59b6;Phrases/Polite Requests;false;false;false
+Can we go home?;🏠;#9b59b6;Phrases/Polite Requests;false;false;false
+Can we go outside?;🌳;#9b59b6;Phrases/Polite Requests;false;false;false
+Can we do it again?;🔁;#9b59b6;Phrases/Polite Requests;false;false;false
+Can you turn it down?;🔉;#9b59b6;Phrases/Polite Requests;false;false;false
+Now;⏰;#ff9800;Core Words/Time Words;false;true;false
+Later;⏲️;#ff9800;Core Words/Time Words;false;true;false
+Soon;🔜;#ff9800;Core Words/Time Words;false;true;false
+Earlier;⏪;#ff9800;Core Words/Time Words;false;false;false
+Time;⏰;#ff9800;Core Words/Time Words;false;true;false
+Always;♾️;#ff9800;Core Words/Time Words;false;true;false
+Never;🚫;#ff9800;Core Words/Time Words;false;true;false
+Sometimes;🔀;#ff9800;Core Words/Time Words;false;true;false
+Right now;⏰;#ff9800;Core Words/Time Words;false;false;false
+Just now;⏱️;#ff9800;Core Words/Time Words;false;false;false
+Later today;🕓;#ff9800;Core Words/Time Words;false;false;false
+Not yet;⏳;#ff9800;Core Words/Time Words;false;true;false
+Already;✅;#ff9800;Core Words/Time Words;false;true;false
+Still;⏸️;#ff9800;Core Words/Time Words;false;true;false
+Next time;➡️;#ff9800;Core Words/Time Words;false;false;false
+Last time;⬅️;#ff9800;Core Words/Time Words;false;false;false
+Once;1️⃣;#ff9800;Core Words/Time Words;false;false;false
+Twice;2️⃣;#ff9800;Core Words/Time Words;false;false;false
+Often;🔁;#ff9800;Core Words/Time Words;false;false;false
+Usually;🔄;#ff9800;Core Words/Time Words;false;false;false
+Early;🌅;#ff9800;Core Words/Time Words;false;true;false
+Late;🌃;#ff9800;Core Words/Time Words;false;true;false
+Before;⏪;#ff9800;Core Words/Time Words;false;true;false
+After;⏩;#ff9800;Core Words/Time Words;false;true;false
+During;⏯️;#ff9800;Core Words/Time Words;false;false;false
+Then;👉;#ff9800;Core Words/Time Words;false;true;false
+First;🥇;#ff9800;Core Words/Time Words;false;true;false
+Until;⌛;#ff9800;Core Words/Time Words;false;false;false
+Ago;⏮️;#ff9800;Core Words/Time Words;false;false;false
+Tonight;🌃;#ff9800;Core Words/Time Words;false;false;false
+Recently;🕑;#ff9800;Core Words/Time Words;false;false;false
+Forever;🔁;#ff9800;Core Words/Time Words;false;false;false
+Waiting;⏳;#ff9800;Core Words/Time Words;false;false;false
+All day;☀️;#ff9800;Core Words/Time Words;false;false;false
+A long time;⌛;#ff9800;Core Words/Time Words;false;false;false
+A short time;⏱️;#ff9800;Core Words/Time Words;false;false;false
+In a minute;⏱️;#ff9800;Core Words/Time Words;false;false;false
+Wait a minute;✋;#ff9800;Core Words/Time Words;false;false;false
+Every time;🔁;#ff9800;Core Words/Time Words;false;false;false
+Time's up;⏰;#ff9800;Core Words/Time Words;false;false;false
+How long;⌛;#ff9800;Core Words/Time Words;false;false;false
+Not long;⏱️;#ff9800;Core Words/Time Words;false;false;false
+Morning;🌅;#ff9800;Time/Parts of Day;false;false;false
+Afternoon;🌞;#ff9800;Time/Parts of Day;false;false;false
+Evening;🌆;#ff9800;Time/Parts of Day;false;false;false
+Night;🌙;#ff9800;Time/Parts of Day;false;false;false
+Day;☀️;#ff9800;Time/Parts of Day;false;false;false
+Dawn;🌅;#ff9800;Time/Parts of Day;false;false;false
+Lunchtime;🥪;#ff9800;Time/Parts of Day;false;false;false
+Dinnertime;🍽️;#ff9800;Time/Parts of Day;false;false;false
+Bedtime;🛏️;#ff9800;Time/Parts of Day;false;false;false
+Midday;🌞;#ff9800;Time/Parts of Day;false;false;false
+Midnight;🌌;#ff9800;Time/Parts of Day;false;false;false
+Sunrise;🌄;#ff9800;Time/Parts of Day;false;false;false
+Sunset;🌇;#ff9800;Time/Parts of Day;false;false;false
+Noon;🕛;#ff9800;Time/Parts of Day;false;false;false
+Dusk;🌆;#ff9800;Time/Parts of Day;false;false;false
+School time;🏫;#ff9800;Time/Parts of Day;false;false;false
+Playtime;🧸;#ff9800;Time/Parts of Day;false;false;false
+Bath time;🛁;#ff9800;Time/Parts of Day;false;false;false
+Story time;📖;#ff9800;Time/Parts of Day;false;false;false
+Snack time;🍎;#ff9800;Time/Parts of Day;false;false;false
+Home time;🏠;#ff9800;Time/Parts of Day;false;false;false
+Night time;🌙;#ff9800;Time/Parts of Day;false;false;false
+Break time;⏸️;#ff9800;Time/Parts of Day;false;false;false
+All night;🌙;#ff9800;Time/Parts of Day;false;false;false
+Overnight;🌌;#ff9800;Time/Parts of Day;false;false;false
+Today;📅;#ff9800;Time/Days & Months;false;false;false
+Tomorrow;➡️;#ff9800;Time/Days & Months;false;false;false
+Yesterday;⬅️;#ff9800;Time/Days & Months;false;false;false
+Week;🗓️;#ff9800;Time/Calendar & Schedule;false;false;false
+Month;📅;#ff9800;Time/Calendar & Schedule;false;false;false
+Weekday;🗒️;#ff9800;Time/Days & Months;false;false;false
+Weekend;🥳;#ff9800;Time/Days & Months;false;false;false
+Before school;🔙;#ff9800;Time/Calendar & Schedule;false;false;false
+Next;➡️;#ff9800;Core Words/Time Words;false;true;false
+Last;🔚;#ff9800;Core Words/Time Words;false;true;false
+Change;🔄;#ff9800;Core Words/Verbs;false;true;false
+Minute;🕰️;#ff9800;Time/Calendar & Schedule;false;false;false
+Hour;🕛;#ff9800;Time/Calendar & Schedule;false;false;false
+Monday;📅;#ff9800;Time/Days & Months;false;false;false
+Tuesday;📅;#ff9800;Time/Days & Months;false;false;false
+Wednesday;📅;#ff9800;Time/Days & Months;false;false;false
+Thursday;📅;#ff9800;Time/Days & Months;false;false;false
+Friday;📅;#ff9800;Time/Days & Months;false;false;false
+Saturday;📅;#ff9800;Time/Days & Months;false;false;false
+Sunday;📅;#ff9800;Time/Days & Months;false;false;false
+January;🗓️;#ff9800;Time/Days & Months;false;false;false
+February;🗓️;#ff9800;Time/Days & Months;false;false;false
+March;🗓️;#ff9800;Time/Days & Months;false;false;false
+April;🗓️;#ff9800;Time/Days & Months;false;false;false
+May;🗓️;#ff9800;Time/Days & Months;false;false;false
+June;🗓️;#ff9800;Time/Days & Months;false;false;false
+July;🗓️;#ff9800;Time/Days & Months;false;false;false
+August;🗓️;#ff9800;Time/Days & Months;false;false;false
+September;🗓️;#ff9800;Time/Days & Months;false;false;false
+October;🗓️;#ff9800;Time/Days & Months;false;false;false
+November;🗓️;#ff9800;Time/Days & Months;false;false;false
+December;🗓️;#ff9800;Time/Days & Months;false;false;false
+Next week;📅;#ff9800;Time/Calendar & Schedule;false;false;false
+Last week;📅;#ff9800;Time/Calendar & Schedule;false;false;false
+This week;📅;#ff9800;Time/Calendar & Schedule;false;false;false
+Next month;🗓️;#ff9800;Time/Calendar & Schedule;false;false;false
+Last month;🗓️;#ff9800;Time/Calendar & Schedule;false;false;false
+This month;🗓️;#ff9800;Time/Calendar & Schedule;false;false;false
+Year;🗓️;#ff9800;Time/Calendar & Schedule;false;false;false
+Next year;🗓️;#ff9800;Time/Calendar & Schedule;false;false;false
+Spring;🌸;#ff9800;Time/Seasons & Holidays;false;false;false
+Summer;☀️;#ff9800;Time/Seasons & Holidays;false;false;false
+Autumn;🍂;#ff9800;Time/Seasons & Holidays;false;false;false
+Winter;❄️;#ff9800;Time/Seasons & Holidays;false;false;false
+Birthday;🎂;#ff9800;Time/Seasons & Holidays;false;false;false
+Holiday;🏖️;#ff9800;Time/Seasons & Holidays;false;false;false
+Christmas;🎄;#ff9800;Time/Seasons & Holidays;false;false;false
+Easter;🐰;#ff9800;Time/Seasons & Holidays;false;false;false
+Matariki;⭐;#ff9800;Time/Seasons & Holidays;false;false;false
+Date;📆;#ff9800;Time/Calendar & Schedule;false;false;false
+Calendar;🗓️;#ff9800;Time/Calendar & Schedule;false;false;false
+Day off;🛌;#ff9800;Time/Calendar & Schedule;false;false;false
+School holidays;🏖️;#ff9800;Time/Seasons & Holidays;false;false;false
+Term;🏫;#ff9800;Time/Calendar & Schedule;false;false;false
+Schedule;📋;#ff9800;Time/Calendar & Schedule;false;false;false
+Public holiday;🎌;#ff9800;Time/Seasons & Holidays;false;false;false
+Every day;🔁;#ff9800;Time/Calendar & Schedule;false;false;false
+This morning;🌅;#ff9800;Time/Calendar & Schedule;false;false;false
+This afternoon;🌤️;#ff9800;Time/Calendar & Schedule;false;false;false
+This evening;🌆;#ff9800;Time/Calendar & Schedule;false;false;false
+Weekend plans;🎉;#ff9800;Time/Calendar & Schedule;false;false;false
+Special day;🎊;#ff9800;Time/Seasons & Holidays;false;false;false
+Halloween;🎃;#ff9800;Time/Seasons & Holidays;false;false;false
+Diwali;🕯️;#ff9800;Time/Seasons & Holidays;false;false;false
+Eid;🌙;#ff9800;Time/Seasons & Holidays;false;false;false
+New Year;🎆;#ff9800;Time/Seasons & Holidays;false;false;false
+Water;💧;#e74c3c;Food & Drink/Drinks;false;false;false
+Juice;🧃;#e74c3c;Food & Drink/Drinks;false;false;false
+Milk;🥛;#e74c3c;Food & Drink/Drinks;false;false;false
+Tea;🍵;#e74c3c;Food & Drink/Drinks;false;false;false
+Hot chocolate;☕;#e74c3c;Food & Drink/Drinks;false;false;false
+Coffee;☕;#e74c3c;Food & Drink/Drinks;false;false;false
+Fizzy drink;🥤;#e74c3c;Food & Drink/Drinks;false;false;false
+Lemonade;🍋;#e74c3c;Food & Drink/Drinks;false;false;false
+Cordial;🥤;#e74c3c;Food & Drink/Drinks;false;false;false
+Smoothie;🥤;#e74c3c;Food & Drink/Drinks;false;false;false
+Milkshake;🥤;#e74c3c;Food & Drink/Drinks;false;false;false
+Orange juice;🍊;#e74c3c;Food & Drink/Drinks;false;false;false
+Apple juice;🍎;#e74c3c;Food & Drink/Drinks;false;false;false
+Cold drink;❄️;#e74c3c;Food & Drink/Drinks;false;false;false
+Hot drink;☕;#e74c3c;Food & Drink/Drinks;false;false;false
+Sparkling water;💧;#e74c3c;Food & Drink/Drinks;false;false;false
+Cup of water;🥛;#e74c3c;Food & Drink/Drinks;false;false;false
+Cocoa;☕;#e74c3c;Food & Drink/Drinks;false;false;false
+Sports drink;🥤;#e74c3c;Food & Drink/Drinks;false;false;false
+Water bottle;🚰;#e74c3c;Objects/Kitchen & Dining;false;false;false
+Cup;🥛;#e74c3c;Objects/Kitchen & Dining;false;false;false
+Glass;🥛;#e74c3c;Objects/Kitchen & Dining;false;false;false
+Bottle;🍼;#e74c3c;Objects/Kitchen & Dining;false;false;false
+Ice;❄️;#e74c3c;Food & Drink/Drinks;false;false;false
+Straw;🥤;#e74c3c;Objects/Kitchen & Dining;false;false;false
+Beer;🍺;#e74c3c;Food & Drink/Drinks;false;false;false
+Wine;🍷;#e74c3c;Food & Drink/Drinks;false;false;false
+Chocolate milk;🥛;#e74c3c;Food & Drink/Drinks;false;false;false
+Soy milk;🥛;#e74c3c;Food & Drink/Drinks;false;false;false
+Herbal tea;🍵;#e74c3c;Food & Drink/Drinks;false;false;false
+Green tea;🍵;#e74c3c;Food & Drink/Drinks;false;false;false
+Warm milk;🥛;#e74c3c;Food & Drink/Drinks;false;false;false
+Tap water;🚰;#e74c3c;Food & Drink/Drinks;false;false;false
+Another drink;🥤;#e74c3c;Food & Drink/Drinks;false;false;false
+Small drink;🥤;#e74c3c;Food & Drink/Drinks;false;false;false
+Big drink;🥤;#e74c3c;Food & Drink/Drinks;false;false;false
+Breakfast;🍳;#e74c3c;Food & Drink/Mealtimes;false;false;false
+Lunch;🥪;#e74c3c;Food & Drink/Mealtimes;false;false;false
+Dinner;🍽️;#e74c3c;Food & Drink/Mealtimes;false;false;false
+Snack;🍎;#e74c3c;Food & Drink/Mealtimes;false;false;false
+Safe food;⭐;#e74c3c;Food & Drink/Mealtimes;false;false;false
+Soup;🍜;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Salad;🥗;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Sandwich;🥙;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Ramen;🍲;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Hot dog;🌭;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Burger;🍔;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Taco;🌮;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Sushi;🍣;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Pizza;🍕;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Pasta;🍝;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Chicken;🍗;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Fish;🐟;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Rice;🍚;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Brunch;🥞;#e74c3c;Food & Drink/Mealtimes;false;false;false
+Supper;🌙;#e74c3c;Food & Drink/Mealtimes;false;false;false
+Leftovers;🥡;#e74c3c;Food & Drink/Mealtimes;false;false;false
+Takeaway meal;🥡;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Fish and chips;🍟;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Sausage;🌭;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Bacon;🥓;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Pie;🥧;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Noodles;🍜;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Curry;🍛;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Stew;🍲;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Fried rice;🍚;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Toast;🍞;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Porridge;🥣;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Pancakes;🥞;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Waffle;🥞;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Omelette;🍳;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Wrap;🌯;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Nuggets;🍗;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Fries;🍟;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Mac and cheese;🧀;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Spaghetti;🍝;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Meatballs;🍖;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Steak;🥩;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Roast dinner;🍖;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Dumplings;🥟;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Burrito;🌯;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Pack lunch;🍱;#e74c3c;Food & Drink/Mealtimes;false;false;false
+Fried egg;🍳;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Scrambled eggs;🍳;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Boiled egg;🥚;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Sausage roll;🥐;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Cheese toastie;🥪;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Toastie;🥪;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Chicken nuggets;🍗;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Lasagne;🍝;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Stir fry;🥘;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Casserole;🍲;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Bowl of cereal;🥣;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Dessert;🍨;#e74c3c;Food & Drink/Mealtimes;false;false;false
+Mince;🍖;#e74c3c;Food & Drink/Meals & Dishes;false;false;false
+Fruit;🍎;#e74c3c;Food & Drink/Fruit;false;false;false
+Vegetable;🥦;#e74c3c;Food & Drink/Vegetables;false;false;false
+Banana;🍌;#e74c3c;Food & Drink/Fruit;false;false;false
+Cereal;🥣;#e74c3c;Food & Drink/Pantry & Staples;false;false;false
+Bread;🍞;#e74c3c;Food & Drink/Pantry & Staples;false;false;false
+Cheese;🧀;#e74c3c;Food & Drink/Dairy & Protein;false;false;false
+Egg;🥚;#e74c3c;Food & Drink/Dairy & Protein;false;false;false
+Peanuts;🥜;#e74c3c;Food & Drink/Snacks;false;false;false
+Apple;🍎;#e74c3c;Food & Drink/Fruit;false;false;false
+Orange;🍊;#e74c3c;Food & Drink/Fruit;false;false;false
+Grapes;🍇;#e74c3c;Food & Drink/Fruit;false;false;false
+Strawberry;🍓;#e74c3c;Food & Drink/Fruit;false;false;false
+Watermelon;🍉;#e74c3c;Food & Drink/Fruit;false;false;false
+Pear;🍐;#e74c3c;Food & Drink/Fruit;false;false;false
+Peach;🍑;#e74c3c;Food & Drink/Fruit;false;false;false
+Pineapple;🍍;#e74c3c;Food & Drink/Fruit;false;false;false
+Mandarin;🍊;#e74c3c;Food & Drink/Fruit;false;false;false
+Kiwifruit;🥝;#e74c3c;Food & Drink/Fruit;false;false;false
+Lemon;🍋;#e74c3c;Food & Drink/Fruit;false;false;false
+Cherries;🍒;#e74c3c;Food & Drink/Fruit;false;false;false
+Blueberries;🍇;#e74c3c;Food & Drink/Fruit;false;false;false
+Carrot;🥕;#e74c3c;Food & Drink/Vegetables;false;false;false
+Potato;🥔;#e74c3c;Food & Drink/Vegetables;false;false;false
+Corn;🌽;#e74c3c;Food & Drink/Vegetables;false;false;false
+Tomato;🍅;#e74c3c;Food & Drink/Vegetables;false;false;false
+Cucumber;🥒;#e74c3c;Food & Drink/Vegetables;false;false;false
+Broccoli;🥦;#e74c3c;Food & Drink/Vegetables;false;false;false
+Lettuce;🥗;#e74c3c;Food & Drink/Vegetables;false;false;false
+Peas;🌱;#e74c3c;Food & Drink/Vegetables;false;false;false
+Mushroom;🍄;#e74c3c;Food & Drink/Vegetables;false;false;false
+Avocado;🥑;#e74c3c;Food & Drink/Vegetables;false;false;false
+Honey;🍯;#e74c3c;Food & Drink/Pantry & Staples;false;false;false
+Jam;🍓;#e74c3c;Food & Drink/Pantry & Staples;false;false;false
+Peanut butter;🥜;#e74c3c;Food & Drink/Pantry & Staples;false;false;false
+Marmite;🍞;#e74c3c;Food & Drink/Pantry & Staples;false;false;false
+Cracker;🍘;#e74c3c;Food & Drink/Snacks;false;false;false
+Biscuit;🍪;#e74c3c;Food & Drink/Snacks;false;false;false
+Muesli;🥣;#e74c3c;Food & Drink/Pantry & Staples;false;false;false
+Oats;🥣;#e74c3c;Food & Drink/Pantry & Staples;false;false;false
+Nuts;🌰;#e74c3c;Food & Drink/Snacks;false;false;false
+Beans;🌱;#e74c3c;Food & Drink/Vegetables;false;false;false
+Ham;🍖;#e74c3c;Food & Drink/Dairy & Protein;false;false;false
+Meat;🍖;#e74c3c;Food & Drink/Dairy & Protein;false;false;false
+Tomato sauce;🍅;#e74c3c;Food & Drink/Pantry & Staples;false;false;false
+Yoghurt;🥛;#e74c3c;Food & Drink/Dairy & Protein;false;false;false
+Butter;🍞;#e74c3c;Food & Drink/Dairy & Protein;false;false;false
+Pretzel;🥨;#e74c3c;Food & Drink/Snacks;false;false;false
+Coconut;🥥;#e74c3c;Food & Drink/Fruit;false;false;false
+Sweet potato;🍠;#e74c3c;Food & Drink/Vegetables;false;false;false
+Pumpkin;🎃;#e74c3c;Food & Drink/Vegetables;false;false;false
+Eggplant;🍆;#e74c3c;Food & Drink/Vegetables;false;false;false
+Pepper;🌶️;#e74c3c;Food & Drink/Vegetables;false;false;false
+Rice cracker;🍘;#e74c3c;Food & Drink/Snacks;false;false;false
+Raisins;🍇;#e74c3c;Food & Drink/Fruit;false;false;false
+Plum;🍑;#e74c3c;Food & Drink/Fruit;false;false;false
+Berries;🍓;#e74c3c;Food & Drink/Fruit;false;false;false
+Seeds;🌱;#e74c3c;Food & Drink/Pantry & Staples;false;false;false
+Wheat;🌾;#e74c3c;Food & Drink/Pantry & Staples;false;false;false
+Plain food;🍽️;#e74c3c;Food & Drink/Pantry & Staples;false;false;false
+Candy;🍬;#e74c3c;Food & Drink/Sweets & Treats;false;false;false
+Ice cream;🍦;#e74c3c;Food & Drink/Sweets & Treats;false;false;false
+Cake;🎂;#e74c3c;Food & Drink/Sweets & Treats;false;false;false
+Cookie;🍪;#e74c3c;Food & Drink/Sweets & Treats;false;false;false
+Chocolate;🍫;#e74c3c;Food & Drink/Sweets & Treats;false;false;false
+Chips;🍟;#e74c3c;Food & Drink/Snacks;false;false;false
+Popcorn;🍿;#e74c3c;Food & Drink/Snacks;false;false;false
+Donut;🍩;#e74c3c;Food & Drink/Sweets & Treats;false;false;false
+Lollies;🍬;#e74c3c;Food & Drink/Sweets & Treats;false;false;false
+Sweets;🍬;#e74c3c;Food & Drink/Sweets & Treats;false;false;false
+Lollipop;🍭;#e74c3c;Food & Drink/Sweets & Treats;false;false;false
+Brownie;🍫;#e74c3c;Food & Drink/Sweets & Treats;false;false;false
+Muffin;🍰;#e74c3c;Food & Drink/Sweets & Treats;false;false;false
+Cupcake;🍰;#e74c3c;Food & Drink/Sweets & Treats;false;false;false
+Pudding;🍮;#e74c3c;Food & Drink/Sweets & Treats;false;false;false
+Custard;🍮;#e74c3c;Food & Drink/Sweets & Treats;false;false;false
+Marshmallow;🍥;#e74c3c;Food & Drink/Sweets & Treats;false;false;false
+Chewing gum;🍬;#e74c3c;Food & Drink/Sweets & Treats;false;false;false
+Ice block;🍦;#e74c3c;Food & Drink/Sweets & Treats;false;false;false
+Pastry;🥐;#e74c3c;Food & Drink/Sweets & Treats;false;false;false
+Croissant;🥐;#e74c3c;Food & Drink/Sweets & Treats;false;false;false
+Fudge;🍫;#e74c3c;Food & Drink/Sweets & Treats;false;false;false
+Crisps;🥔;#e74c3c;Food & Drink/Snacks;false;false;false
+Fairy bread;🍞;#e74c3c;Food & Drink/Sweets & Treats;false;false;false
+Sprinkles;🎉;#e74c3c;Food & Drink/Sweets & Treats;false;false;false
+Chocolate bar;🍫;#e74c3c;Food & Drink/Sweets & Treats;false;false;false
+Cake pop;🍭;#e74c3c;Food & Drink/Sweets & Treats;false;false;false
+Jelly;🍮;#e74c3c;Food & Drink/Sweets & Treats;false;false;false
+Gummy bears;🍬;#e74c3c;Food & Drink/Sweets & Treats;false;false;false
+Sherbet;🍬;#e74c3c;Food & Drink/Sweets & Treats;false;false;false
+Waffle cone;🍦;#e74c3c;Food & Drink/Sweets & Treats;false;false;false
+Sundae;🍨;#e74c3c;Food & Drink/Sweets & Treats;false;false;false
+Candy floss;🍭;#e74c3c;Food & Drink/Sweets & Treats;false;false;false
+Hot chips;🍟;#e74c3c;Food & Drink/Sweets & Treats;false;false;false
+Birthday cake;🎂;#e74c3c;Food & Drink/Sweets & Treats;false;false;false
+Cheesecake;🍰;#e74c3c;Food & Drink/Sweets & Treats;false;false;false
+Swim;🏊;#2ecc71;Play & Leisure/Sports & Fitness;false;false;false
+Ball;⚽;#2ecc71;Play & Leisure/Outdoor & Active Play;false;false;false
+Bike;🚲;#2ecc71;Play & Leisure/Outdoor & Active Play;false;false;false
+Trampoline;🤸;#2ecc71;Play & Leisure/Outdoor & Active Play;false;false;false
+Skate;🛹;#2ecc71;Play & Leisure/Outdoor & Active Play;false;false;false
+Adventure;🧭;#2ecc71;Play & Leisure/Outdoor & Active Play;false;false;false
+Sensory play;🌀;#2ecc71;Sensory/Fidgets & Sensory Play;false;false;false
+Football;⚽;#2ecc71;Play & Leisure/Sports & Fitness;false;false;false
+Soccer;⚽;#2ecc71;Play & Leisure/Sports & Fitness;false;false;false
+Rugby;🏉;#2ecc71;Play & Leisure/Sports & Fitness;false;false;false
+Basketball;🏀;#2ecc71;Play & Leisure/Sports & Fitness;false;false;false
+Cricket;🏏;#2ecc71;Play & Leisure/Sports & Fitness;false;false;false
+Tennis;🎾;#2ecc71;Play & Leisure/Sports & Fitness;false;false;false
+Golf;⛳;#2ecc71;Play & Leisure/Sports & Fitness;false;false;false
+Hockey;🏑;#2ecc71;Play & Leisure/Sports & Fitness;false;false;false
+Karate;🥋;#2ecc71;Play & Leisure/Sports & Fitness;false;false;false
+Gymnastics;🤸;#2ecc71;Play & Leisure/Sports & Fitness;false;false;false
+Yoga;🧘;#2ecc71;Play & Leisure/Sports & Fitness;false;false;false
+Walk;🚶;#2ecc71;Play & Leisure/Outdoor & Active Play;false;false;false
+Hike;🚶;#2ecc71;Play & Leisure/Outdoor & Active Play;false;false;false
+Fishing;🎣;#2ecc71;Play & Leisure/Sports & Fitness;false;false;false
+Surf;🏄;#2ecc71;Play & Leisure/Sports & Fitness;false;false;false
+Boxing;🥊;#2ecc71;Play & Leisure/Sports & Fitness;false;false;false
+Bowling;🎳;#2ecc71;Play & Leisure/Sports & Fitness;false;false;false
+Ski;⛷️;#2ecc71;Play & Leisure/Sports & Fitness;false;false;false
+Rock climbing;🧗;#2ecc71;Play & Leisure/Sports & Fitness;false;false;false
+Tag;🏃;#2ecc71;Play & Leisure/Outdoor & Active Play;false;false;false
+Hide and seek;🙈;#2ecc71;Play & Leisure/Outdoor & Active Play;false;false;false
+Skipping rope;🤾;#2ecc71;Play & Leisure/Outdoor & Active Play;false;false;false
+Scooter;🛴;#2ecc71;Play & Leisure/Outdoor & Active Play;false;false;false
+Skateboard;🛴;#2ecc71;Play & Leisure/Outdoor & Active Play;false;false;false
+Horse riding;🏇;#2ecc71;Play & Leisure/Sports & Fitness;false;false;false
+Catch ball;🧤;#2ecc71;Play & Leisure/Outdoor & Active Play;false;false;false
+Sport;🏅;#2ecc71;Play & Leisure/Sports & Fitness;false;false;false
+Race;🏁;#2ecc71;Play & Leisure/Outdoor & Active Play;false;false;false
+Chase;🏃;#2ecc71;Play & Leisure/Outdoor & Active Play;false;false;false
+Stretching;🧘;#2ecc71;Play & Leisure/Sports & Fitness;false;false;false
+Gym;🏋️;#2ecc71;Play & Leisure/Sports & Fitness;false;false;false
+Weights;🏋️;#2ecc71;Play & Leisure/Sports & Fitness;false;false;false
+Archery;🏹;#2ecc71;Play & Leisure/Sports & Fitness;false;false;false
+Badminton;🏸;#2ecc71;Play & Leisure/Sports & Fitness;false;false;false
+Table tennis;🏓;#2ecc71;Play & Leisure/Sports & Fitness;false;false;false
+Dodgeball;🏐;#2ecc71;Play & Leisure/Sports & Fitness;false;false;false
+Volleyball;🏐;#2ecc71;Play & Leisure/Sports & Fitness;false;false;false
+Walk the dog;🐕;#2ecc71;Play & Leisure/Outdoor & Active Play;false;false;false
+Playground;🎠;#2ecc71;Play & Leisure/Outdoor & Active Play;false;false;false
+Sandpit;🏖️;#2ecc71;Play & Leisure/Outdoor & Active Play;false;false;false
+Splash;💦;#2ecc71;Play & Leisure/Outdoor & Active Play;false;false;false
+Music;🎵;#2ecc71;Play & Leisure/Music & Performance;false;false;false
+Draw;🎨;#2ecc71;Play & Leisure/Arts & Crafts;false;false;false
+Dance;💃;#2ecc71;Play & Leisure/Music & Performance;false;false;false
+Sing;🎤;#2ecc71;Play & Leisure/Music & Performance;false;false;false
+Craft;🧵;#2ecc71;Play & Leisure/Arts & Crafts;false;false;false
+Build;🧱;#2ecc71;Play & Leisure/Arts & Crafts;false;false;false
+Color;🖍️;#2ecc71;Play & Leisure/Arts & Crafts;false;false;false
+Story;📜;#2ecc71;Play & Leisure/Stories & Pretend;false;false;false
+Paint;🎨;#2ecc71;Play & Leisure/Arts & Crafts;false;false;false
+Glitter;✨;#2ecc71;Play & Leisure/Arts & Crafts;false;false;false
+Scissors;✂️;#2ecc71;Play & Leisure/Arts & Crafts;false;false;false
+Glue;💧;#2ecc71;Play & Leisure/Arts & Crafts;false;false;false
+Paper;📄;#2ecc71;Play & Leisure/Arts & Crafts;false;false;false
+Pencil;✏️;#2ecc71;Play & Leisure/Arts & Crafts;false;false;false
+Crayons;🖍️;#2ecc71;Play & Leisure/Arts & Crafts;false;false;false
+Markers;🖊️;#2ecc71;Play & Leisure/Arts & Crafts;false;false;false
+Stickers;⭐;#2ecc71;Play & Leisure/Arts & Crafts;false;false;false
+Photo;📷;#2ecc71;Technology/Media & Online;false;false;false
+Video;🎥;#2ecc71;Technology/Media & Online;false;false;false
+Guitar;🎸;#2ecc71;Play & Leisure/Music & Performance;false;false;false
+Piano;🎹;#2ecc71;Play & Leisure/Music & Performance;false;false;false
+Drums;🥁;#2ecc71;Play & Leisure/Music & Performance;false;false;false
+Violin;🎻;#2ecc71;Play & Leisure/Music & Performance;false;false;false
+Instrument;🎷;#2ecc71;Play & Leisure/Music & Performance;false;false;false
+Sew;✂️;#2ecc71;Play & Leisure/Arts & Crafts;false;false;false
+Knit;🎀;#2ecc71;Play & Leisure/Arts & Crafts;false;false;false
+Lego;🏗️;#2ecc71;Play & Leisure/Arts & Crafts;false;false;false
+Blocks;🏗️;#2ecc71;Play & Leisure/Arts & Crafts;false;false;false
+Act;🎭;#2ecc71;Play & Leisure/Stories & Pretend;false;false;false
+Pretend play;🎭;#2ecc71;Play & Leisure/Stories & Pretend;false;false;false
+Poem;📝;#2ecc71;Play & Leisure/Stories & Pretend;false;false;false
+Write a story;✍️;#2ecc71;Play & Leisure/Stories & Pretend;false;false;false
+Sculpt;🗿;#2ecc71;Play & Leisure/Arts & Crafts;false;false;false
+Clay;🏺;#2ecc71;Play & Leisure/Arts & Crafts;false;false;false
+Cardboard;📦;#2ecc71;Play & Leisure/Arts & Crafts;false;false;false
+Collage;🖼️;#2ecc71;Play & Leisure/Arts & Crafts;false;false;false
+Origami;📄;#2ecc71;Play & Leisure/Arts & Crafts;false;false;false
+Costume;🎭;#2ecc71;Play & Leisure/Stories & Pretend;false;false;false
+Dress up;👑;#2ecc71;Play & Leisure/Stories & Pretend;false;false;false
+Playdough;🎨;#2ecc71;Play & Leisure/Arts & Crafts;false;false;false
+Karaoke;🎤;#2ecc71;Play & Leisure/Music & Performance;false;false;false
+Microphone;🎤;#2ecc71;Play & Leisure/Music & Performance;false;false;false
+Make a card;💌;#2ecc71;Play & Leisure/Arts & Crafts;false;false;false
+Paint brush;🖌️;#2ecc71;Play & Leisure/Arts & Crafts;false;false;false
+Chalk;🖍️;#2ecc71;Play & Leisure/Arts & Crafts;false;false;false
+Coloring book;📖;#2ecc71;Play & Leisure/Arts & Crafts;false;false;false
+Make music;🎶;#2ecc71;Play & Leisure/Music & Performance;false;false;false
+Tell a story;📖;#2ecc71;Play & Leisure/Stories & Pretend;false;false;false
+Magic trick;🎩;#2ecc71;Play & Leisure/Stories & Pretend;false;false;false
+Game;🎲;#2ecc71;Play & Leisure/Games & Puzzles;false;false;false
+Puzzle;🧩;#2ecc71;Play & Leisure/Games & Puzzles;false;false;false
+Bubbles;🧼;#2ecc71;Play & Leisure/Games & Puzzles;false;false;false
+Board game;♟️;#2ecc71;Play & Leisure/Games & Puzzles;false;false;false
+Cards;🃏;#2ecc71;Play & Leisure/Games & Puzzles;false;false;false
+Video game;🎮;#2ecc71;Play & Leisure/Games & Puzzles;false;false;false
+Hide and seek game;🙈;#2ecc71;Play & Leisure/Play Together;false;false;false
+Tag game;🏃;#2ecc71;Play & Leisure/Play Together;false;false;false
+Chess;🎲;#2ecc71;Play & Leisure/Games & Puzzles;false;false;false
+Dice;🎲;#2ecc71;Play & Leisure/Games & Puzzles;false;false;false
+Memory game;🧠;#2ecc71;Play & Leisure/Games & Puzzles;false;false;false
+Matching game;🃏;#2ecc71;Play & Leisure/Games & Puzzles;false;false;false
+Toy;🧸;#2ecc71;Play & Leisure/Toys & Pretend Play;false;false;false
+Doll;🧸;#2ecc71;Play & Leisure/Toys & Pretend Play;false;false;false
+Toy cars;🚗;#2ecc71;Play & Leisure/Toys & Pretend Play;false;false;false
+Trains;🚂;#2ecc71;Play & Leisure/Toys & Pretend Play;false;false;false
+Dinosaur;🦖;#2ecc71;Play & Leisure/Toys & Pretend Play;false;false;false
+Teddy bear;🧸;#2ecc71;Play & Leisure/Toys & Pretend Play;false;false;false
+Toys;🧸;#2ecc71;Play & Leisure/Toys & Pretend Play;false;false;false
+Card game;🃏;#2ecc71;Play & Leisure/Games & Puzzles;false;false;false
+Bingo;🎰;#2ecc71;Play & Leisure/Games & Puzzles;false;false;false
+Treasure hunt;🗺️;#2ecc71;Play & Leisure/Play Together;false;false;false
+Simon says;🗣️;#2ecc71;Play & Leisure/Play Together;false;false;false
+Tic tac toe;❌;#2ecc71;Play & Leisure/Games & Puzzles;false;false;false
+Jigsaw;🧩;#2ecc71;Play & Leisure/Games & Puzzles;false;false;false
+Online game;🌐;#2ecc71;Play & Leisure/Games & Puzzles;false;false;false
+Dress up game;👑;#2ecc71;Play & Leisure/Toys & Pretend Play;false;false;false
+Tea party;☕;#2ecc71;Play & Leisure/Toys & Pretend Play;false;false;false
+Lucky dip;🎁;#2ecc71;Play & Leisure/Games & Puzzles;false;false;false
+Quiz;❓;#2ecc71;Play & Leisure/Games & Puzzles;false;false;false
+Counting game;🔢;#2ecc71;Play & Leisure/Games & Puzzles;false;false;false
+Building game;🏗️;#2ecc71;Play & Leisure/Games & Puzzles;false;false;false
+Racing game;🏎️;#2ecc71;Play & Leisure/Games & Puzzles;false;false;false
+Pretend shop;🛒;#2ecc71;Play & Leisure/Toys & Pretend Play;false;false;false
+Pretend doctor;💉;#2ecc71;Play & Leisure/Toys & Pretend Play;false;false;false
+Play with me;🤝;#2ecc71;Play & Leisure/Play Together;false;false;false
+Your turn game;🔄;#2ecc71;Play & Leisure/Play Together;false;false;false
+Throw dice;🎲;#2ecc71;Play & Leisure/Games & Puzzles;false;false;false
+Roll dice;🎲;#2ecc71;Play & Leisure/Games & Puzzles;false;false;false
+Play outside;🌳;#2ecc71;Play & Leisure/Play Together;false;false;false
+Play inside;🏠;#2ecc71;Play & Leisure/Play Together;false;false;false
+Play again;🔁;#2ecc71;Play & Leisure/Play Together;false;false;false
+Let's pretend;🎭;#2ecc71;Play & Leisure/Toys & Pretend Play;false;false;false
+Hide the toy;🧸;#2ecc71;Play & Leisure/Play Together;false;false;false
+Tickle game;😆;#2ecc71;Play & Leisure/Play Together;false;false;false
+Peekaboo;🙈;#2ecc71;Play & Leisure/Play Together;false;false;false
+Chasing game;🏃;#2ecc71;Play & Leisure/Play Together;false;false;false
+iPad;📱;#2ecc71;Technology/Devices;false;false;false
+Movie;🎬;#2ecc71;Technology/Media & Online;false;false;false
+Computer;💻;#2ecc71;Technology/Devices;false;false;false
+Console;🕹️;#2ecc71;Technology/Devices;false;false;false
+Phone;📱;#2ecc71;Technology/Devices;false;false;false
+Tablet;📱;#2ecc71;Technology/Devices;false;false;false
+TV;📺;#2ecc71;Technology/Devices;false;false;false
+YouTube;▶️;#2ecc71;Technology/Media & Online;false;false;false
+Cartoon;🎞️;#2ecc71;Technology/Media & Online;false;false;false
+Show;📺;#2ecc71;Technology/Media & Online;false;false;false
+Podcast;🎙️;#2ecc71;Technology/Media & Online;false;false;false
+Charger;🔌;#2ecc71;Technology/Devices;false;false;false
+Wi-Fi;📶;#2ecc71;Technology/Devices;false;false;false
+Remote control;📺;#2ecc71;Technology/Devices;false;false;false
+Game controller;🎮;#2ecc71;Technology/Devices;false;false;false
+Headset;🎧;#2ecc71;Technology/Devices;false;false;false
+Camera;📷;#2ecc71;Technology/Devices;false;false;false
+Screen time;⏰;#2ecc71;Technology/Media & Online;false;false;false
+Volume;🔊;#2ecc71;Technology/Media & Online;false;false;false
+Pause;⏸️;#2ecc71;Technology/Media & Online;false;false;false
+Press play;▶️;#2ecc71;Technology/Media & Online;false;false;false
+Next show;⏭️;#2ecc71;Technology/Media & Online;false;false;false
+Skip video;⏭️;#2ecc71;Technology/Media & Online;false;false;false
+Subtitles;💬;#2ecc71;Technology/Media & Online;false;false;false
+Turn off screen;🌑;#2ecc71;Technology/Media & Online;false;false;false
+Battery;🔋;#2ecc71;Technology/Devices;false;false;false
+Charge it;🔌;#2ecc71;Technology/Devices;false;false;false
+Headphones on;🎧;#2ecc71;Technology/Media & Online;false;false;false
+Video call;📹;#2ecc71;Technology/Media & Online;false;false;false
+Take a photo;📸;#2ecc71;Technology/Media & Online;false;false;false
+Look at photos;🖼️;#2ecc71;Technology/Media & Online;false;false;false
+Online;🌐;#2ecc71;Technology/Media & Online;false;false;false
+Typing;⌨️;#2ecc71;Technology/Media & Online;false;false;false
+Mouse;🖱️;#2ecc71;Technology/Devices;false;false;false
+Laptop;💻;#2ecc71;Technology/Devices;false;false;false
+Screen;🖥️;#2ecc71;Technology/Devices;false;false;false
+Watch a show;📺;#2ecc71;Technology/Media & Online;false;false;false
+Watch a video;🎞️;#2ecc71;Technology/Media & Online;false;false;false
+Special interest;❤️;#2ecc71;Play & Leisure/Hobbies & Interests;false;false;false
+Routine;📋;#2ecc71;Daily Routines/Planning & Schedules;false;false;false
+Science;🔬;#2ecc71;School & Learning/Subjects;false;false;false
+Cooking;🍳;#2ecc71;Play & Leisure/Hobbies & Interests;false;false;false
+Gardening;🌱;#2ecc71;Play & Leisure/Hobbies & Interests;false;false;false
+Reading;📖;#2ecc71;Play & Leisure/Hobbies & Interests;false;false;false
+Pet care;🐶;#2ecc71;Play & Leisure/Hobbies & Interests;false;false;false
+Book;📖;#2ecc71;Objects/Personal Items;false;false;false
+Letters;🔤;#2ecc71;School & Learning/Literacy;false;false;false
+Numbers;🔢;#2ecc71;School & Learning/Numbers & Counting;false;false;false
+Counting;🔢;#2ecc71;School & Learning/Numbers & Counting;false;false;false
+Colors;🌈;#2ecc71;School & Learning/Colors & Shapes;false;false;false
+Shapes;🔷;#2ecc71;School & Learning/Colors & Shapes;false;false;false
+Alphabet;🔤;#2ecc71;School & Learning/Literacy;false;false;false
+Maths;➕;#2ecc71;School & Learning/Subjects;false;false;false
+Spelling;🔠;#2ecc71;School & Learning/Subjects;false;false;false
+Homework;📚;#2ecc71;School & Learning/Classroom;false;false;false
+Test;📝;#2ecc71;School & Learning/Classroom;false;false;false
+Lesson;👩‍🏫;#2ecc71;School & Learning/Classroom;false;false;false
+Class;🏫;#2ecc71;School & Learning/Classroom;false;false;false
+Pen;🖊️;#2ecc71;Objects/Personal Items;false;false;false
+Pencil case;✏️;#2ecc71;School & Learning/Classroom;false;false;false
+Whiteboard;📋;#2ecc71;School & Learning/Classroom;false;false;false
+Story time;📖;#2ecc71;School & Learning/Classroom;false;false;false
+Practice;🔁;#2ecc71;School & Learning/Classroom;false;false;false
+Learn;🎓;#2ecc71;Core Words/Verbs;false;true;false
+Art class;🎨;#2ecc71;School & Learning/Subjects;false;false;false
+Show and tell;🗣️;#2ecc71;School & Learning/Classroom;false;false;false
+Experiment;🔬;#2ecc71;School & Learning/Classroom;false;false;false
+Map;🗺️;#2ecc71;School & Learning/Classroom;false;false;false
+History;🏛️;#2ecc71;School & Learning/Subjects;false;false;false
+Geography;🌍;#2ecc71;School & Learning/Subjects;false;false;false
+Language;🗣️;#2ecc71;School & Learning/Subjects;false;false;false
+Handwriting;✍️;#2ecc71;School & Learning/Subjects;false;false;false
+Typing practice;⌨️;#2ecc71;School & Learning/Subjects;false;false;false
+Sign language;🤟;#2ecc71;School & Learning/Subjects;false;false;false
+Library book;📚;#2ecc71;School & Learning/Classroom;false;false;false
+Reading book;📖;#2ecc71;School & Learning/Classroom;false;false;false
+Reading time;📖;#2ecc71;School & Learning/Classroom;false;false;false
+Learning game;🎓;#2ecc71;School & Learning/Classroom;false;false;false
+Music lesson;🎶;#2ecc71;School & Learning/Subjects;false;false;false
+Group work;👥;#2ecc71;School & Learning/Classroom;false;false;false
+Quiet reading;🤫;#2ecc71;School & Learning/Classroom;false;false;false
+Pain;🤕;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Headache;🤯;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Stomach ache;🤢;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Cough;🤒;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Itchy;🦟;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Dizzy;🥴;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Sore throat;😫;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Sick;🤢;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Temperature;🌡️;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Allergy;🤧;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Hot;🥵;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Cold;🥶;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Fever;🤒;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Runny nose;🤧;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Blocked nose;🤧;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Sneeze;🤧;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Vomit;🤮;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Feel sick;🤢;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Diarrhoea;🚽;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Constipation;🚽;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Rash;🔴;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Bruise;💜;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Cut finger;🏥;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Bleeding;💉;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Sore;🤕;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Hurts;😣;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Earache;👂;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Toothache;😁;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Back pain;🔙;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Sore leg;🚶;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Sore arm;💪;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Sore eyes;👁️;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Sore tummy;😣;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Sore head;🤕;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Short of breath;😮;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Chest pain;💔;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Tingling;✨;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Numb;😶;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Weak;😩;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Faint;😵;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Seizure;⚠️;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Migraine;🤯;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Cramp;😣;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Swollen;🎈;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Sunburn;☀️;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Blister;💧;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Insect bite;🐛;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Bite;😁;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Choking;🆘;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Can't breathe;🆘;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Can't hear;🙉;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Can't see;🙈;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Hurts here;👇;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Feel faint;😵;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Heartburn;🔥;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Cold sore;😷;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Wheeze;🌬️;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Tired all the time;😴;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Not feeling well;🤒;#8e44ad;Body & Health/Pain & Symptoms;false;false;false
+Head;🧠;#8e44ad;Body & Health/Body Parts;false;false;false
+Hand;✋;#8e44ad;Body & Health/Body Parts;false;false;false
+Foot;👣;#8e44ad;Body & Health/Body Parts;false;false;false
+Leg;🚶;#8e44ad;Body & Health/Body Parts;false;false;false
+Arm;💪;#8e44ad;Body & Health/Body Parts;false;false;false
+Eye;👁️;#8e44ad;Body & Health/Body Parts;false;false;false
+Ear;👂;#8e44ad;Body & Health/Body Parts;false;false;false
+Nose;👃;#8e44ad;Body & Health/Body Parts;false;false;false
+Mouth;👄;#8e44ad;Body & Health/Body Parts;false;false;false
+Tooth;😁;#8e44ad;Body & Health/Body Parts;false;false;false
+Tongue;👅;#8e44ad;Body & Health/Body Parts;false;false;false
+Hair;💇;#8e44ad;Body & Health/Body Parts;false;false;false
+Finger;☝️;#8e44ad;Body & Health/Body Parts;false;false;false
+Knee;🚶;#8e44ad;Body & Health/Body Parts;false;false;false
+Shoulder;💪;#8e44ad;Body & Health/Body Parts;false;false;false
+Tummy;🤰;#8e44ad;Body & Health/Body Parts;false;false;false
+Chest;🌬️;#8e44ad;Body & Health/Body Parts;false;false;false
+Back;🔙;#8e44ad;Body & Health/Body Parts;false;false;false
+Neck;🧣;#8e44ad;Body & Health/Body Parts;false;false;false
+Throat;🗣️;#8e44ad;Body & Health/Body Parts;false;false;false
+Skin;🖐️;#8e44ad;Body & Health/Body Parts;false;false;false
+Heart;❤️;#8e44ad;Body & Health/Body Parts;false;false;false
+Toe;👣;#8e44ad;Body & Health/Body Parts;false;false;false
+Elbow;💪;#8e44ad;Body & Health/Body Parts;false;false;false
+Face;🙂;#8e44ad;Body & Health/Body Parts;false;false;false
+Hip;🚶;#8e44ad;Body & Health/Body Parts;false;false;false
+Ankle;👣;#8e44ad;Body & Health/Body Parts;false;false;false
+Wrist;✋;#8e44ad;Body & Health/Body Parts;false;false;false
+Thumb;👍;#8e44ad;Body & Health/Body Parts;false;false;false
+Bottom;🍑;#8e44ad;Body & Health/Body Parts;false;false;false
+Medicine;💊;#8e44ad;Body & Health/Medicine & Treatment;false;false;false
+Bandage;🩹;#8e44ad;Body & Health/Medicine & Treatment;false;false;false
+Injection;💉;#8e44ad;Body & Health/Medicine & Treatment;false;false;false
+Cough drop;🍬;#8e44ad;Body & Health/Medicine & Treatment;false;false;false
+Broken bone;🦴;#8e44ad;Body & Health/Medicine & Treatment;false;false;false
+Need doctor;🚑;#8e44ad;Body & Health/Medicine & Treatment;false;false;false
+Plaster;🏥;#8e44ad;Body & Health/Medicine & Treatment;false;false;false
+Tablet;💊;#8e44ad;Body & Health/Medicine & Treatment;false;false;false
+Pill;💊;#8e44ad;Body & Health/Medicine & Treatment;false;false;false
+Cream;💧;#8e44ad;Body & Health/Medicine & Treatment;false;false;false
+Ointment;💧;#8e44ad;Body & Health/Medicine & Treatment;false;false;false
+Eye drops;💧;#8e44ad;Body & Health/Medicine & Treatment;false;false;false
+Inhaler;🌬️;#8e44ad;Body & Health/Medicine & Treatment;false;false;false
+Thermometer;🌡️;#8e44ad;Body & Health/Medicine & Treatment;false;false;false
+Ice pack;❄️;#8e44ad;Body & Health/Medicine & Treatment;false;false;false
+Hot water bottle;♨️;#8e44ad;Body & Health/Medicine & Treatment;false;false;false
+Rest;🛌;#8e44ad;Body & Health/Medicine & Treatment;false;false;false
+Vitamins;💊;#8e44ad;Body & Health/Medicine & Treatment;false;false;false
+Hearing aid;👂;#8e44ad;Body & Health/Mobility & Health Aids;false;false;false
+Glasses;👓;#8e44ad;Body & Health/Mobility & Health Aids;false;false;false
+Contact lenses;👁️;#8e44ad;Body & Health/Mobility & Health Aids;false;false;false
+Wheelchair;♿;#8e44ad;Body & Health/Mobility & Health Aids;false;false;false
+Crutches;🚶;#8e44ad;Body & Health/Mobility & Health Aids;false;false;false
+Walking frame;♿;#8e44ad;Body & Health/Mobility & Health Aids;false;false;false
+Sunscreen;💧;#8e44ad;Body & Health/Medicine & Treatment;false;false;false
+Tissue;🤧;#8e44ad;Body & Health/Medicine & Treatment;false;false;false
+Hand sanitiser;💧;#8e44ad;Body & Health/Medicine & Treatment;false;false;false
+Mask;😷;#8e44ad;Body & Health/Medicine & Treatment;false;false;false
+Vaccine;💉;#8e44ad;Body & Health/Medicine & Treatment;false;false;false
+Check-up;💉;#8e44ad;Body & Health/Medicine & Treatment;false;false;false
+Call ambulance;🚑;#8e44ad;Safety & Emergency/Emergency;false;false;false
+Stay in bed;🛏️;#8e44ad;Body & Health/Medicine & Treatment;false;false;false
+Floss;😁;#8e44ad;Body & Health/Medicine & Treatment;false;false;false
+Dressing;🏥;#8e44ad;Body & Health/Medicine & Treatment;false;false;false
+Stitches;✂️;#8e44ad;Body & Health/Medicine & Treatment;false;false;false
+Blood pressure;💉;#8e44ad;Body & Health/Medicine & Treatment;false;false;false
+Take my medicine;💊;#8e44ad;Body & Health/Medicine & Treatment;false;false;false
+Medicine time;⏰;#8e44ad;Body & Health/Medicine & Treatment;false;false;false
+Allergy medicine;💊;#8e44ad;Body & Health/Medicine & Treatment;false;false;false
+Doctor please;💉;#8e44ad;Body & Health/Medicine & Treatment;false;false;false
+Wash wound;🚿;#8e44ad;Body & Health/Medicine & Treatment;false;false;false
+Meltdown;🌪️;#8e44ad;Self-Regulation/Overwhelm & Meltdown;false;false;false
+Shutdown;📴;#8e44ad;Self-Regulation/Overwhelm & Meltdown;false;false;false
+Calm down;😌;#8e44ad;Self-Regulation/Calming Strategies;false;false;false
+Take a deep breath;🌬️;#8e44ad;Self-Regulation/Calming Strategies;false;false;false
+Count to ten;🔟;#8e44ad;Self-Regulation/Calming Strategies;false;false;false
+Overload;🌀;#8e44ad;Self-Regulation/Overwhelm & Meltdown;false;false;false
+Burnout;🔋;#8e44ad;Self-Regulation/Overwhelm & Meltdown;false;false;false
+Stimming;🔁;#8e44ad;Self-Regulation/Overwhelm & Meltdown;false;false;false
+Need to move;🏃;#8e44ad;Self-Regulation/Calming Strategies;false;false;false
+Need quiet;🤫;#8e44ad;Self-Regulation/Breaks & Space;false;false;false
+Need to be alone;🚪;#8e44ad;Self-Regulation/Breaks & Space;false;false;false
+Walk away;🚶;#8e44ad;Self-Regulation/Calming Strategies;false;false;false
+Breathe slowly;🌬️;#8e44ad;Self-Regulation/Calming Strategies;false;false;false
+Ground myself;👣;#8e44ad;Self-Regulation/Calming Strategies;false;false;false
+Stretch it out;🧘;#8e44ad;Self-Regulation/Calming Strategies;false;false;false
+Drink water;💧;#8e44ad;Self-Regulation/Calming Strategies;false;false;false
+Sit down;💺;#8e44ad;Self-Regulation/Calming Strategies;false;false;false
+Stomp;👣;#8e44ad;Self-Regulation/Calming Strategies;false;false;false
+Reset;🔄;#8e44ad;Self-Regulation/Calming Strategies;false;false;false
+Heavy feelings;😞;#8e44ad;Self-Regulation/Overwhelm & Meltdown;false;false;false
+Shaking;📳;#8e44ad;Self-Regulation/Overwhelm & Meltdown;false;false;false
+Racing heart;💓;#8e44ad;Self-Regulation/Overwhelm & Meltdown;false;false;false
+Too many things;🌀;#8e44ad;Self-Regulation/Overwhelm & Meltdown;false;false;false
+Brain is full;🧠;#8e44ad;Self-Regulation/Overwhelm & Meltdown;false;false;false
+Brain is slow;🐢;#8e44ad;Self-Regulation/Overwhelm & Meltdown;false;false;false
+Can't think;🤯;#8e44ad;Self-Regulation/Overwhelm & Meltdown;false;false;false
+Can't talk;🤐;#8e44ad;Self-Regulation/Overwhelm & Meltdown;false;false;false
+Big;👐;#f39c12;Core Words/Describing Words;false;true;false
+Small;🤏;#f39c12;Core Words/Describing Words;false;true;false
+All;💯;#f39c12;Core Words/Quantity;false;true;false
+None;🙅‍♂️;#f39c12;Core Words/Quantity;false;true;false
+Less;📉;#f39c12;Core Words/Quantity;false;true;false
+Little;🐭;#f39c12;Core Words/Quantity;false;true;false
+Tiny;🔬;#f39c12;Core Words/Describing Words;false;false;false
+Huge;🐘;#f39c12;Core Words/Describing Words;false;false;false
+Large;🐻;#f39c12;Core Words/Describing Words;false;false;false
+Medium;🐕;#f39c12;Core Words/Describing Words;false;false;false
+Tall;🦒;#f39c12;Core Words/Describing Words;false;false;false
+Short;📏;#f39c12;Core Words/Describing Words;false;true;false
+Long;📏;#f39c12;Core Words/Describing Words;false;true;false
+Wide;↔️;#f39c12;Core Words/Describing Words;false;false;false
+Narrow;🔻;#f39c12;Core Words/Describing Words;false;false;false
+Thick;📚;#f39c12;Core Words/Describing Words;false;false;false
+Thin;📄;#f39c12;Core Words/Describing Words;false;false;false
+Full;🍽️;#f39c12;Core Words/Describing Words;false;true;false
+Empty;⭕;#f39c12;Core Words/Describing Words;false;true;false
+Half;🍕;#f39c12;Core Words/Quantity;false;false;false
+Whole;🥧;#f39c12;Core Words/Quantity;false;false;false
+Many;🔢;#f39c12;Core Words/Quantity;false;true;false
+Few;👌;#f39c12;Core Words/Quantity;false;true;false
+Lots;➕;#f39c12;Core Words/Quantity;false;true;false
+Some;👌;#f39c12;Core Words/Quantity;false;true;false
+Every;🔁;#f39c12;Core Words/Quantity;false;false;false
+Enough;✋;#f39c12;Core Words/Quantity;false;true;false
+Too much;🚫;#f39c12;Core Words/Quantity;false;true;false
+Too many;🚫;#f39c12;Core Words/Quantity;false;true;false
+Too little;👌;#f39c12;Core Words/Quantity;false;false;false
+Another;➕;#f39c12;Core Words/Quantity;false;true;false
+Zero;0️⃣;#f39c12;School & Learning/Numbers & Counting;false;false;false
+One;1️⃣;#f39c12;School & Learning/Numbers & Counting;false;false;false
+Two;2️⃣;#f39c12;School & Learning/Numbers & Counting;false;false;false
+Three;3️⃣;#f39c12;School & Learning/Numbers & Counting;false;false;false
+Four;4️⃣;#f39c12;School & Learning/Numbers & Counting;false;false;false
+Five;5️⃣;#f39c12;School & Learning/Numbers & Counting;false;false;false
+Six;6️⃣;#f39c12;School & Learning/Numbers & Counting;false;false;false
+Seven;7️⃣;#f39c12;School & Learning/Numbers & Counting;false;false;false
+Eight;8️⃣;#f39c12;School & Learning/Numbers & Counting;false;false;false
+Nine;9️⃣;#f39c12;School & Learning/Numbers & Counting;false;false;false
+Ten;🔟;#f39c12;School & Learning/Numbers & Counting;false;false;false
+Twenty;2️⃣;#f39c12;School & Learning/Numbers & Counting;false;false;false
+Hundred;💯;#f39c12;School & Learning/Numbers & Counting;false;false;false
+Pair;👫;#f39c12;Core Words/Quantity;false;false;false
+Bigger;⬆️;#f39c12;Core Words/Describing Words;false;false;false
+Smaller;⬇️;#f39c12;Core Words/Describing Words;false;false;false
+Fast;⚡;#f39c12;Core Words/Describing Words;false;true;false
+Slow;🐢;#f39c12;Core Words/Describing Words;false;true;false
+Easy;✌️;#f39c12;Core Words/Describing Words;false;true;false
+Hard;💪;#f39c12;Core Words/Describing Words;false;true;false
+Heavy;🏋️;#f39c12;Core Words/Describing Words;false;true;false
+Light;☁️;#f39c12;Core Words/Describing Words;false;true;false
+Quick;⚡;#f39c12;Core Words/Describing Words;false;false;false
+Quickly;⚡;#f39c12;Core Words/Describing Words;false;false;false
+Slowly;🐢;#f39c12;Core Words/Describing Words;false;false;false
+Hurry up;🏃;#f39c12;Core Words/Requests & Commands;false;false;false
+Careful;⚠️;#f39c12;Core Words/Describing Words;false;false;false
+Gentle;👆;#f39c12;Core Words/Describing Words;false;false;false
+Gently;👆;#f39c12;Core Words/Describing Words;false;false;false
+Strong;💪;#f39c12;Core Words/Describing Words;false;false;false
+Weak;😩;#f39c12;Core Words/Describing Words;false;false;false
+Lazy;😴;#f39c12;Core Words/Describing Words;false;false;false
+Difficult;😖;#f39c12;Core Words/Describing Words;false;false;false
+Tricky;🧩;#f39c12;Core Words/Describing Words;false;false;false
+Simple;👌;#f39c12;Core Words/Describing Words;false;false;false
+Try;💪;#f39c12;Core Words/Verbs;false;true;false
+Try again;🔁;#f39c12;Phrases/Praise & Encouragement;false;false;false
+Effort;💪;#f39c12;Core Words/Describing Words;false;false;false
+Powerful;⚡;#f39c12;Core Words/Describing Words;false;false;false
+Steady;⚖️;#f39c12;Core Words/Describing Words;false;false;false
+Too hard;😫;#f39c12;Phrases/Replies & Opinions;false;false;false
+Too easy;😴;#f39c12;Phrases/Replies & Opinions;false;false;false
+Too fast;⏩;#f39c12;Phrases/Replies & Opinions;false;false;false
+Too slow;🐌;#f39c12;Phrases/Replies & Opinions;false;false;false
+Faster;⏩;#f39c12;Core Words/Describing Words;false;false;false
+Slower;⏪;#f39c12;Core Words/Describing Words;false;false;false
+Rushing;🏃;#f39c12;Core Words/Describing Words;false;false;false
+Take your time;⏳;#f39c12;Phrases/Praise & Encouragement;false;false;false
+Energy;🔋;#f39c12;Self-Care/Basic Needs;false;false;false
+No energy;🔋;#f39c12;Self-Care/Basic Needs;false;false;false
+Tough;🏗️;#f39c12;Core Words/Describing Words;false;false;false
+Wet;💦;#f39c12;Core Words/Describing Words;false;true;false
+Dry;☀️;#f39c12;Core Words/Describing Words;false;true;false
+Clean;🧼;#f39c12;Core Words/Describing Words;false;true;false
+Dirty;🟤;#f39c12;Core Words/Describing Words;false;true;false
+Same;🔁;#f39c12;Core Words/Describing Words;false;true;false
+Different;🔀;#f39c12;Core Words/Describing Words;false;true;false
+New;🆕;#f39c12;Core Words/Describing Words;false;true;false
+Old;🏚️;#f39c12;Core Words/Describing Words;false;true;false
+Open;🔓;#f39c12;Core Words/Describing Words;false;true;false
+Closed;🔒;#f39c12;Core Words/Describing Words;false;true;false
+Loud;🔊;#f39c12;Core Words/Describing Words;false;true;false
+Quiet;🔇;#f39c12;Core Words/Describing Words;false;true;false
+Soft;☁️;#f39c12;Core Words/Describing Words;false;true;false
+Rough;🧱;#f39c12;Core Words/Describing Words;false;false;false
+Smooth;🧈;#f39c12;Core Words/Describing Words;false;false;false
+Sticky;🍯;#f39c12;Core Words/Describing Words;false;false;false
+Red;❤️;#f39c12;School & Learning/Colors & Shapes;false;false;false
+Blue;💙;#f39c12;School & Learning/Colors & Shapes;false;false;false
+Green;💚;#f39c12;School & Learning/Colors & Shapes;false;false;false
+Yellow;💛;#f39c12;School & Learning/Colors & Shapes;false;false;false
+Orange;🧡;#f39c12;School & Learning/Colors & Shapes;false;false;false
+Purple;💜;#f39c12;School & Learning/Colors & Shapes;false;false;false
+Pink;💗;#f39c12;School & Learning/Colors & Shapes;false;false;false
+Brown;🌰;#f39c12;School & Learning/Colors & Shapes;false;false;false
+Black;⚫;#f39c12;School & Learning/Colors & Shapes;false;false;false
+White;⚪;#f39c12;School & Learning/Colors & Shapes;false;false;false
+Grey;🌫️;#f39c12;School & Learning/Colors & Shapes;false;false;false
+Gold;🏅;#f39c12;School & Learning/Colors & Shapes;false;false;false
+Warm;☀️;#f39c12;Core Words/Describing Words;false;true;false
+Cool;🆒;#f39c12;Core Words/Describing Words;false;false;false
+Cold;❄️;#f39c12;Core Words/Describing Words;false;true;false
+Hot;😓;#f39c12;Core Words/Describing Words;false;true;false
+Broken;💔;#f39c12;Core Words/Describing Words;false;true;false
+Fixed;🔧;#f39c12;Core Words/Describing Words;false;false;false
+Free;🆓;#f39c12;Core Words/Describing Words;false;false;false
+Dangerous;⚠️;#f39c12;Core Words/Describing Words;false;false;false
+Sharp;🔪;#f39c12;Core Words/Describing Words;false;false;false
+Fresh;🌿;#f39c12;Core Words/Describing Words;false;false;false
+Rotten;🤢;#f39c12;Core Words/Describing Words;false;false;false
+Good;👍;#f39c12;Core Words/Describing Words;false;true;false
+Bad;👎;#f39c12;Core Words/Describing Words;false;true;false
+Nice;😊;#f39c12;Core Words/Describing Words;false;true;false
+Pretty;🌸;#f39c12;Core Words/Describing Words;false;false;false
+Ugly;🤮;#f39c12;Core Words/Describing Words;false;false;false
+Real;✔️;#f39c12;Core Words/Describing Words;false;true;false
+Fake;🎭;#f39c12;Core Words/Describing Words;false;false;false
+Fun;🎉;#f39c12;Core Words/Describing Words;false;true;false
+Boring;😴;#f39c12;Core Words/Describing Words;false;true;false
+Strange;🤨;#f39c12;Core Words/Describing Words;false;false;false
+Special;🌟;#f39c12;Core Words/Describing Words;false;false;false
+Important;❗;#f39c12;Core Words/Describing Words;false;false;false
+Expensive;💰;#f39c12;Core Words/Describing Words;false;false;false
+Cheap;🏷️;#f39c12;Core Words/Describing Words;false;false;false
+Together;👥;#f39c12;Core Words/Describing Words;false;false;false
+Asleep;😴;#f39c12;Core Words/Describing Words;false;false;false
+Lost;🗺️;#f39c12;Core Words/Describing Words;false;false;false
+Found;🔍;#f39c12;Core Words/Describing Words;false;false;false
+Bright;🔆;#f39c12;Core Words/Describing Words;false;false;false
+Shiny;✨;#f39c12;Core Words/Describing Words;false;false;false
+Sweet;🍬;#f39c12;Food & Drink/Tastes;false;false;false
+Sour;🍋;#f39c12;Food & Drink/Tastes;false;false;false
+Salty;🍚;#f39c12;Food & Drink/Tastes;false;false;false
+Tasty;😋;#f39c12;Food & Drink/Tastes;false;false;false
+Yummy;😋;#f39c12;Food & Drink/Tastes;false;false;false
+Yucky;🤢;#f39c12;Food & Drink/Tastes;false;false;false
+Gross;🤮;#f39c12;Core Words/Describing Words;false;false;false
+Smelly;💨;#f39c12;Core Words/Describing Words;false;false;false
+Delicious;🤤;#f39c12;Food & Drink/Tastes;false;false;false
+Sunny;☀️;#f39c12;Weather/Conditions;false;false;false
+Rainy;🌧️;#f39c12;Weather/Conditions;false;false;false
+Windy;💨;#f39c12;Weather/Conditions;false;false;false
+Snowy;❄️;#f39c12;Weather/Conditions;false;false;false
+Stormy;⛈️;#f39c12;Weather/Conditions;false;false;false
+Cloudy;☁️;#f39c12;Weather/Conditions;false;false;false
+Foggy;🌫️;#f39c12;Weather/Conditions;false;false;false
+Frosty;❄️;#f39c12;Weather/Conditions;false;false;false
+Crowded;👥;#f39c12;Core Words/Describing Words;false;false;false
+Messy;🌪️;#f39c12;Core Words/Describing Words;false;false;false
+Tidy;✨;#f39c12;Core Words/Describing Words;false;false;false
+Safe;🛡️;#f39c12;Core Words/Describing Words;false;false;false
+Round;⚪;#f39c12;School & Learning/Colors & Shapes;false;false;false
+Square;🔷;#f39c12;School & Learning/Colors & Shapes;false;false;false
+Flat;➖;#f39c12;School & Learning/Colors & Shapes;false;false;false
+Pointy;🔺;#f39c12;School & Learning/Colors & Shapes;false;false;false
+Hairy;🐻;#f39c12;Core Words/Describing Words;false;false;false
+Fluffy;🐑;#f39c12;Core Words/Describing Words;false;false;false
+Hollow;⭕;#f39c12;School & Learning/Colors & Shapes;false;false;false
+Solid;🏗️;#f39c12;School & Learning/Colors & Shapes;false;false;false
+Alive;💚;#f39c12;Core Words/Describing Words;false;false;false
+Down;⬇️;#f39c12;Core Words/Position & Direction;false;true;false
+Up;⬆️;#f39c12;Core Words/Position & Direction;false;true;false
+Near;🧲;#f39c12;Core Words/Position & Direction;false;true;false
+Far;🏹;#f39c12;Core Words/Position & Direction;false;true;false
+Left;⬅️;#f39c12;Core Words/Position & Direction;false;true;false
+Right;➡️;#f39c12;Core Words/Position & Direction;false;true;false
+Top;⬆️;#f39c12;Core Words/Position & Direction;false;true;false
+Front;🔜;#f39c12;Core Words/Position & Direction;false;true;false
+Middle;🎯;#f39c12;Core Words/Position & Direction;false;false;false
+Inside;📥;#f39c12;Core Words/Position & Direction;false;true;false
+In;📥;#f39c12;Core Words/Position & Direction;false;true;false
+Out;📤;#f39c12;Core Words/Position & Direction;false;true;false
+On;🔛;#f39c12;Core Words/Position & Direction;false;true;false
+Off;📴;#f39c12;Core Words/Position & Direction;false;true;false
+Under;⬇️;#f39c12;Core Words/Position & Direction;false;true;false
+Over;⬆️;#f39c12;Core Words/Position & Direction;false;true;false
+Behind;🔙;#f39c12;Core Words/Position & Direction;false;true;false
+Next to;↔️;#f39c12;Core Words/Position & Direction;false;false;false
+Between;↔️;#f39c12;Core Words/Position & Direction;false;false;false
+Above;⬆️;#f39c12;Core Words/Position & Direction;false;false;false
+Below;⬇️;#f39c12;Core Words/Position & Direction;false;false;false
+Around;🔄;#f39c12;Core Words/Position & Direction;false;false;false
+Through;🚇;#f39c12;Core Words/Position & Direction;false;false;false
+Here;📍;#f39c12;Core Words/Position & Direction;false;true;false
+There;📌;#f39c12;Core Words/Position & Direction;false;true;false
+Everywhere;🌍;#f39c12;Core Words/Position & Direction;false;false;false
+Away;🏃;#f39c12;Core Words/Position & Direction;false;true;false
+Close;📍;#f39c12;Core Words/Position & Direction;false;true;false
+Beside;↔️;#f39c12;Core Words/Position & Direction;false;false;false
+Side;↔️;#f39c12;Core Words/Position & Direction;false;false;false
+Corner;📐;#f39c12;Core Words/Position & Direction;false;false;false
+Edge;📏;#f39c12;Core Words/Position & Direction;false;false;false
+Forward;⏩;#f39c12;Core Words/Position & Direction;false;false;false
+Backwards;⏪;#f39c12;Core Words/Position & Direction;false;false;false
+Beginning;🏁;#f39c12;Core Words/Time Words;false;false;false
+End;🔚;#f39c12;Core Words/Time Words;false;false;false
+Upstairs;⬆️;#f39c12;Core Words/Position & Direction;false;false;false
+Downstairs;⬇️;#f39c12;Core Words/Position & Direction;false;false;false
+Across;↔️;#f39c12;Core Words/Position & Direction;false;false;false
+Towards;➡️;#f39c12;Core Words/Position & Direction;false;false;false
+Opposite;↔️;#f39c12;Core Words/Position & Direction;false;false;false
+Apart;↔️;#f39c12;Core Words/Position & Direction;false;false;false
+Up high;🔝;#f39c12;Core Words/Position & Direction;false;false;false
+Down low;🔽;#f39c12;Core Words/Position & Direction;false;false;false
+Nearby;📍;#f39c12;Core Words/Position & Direction;false;false;false
+Far away;🌏;#f39c12;Core Words/Position & Direction;false;false;false

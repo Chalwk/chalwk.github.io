@@ -101,11 +101,59 @@ pwa:
   <symbol id="i-right" viewBox="0 0 24 24">
     <polyline points="9 18 15 12 9 6" />
   </symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24">
+    <rect x="2" y="4" width="20" height="16" rx="2" />
+    <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 16h10" />
+  </symbol>
+  <symbol id="i-star" viewBox="0 0 24 24">
+    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+  </symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24">
+    <rect x="3" y="3" width="7" height="7" />
+    <rect x="14" y="3" width="7" height="7" />
+    <rect x="14" y="14" width="7" height="7" />
+    <rect x="3" y="14" width="7" height="7" />
+  </symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24">
+    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+  </symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24">
+    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+  </symbol>
+  <symbol id="i-restore" viewBox="0 0 24 24">
+    <polyline points="23 4 23 10 17 10" />
+    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+  </symbol>
+  <symbol id="i-backspace" viewBox="0 0 24 24">
+    <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z" />
+    <line x1="18" y1="9" x2="12" y2="15" />
+    <line x1="12" y1="9" x2="18" y2="15" />
+  </symbol>
+  <symbol id="i-space" viewBox="0 0 24 24">
+    <path d="M3 10v4a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-4" />
+  </symbol>
+  <symbol id="i-external" viewBox="0 0 24 24">
+    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+    <polyline points="15 3 21 3 21 9" />
+    <line x1="10" y1="14" x2="21" y2="3" />
+  </symbol>
+  <symbol id="i-help" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10" />
+    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+    <line x1="12" y1="17" x2="12.01" y2="17" />
+  </symbol>
 </svg>
 
 <div class="hmo" id="hmo">
   <div class="hmo-toolbar">
-    <p class="mode-note" id="modeNote" role="status" hidden>Edit mode: tap a symbol to change it.</p>
+    <div class="mode-note" id="modeNote" role="status" hidden>
+      <span>Edit mode: tap a symbol to change it.</span>
+      <button class="mode-note-exit" id="exitEditBtn" type="button">
+        <svg class="icon" aria-hidden="true">
+          <use href="#i-check" />
+        </svg> Exit
+      </button>
+    </div>
 
     <div class="hmo-toolbar-actions">
       <div class="settings-dropdown">
@@ -147,7 +195,7 @@ pwa:
                 <use href="#i-upload" />
               </svg> Import
             </button>
-            <input accept="application/json" id="importFile" type="file" hidden>
+            <input accept="application/json,.json" id="importFile" type="file" hidden>
           </div>
 
           <div class="settings-group">
@@ -156,13 +204,18 @@ pwa:
                 <use href="#i-tags" />
               </svg> Manage categories
             </button>
-          </div>
-
-          <div class="settings-group">
             <button class="btn btn-secondary" id="openSettingsPanelBtn" type="button">
               <svg class="icon" aria-hidden="true">
                 <use href="#i-sliders" />
               </svg> Additional settings
+            </button>
+          </div>
+
+          <div class="settings-group">
+            <button class="btn btn-secondary" id="aboutBtn" type="button">
+              <svg class="icon" aria-hidden="true">
+                <use href="#i-info" />
+              </svg> About &amp; legal
             </button>
           </div>
         </div>
@@ -171,9 +224,25 @@ pwa:
       <button class="btn btn-secondary btn-icon" id="infoToggle" type="button" title="How to use"
         aria-label="How to use">
         <svg class="icon" aria-hidden="true">
-          <use href="#i-info" />
+          <use href="#i-help" />
         </svg>
       </button>
+    </div>
+  </div>
+
+  <div class="update-banner" id="updateBanner" role="region" aria-label="New symbols available" hidden>
+    <p>
+      <strong>Bigger vocabulary available.</strong>
+      This version has about 2,000 built-in symbols, organised in folders. Your own symbols and
+      categories stay exactly as they are.
+    </p>
+    <div class="update-banner-actions">
+      <button class="btn" id="updateAddBtn" type="button">
+        <svg class="icon" aria-hidden="true">
+          <use href="#i-plus" />
+        </svg> Add new symbols
+      </button>
+      <button class="btn btn-secondary" id="updateDismissBtn" type="button">Not now</button>
     </div>
   </div>
 
@@ -182,28 +251,62 @@ pwa:
       <span class="empty-message">Select symbols to build your phrase</span>
     </div>
 
-    <div class="phrase-controls">
-      <button class="btn" id="speakBtn" type="button">
-        <svg class="icon" aria-hidden="true">
-          <use href="#i-volume" />
-        </svg> Speak
-      </button>
-      <button class="btn btn-secondary" id="undoBtn" type="button" title="Undo the last phrase change">
-        <svg class="icon" aria-hidden="true">
-          <use href="#i-undo" />
-        </svg> Undo
-      </button>
-      <button class="btn btn-secondary" id="copyBtn" type="button" title="Copy the phrase text to the clipboard">
-        <svg class="icon" aria-hidden="true">
-          <use href="#i-copy" />
-        </svg> Copy
-      </button>
-      <button class="btn btn-secondary" id="clearBtn" type="button">
-        <svg class="icon" aria-hidden="true">
-          <use href="#i-trash" />
-        </svg> Clear
-      </button>
+    <div class="phrase-actions">
+      <div class="phrase-controls">
+        <button class="btn" id="speakBtn" type="button">
+          <svg class="icon" aria-hidden="true">
+            <use href="#i-volume" />
+          </svg> Speak
+        </button>
+        <button class="btn btn-secondary" id="undoBtn" type="button" title="Undo the last phrase change">
+          <svg class="icon" aria-hidden="true">
+            <use href="#i-undo" />
+          </svg> Undo
+        </button>
+        <button class="btn btn-secondary" id="copyBtn" type="button" title="Copy the phrase text to the clipboard">
+          <svg class="icon" aria-hidden="true">
+            <use href="#i-copy" />
+          </svg> Copy
+        </button>
+        <button class="btn btn-secondary" id="clearBtn" type="button">
+          <svg class="icon" aria-hidden="true">
+            <use href="#i-trash" />
+          </svg> Clear
+        </button>
+      </div>
+
+      <div class="phrase-toggles" role="group" aria-label="Board tools">
+        <button class="btn btn-secondary btn-toggle" id="autoSpeakBtn" type="button" aria-pressed="false"
+          title="Speak each symbol as I tap it" aria-label="Auto-speak">
+          <svg class="icon" aria-hidden="true">
+            <use href="#i-zap" />
+          </svg><span class="btn-label">Auto-speak</span>
+        </button>
+        <button class="btn btn-secondary btn-toggle" id="spellBtn" type="button" aria-pressed="false"
+          title="On-screen keyboard (K)" aria-label="On-screen keyboard">
+          <svg class="icon" aria-hidden="true">
+            <use href="#i-keyboard" />
+          </svg><span class="btn-label">Keyboard</span>
+        </button>
+        <button class="btn btn-secondary btn-toggle btn-fav" id="favFilterBtn" type="button" aria-pressed="false"
+          title="Show favourites only (F)" aria-label="Show favourites only">
+          <svg class="icon" aria-hidden="true">
+            <use href="#i-star" />
+          </svg><span class="btn-label">Favourites</span><span class="count" id="favCount">0</span>
+        </button>
+        <button class="btn btn-secondary btn-toggle" id="coreFilterBtn" type="button" aria-pressed="false"
+          title="Show core words only (C)" aria-label="Show core words only">
+          <svg class="icon" aria-hidden="true">
+            <use href="#i-grid" />
+          </svg><span class="btn-label">Core</span>
+        </button>
+      </div>
     </div>
+  </div>
+
+  <div class="suggestions-bar" id="suggestionsBar" hidden>
+    <span class="suggestions-label" id="suggestionsLabel">Next:</span>
+    <div class="suggestions-list" id="suggestionsList" role="group" aria-labelledby="suggestionsLabel"></div>
   </div>
 
   <div class="board-container" id="boardWrap" aria-label="Symbol board" tabindex="0">
@@ -234,16 +337,52 @@ pwa:
     </div>
 
     <div class="category-indicator" id="categoryIndicator" role="button" tabindex="0" aria-live="polite"
-      title="Jump to another category">Category</div>
+      aria-haspopup="listbox" title="Jump to another category">Category</div>
     <div class="category-dropdown" id="categoryDropdown" hidden>
       <div class="category-dropdown-header">Quick jump</div>
       <ul class="category-list" id="categoryList"></ul>
     </div>
 
-    <div class="board-scroll-wrapper">
+    <div class="board-scroll-wrapper" id="boardScroll">
+      <div class="folder-grid" id="folderGrid" hidden></div>
       <div class="board" id="board" role="list"></div>
+      <div class="board-empty" id="boardEmpty" hidden>
+        <svg class="icon" aria-hidden="true">
+          <use href="#i-grid" />
+        </svg>
+        <p id="boardEmptyText"></p>
+      </div>
     </div>
   </div>
+
+  <section class="spell-screen" id="spellScreen" aria-label="Spelling keyboard" hidden>
+    <div class="spell-header">
+      <h2>
+        <svg class="icon" aria-hidden="true">
+          <use href="#i-keyboard" />
+        </svg> Spelling
+      </h2>
+      <button class="btn btn-secondary btn-icon" id="spellExitBtn" type="button" aria-label="Exit spelling"
+        title="Exit spelling (Esc)">
+        <svg class="icon" aria-hidden="true">
+          <use href="#i-x" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="spell-preview">
+      <div class="spell-typed" id="spellTyped" aria-live="polite"></div>
+      <button class="close" id="spellClearBtn" type="button" aria-label="Clear typed text" hidden>
+        <svg class="icon" aria-hidden="true">
+          <use href="#i-x" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="spell-matches" id="spellMatches" role="group" aria-label="Matching symbols"></div>
+    <div class="spell-spacer"></div>
+    <div class="spell-keyboard" id="spellKeyboard" role="group" aria-label="On-screen keyboard"></div>
+  </section>
 </div>
 
 <noscript>
@@ -261,25 +400,85 @@ pwa:
       </button>
     </div>
     <div class="modal-body">
-      <form id="symbolForm">
+      <form id="symbolForm" novalidate>
+        <div class="symbol-preview-wrap">
+          <div class="symbol-preview" id="symbolPreview" aria-hidden="true"></div>
+        </div>
+
         <div class="form-group">
           <label for="symbolText">Text</label>
           <input id="symbolText" required type="text" autocomplete="off">
         </div>
+
         <div class="form-group">
           <label for="symbolImage">Image URL or emoji</label>
           <input id="symbolImage" placeholder="https://, data:, or an emoji" type="text" autocomplete="off">
-          <small>Or upload an image file (up to 2 MB). Larger images are resized automatically.</small>
+          <small>Or upload an image file (up to 2 MB). Larger images are resized to 512 pixels automatically.</small>
           <input accept="image/*" id="symbolImageFile" type="file">
         </div>
+
         <div class="form-group">
-          <label for="symbolColor">Background colour</label>
-          <input id="symbolColor" type="color" value="#4a86e8">
+          <label for="symbolColorHex">Background colour</label>
+          <div class="color-row">
+            <input id="symbolColor" type="color" value="#4a86e8" aria-label="Open the colour picker">
+            <input id="symbolColorHex" type="text" maxlength="9" spellcheck="false" autocomplete="off"
+              placeholder="#4a86e8">
+          </div>
+          <div class="color-presets" id="colorPresets" role="group" aria-label="Colour presets"></div>
+
+          <details class="color-details" id="colorDetails">
+            <summary>Fine-tune colour</summary>
+            <div class="color-tools">
+              <canvas class="color-wheel" id="colorWheel" width="200" height="200"
+                aria-label="Colour wheel. Drag to choose a hue and saturation."></canvas>
+
+              <div class="slider-row">
+                <label for="colorBrightness">Brightness</label>
+                <input id="colorBrightness" type="range" min="0" max="100" step="1">
+                <output id="colorBrightnessOut" for="colorBrightness">100%</output>
+              </div>
+              <div class="slider-row">
+                <label for="colorR">Red</label>
+                <input id="colorR" type="range" min="0" max="255" step="1" class="slider-r">
+                <output id="colorROut" for="colorR">0</output>
+              </div>
+              <div class="slider-row">
+                <label for="colorG">Green</label>
+                <input id="colorG" type="range" min="0" max="255" step="1" class="slider-g">
+                <output id="colorGOut" for="colorG">0</output>
+              </div>
+              <div class="slider-row">
+                <label for="colorB">Blue</label>
+                <input id="colorB" type="range" min="0" max="255" step="1" class="slider-b">
+                <output id="colorBOut" for="colorB">0</output>
+              </div>
+            </div>
+          </details>
         </div>
+
         <div class="form-group">
           <label for="symbolCategory">Category</label>
-          <select id="symbolCategory"></select>
+          <input id="symbolCategory" type="text" list="categoryOptions" autocomplete="off"
+            placeholder="Choose or type a category">
+          <datalist id="categoryOptions"></datalist>
+          <small>Use a slash to make a folder, for example Food &amp; Drink/Snacks.</small>
         </div>
+
+        <label class="check-row" for="symbolCore">
+          <input id="symbolCore" type="checkbox">
+          <span>
+            <strong>Core word</strong>
+            <small>Core words appear in the Core view, which you open with the grid button above the board.</small>
+          </span>
+        </label>
+
+        <label class="check-row" for="symbolHidden">
+          <input id="symbolHidden" type="checkbox">
+          <span>
+            <strong>Hide from board</strong>
+            <small>Hidden symbols are removed from normal view but still appear in edit mode.</small>
+          </span>
+        </label>
 
         <div class="form-actions">
           <button class="btn btn-danger" id="deleteBtn" type="button">
@@ -320,6 +519,7 @@ pwa:
       <div class="form-group">
         <label for="newCategoryName">New category name</label>
         <input id="newCategoryName" placeholder="Enter a category name" type="text" autocomplete="off">
+        <small>Use a slash to put it inside a folder, for example Places/Shops.</small>
         <button class="btn" id="addCategoryBtn" type="button">
           <svg class="icon" aria-hidden="true">
             <use href="#i-plus" />
@@ -327,6 +527,7 @@ pwa:
         </button>
       </div>
 
+      <p class="categories-count" id="categoriesCount"></p>
       <div class="categories-list" id="categoriesList"></div>
 
       <div class="form-actions">
@@ -369,28 +570,86 @@ pwa:
         <div class="settings-section">
           <h3>Speech</h3>
           <div class="form-group">
-            <label for="settingsVolumeSelect">Speech volume</label>
-            <select id="settingsVolumeSelect">
-              <option value="1">100% (loud)</option>
-              <option value="0.8">80%</option>
-              <option value="0.6">60% (medium)</option>
-              <option value="0.4">40%</option>
-              <option value="0.2">20% (quiet)</option>
-              <option value="0.1">10% (very quiet)</option>
-            </select>
+            <label for="settingsVolume">Volume: <output id="settingsVolumeOut" for="settingsVolume">60%</output></label>
+            <input id="settingsVolume" type="range" min="0" max="1" step="0.05">
+          </div>
+          <div class="form-group">
+            <label for="settingsRate">Speech rate: <output id="settingsRateOut"
+                for="settingsRate">0.95×</output></label>
+            <input id="settingsRate" type="range" min="0.5" max="2" step="0.05">
+          </div>
+          <div class="form-group">
+            <label for="settingsPitch">Pitch: <output id="settingsPitchOut" for="settingsPitch">1.00</output></label>
+            <input id="settingsPitch" type="range" min="0.5" max="2" step="0.05">
           </div>
           <div class="form-group">
             <label for="settingsVoiceSelect">Voice</label>
             <select id="settingsVoiceSelect"></select>
+            <small>Choosing a voice plays a short sample. Some browser voices are processed online by the browser
+              maker, so check your browser's privacy settings if that matters to you.</small>
+            <button class="btn btn-secondary" id="testVoiceBtn" type="button">
+              <svg class="icon" aria-hidden="true">
+                <use href="#i-volume" />
+              </svg> Test voice
+            </button>
           </div>
+          <label class="check-row" for="settingsAutoSpeak">
+            <input id="settingsAutoSpeak" type="checkbox">
+            <span>
+              <strong>Speak as I build</strong>
+              <small>Speak each symbol as soon as I tap it.</small>
+            </span>
+          </label>
+        </div>
+
+        <div class="settings-section">
+          <h3>On-screen keyboard</h3>
           <div class="form-group">
-            <label for="settingsAutoSpeakSelect">Speak as I build</label>
-            <select id="settingsAutoSpeakSelect">
-              <option value="off">Off: only speak the full phrase</option>
-              <option value="on">On: speak each symbol as I tap it</option>
+            <label for="settingsKeyboardLayout">Layout</label>
+            <select id="settingsKeyboardLayout">
+              <option value="qwerty">QWERTY</option>
+              <option value="abc">ABC (alphabetical)</option>
             </select>
-            <small>Gives immediate spoken feedback for every tap.</small>
           </div>
+          <label class="check-row" for="settingsSpeakOnKeyPress">
+            <input id="settingsSpeakOnKeyPress" type="checkbox">
+            <span>
+              <strong>Speak each key</strong>
+              <small>Say the letter aloud as it is typed (literacy support).</small>
+            </span>
+          </label>
+        </div>
+
+        <div class="settings-section">
+          <h3>Features</h3>
+          <label class="check-row" for="settingsPredictive">
+            <input id="settingsPredictive" type="checkbox">
+            <span>
+              <strong>Predictive text</strong>
+              <small>Suggest next words above the board as you build a phrase. Predictions are learned on this device
+                from the phrases you speak.</small>
+            </span>
+          </label>
+          <label class="check-row" for="settingsSpeakOnDrop">
+            <input id="settingsSpeakOnDrop" type="checkbox">
+            <span>
+              <strong>Speak when dropped</strong>
+              <small>Speak a symbol after dragging it into the phrase bar. Only takes effect when speak as I build is
+                on.</small>
+            </span>
+          </label>
+          <label class="check-row" for="settingsRevealHidden">
+            <input id="settingsRevealHidden" type="checkbox">
+            <span>
+              <strong>Show hidden symbols in edit mode</strong>
+              <small>Reveal hidden symbols as marked cards so they can be edited or restored.</small>
+            </span>
+          </label>
+          <button class="btn btn-secondary" id="clearPredictionsBtn" type="button">
+            <svg class="icon" aria-hidden="true">
+              <use href="#i-trash" />
+            </svg> Clear learned predictions
+          </button>
         </div>
 
         <div class="settings-section">
@@ -405,6 +664,17 @@ pwa:
             </select>
             <small>Fixed options keep the same number of columns. Rows are added as needed.</small>
           </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>Advanced</h3>
+          <p class="section-note">Replace symbols, categories or settings with the built-in defaults. You will be asked
+            to confirm and choose what to restore.</p>
+          <button class="btn btn-secondary btn-danger-outline" id="restoreDefaultsBtn" type="button">
+            <svg class="icon" aria-hidden="true">
+              <use href="#i-restore" />
+            </svg> Restore defaults…
+          </button>
         </div>
       </div>
 
@@ -434,27 +704,56 @@ pwa:
         <ul>
           <li><strong>Tap a symbol</strong> to add it to your phrase.</li>
           <li><strong>Press and hold a symbol</strong> for about half a second to hear it without adding it.</li>
+          <li><strong>Press, hold and drag</strong> a symbol onto the phrase bar to drop it exactly where you want it.
+            With a mouse you can just drag.</li>
           <li><strong>Phrase bar:</strong> drag items to reorder them, or tap an item to remove it.</li>
           <li><strong>Speak</strong> reads the whole phrase aloud.</li>
           <li><strong>Undo</strong> restores the previous phrase.</li>
           <li><strong>Copy</strong> copies the phrase text to your clipboard.</li>
           <li><strong>Clear</strong> empties the phrase bar.</li>
-          <li><strong>Change category</strong> with the side buttons, by swiping, or by tapping the category name.</li>
+          <li><strong>Suggestions</strong> appear above the board and predict your next word. They learn from the
+            phrases you speak.</li>
+        </ul>
+
+        <h3>Navigation</h3>
+        <ul>
+          <li>Change category with the side buttons, by swiping, or by tapping the category name.</li>
+          <li>A category with a slash in its name (for example Food &amp; Drink/Drinks) becomes a folder. Tap a folder
+            card to open it.</li>
+        </ul>
+
+        <h3>Board tools</h3>
+        <ul>
+          <li><strong>Auto-speak</strong> speaks each symbol as you tap it.</li>
+          <li><strong>Keyboard</strong> opens the spelling screen. Type to search every symbol, tap a match to add
+            it, or press Speak to read what you typed.</li>
+          <li><strong>Favourites:</strong> tap the star on a card to favourite it. The star button above the board
+            shows favourites only.</li>
+          <li><strong>Core words:</strong> mark high-frequency words as Core in the symbol editor. The grid button
+            shows core words only.</li>
+          <li><strong>Hidden symbols</strong> are removed from the board without deleting them. They show, marked, in
+            edit mode.</li>
         </ul>
 
         <h3>Settings (cog button)</h3>
         <ul>
           <li><strong>Add symbol</strong> and <strong>Edit mode</strong> let you build your own board.</li>
-          <li><strong>Save</strong> keeps your changes on this device.</li>
-          <li><strong>Export</strong> and <strong>Import</strong> back up or share your symbols and settings.</li>
-          <li><strong>Manage categories</strong> renames or deletes categories.</li>
-          <li><strong>Additional settings</strong> has the theme (auto, light, dark or high contrast), speech
-            volume, voice, speak as I build, and the number of grid columns.</li>
+          <li><strong>Save</strong> keeps your changes on this device. Most changes save automatically.</li>
+          <li><strong>Export</strong> and <strong>Import</strong> back up or share your symbols, categories and
+            settings. The file works with the Android app too.</li>
+          <li><strong>Manage categories</strong> adds, renames or deletes categories and folders.</li>
+          <li><strong>Additional settings</strong> has the theme, speech volume, rate, pitch and voice, the keyboard
+            layout, predictive text, the grid size and restore defaults.</li>
         </ul>
 
         <h3>Keyboard shortcuts</h3>
         <ul>
           <li><kbd>E</kbd> toggles edit mode.</li>
+          <li><kbd>K</kbd> opens or closes the spelling keyboard. While spelling, type on your keyboard, press
+            <kbd>Enter</kbd> to speak and <kbd>Esc</kbd> to leave.
+          </li>
+          <li><kbd>F</kbd> shows favourites only, and <kbd>C</kbd> shows core words only.</li>
+          <li><kbd>S</kbd> stars or unstars the focused card.</li>
           <li><kbd>Ctrl+Z</kbd> undoes the last phrase change.</li>
           <li><kbd>Enter</kbd> or <kbd>Space</kbd> adds the focused symbol.</li>
           <li><kbd>Left</kbd> and <kbd>Right</kbd> arrows switch category.</li>
@@ -474,6 +773,172 @@ pwa:
             </svg> Got it
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutModalTitle" aria-hidden="true">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="aboutModalTitle">About HearMeOut-AAC</h2>
+      <button class="close" id="closeAboutModal" type="button" aria-label="Close">
+        <svg class="icon" aria-hidden="true">
+          <use href="#i-x" />
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="about-content">
+        <p><strong>HearMeOut-AAC</strong><br><span class="muted" id="aboutVersion"></span></p>
+        <p>An augmentative and alternative communication (AAC) app. Build sentences from symbols and have them spoken
+          aloud.</p>
+
+        <h3>Privacy</h3>
+        <p>Your symbols, settings and learned word predictions are stored in this browser only. There are no accounts,
+          no analytics and nothing you tap or type is sent anywhere. If you add a symbol image by URL, your browser
+          loads it from that website. Speech uses your browser's own voices.</p>
+
+        <h3>Legal</h3>
+        <ul class="about-links" id="aboutLinks"></ul>
+
+        <h3>Open source</h3>
+        <p>This web version is written in plain JavaScript and uses no third-party libraries.</p>
+
+        <p class="muted">© 2024-2026 Jericho Crosby (Chalwk). All rights reserved.</p>
+
+        <div class="form-actions">
+          <button class="btn" id="closeAboutBtn" type="button">
+            <svg class="icon" aria-hidden="true">
+              <use href="#i-check" />
+            </svg> Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="restoreModal" role="dialog" aria-modal="true" aria-labelledby="restoreModalTitle"
+  aria-hidden="true">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="restoreModalTitle">Restore defaults</h2>
+      <button class="close" id="closeRestoreModal" type="button" aria-label="Close">
+        <svg class="icon" aria-hidden="true">
+          <use href="#i-x" />
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p class="section-note">Replace the selected data with the app's built-in defaults. Anything custom in the
+        selected areas will be lost.</p>
+
+      <fieldset class="restore-group">
+        <legend>Symbols</legend>
+        <label class="check-row" for="restoreSymReplace">
+          <input id="restoreSymReplace" type="radio" name="restoreSymbols" value="replace" checked>
+          <span>
+            <strong>Replace with the built-in set</strong>
+            <small>Removes the symbols you added or edited.</small>
+          </span>
+        </label>
+        <label class="check-row" for="restoreSymAdd">
+          <input id="restoreSymAdd" type="radio" name="restoreSymbols" value="add">
+          <span>
+            <strong>Add built-in symbols I don't have yet</strong>
+            <small>Keeps everything you have and adds the missing ones.</small>
+          </span>
+        </label>
+        <label class="check-row" for="restoreSymKeep">
+          <input id="restoreSymKeep" type="radio" name="restoreSymbols" value="keep">
+          <span>
+            <strong>Leave my symbols alone</strong>
+          </span>
+        </label>
+      </fieldset>
+
+      <label class="check-row" for="restoreCategories">
+        <input id="restoreCategories" type="checkbox" checked>
+        <span>
+          <strong>Categories</strong>
+          <small>Reset the category list to the defaults. Categories that still hold your symbols are kept.</small>
+        </span>
+      </label>
+
+      <label class="check-row" for="restoreSettings">
+        <input id="restoreSettings" type="checkbox">
+        <span>
+          <strong>Settings</strong>
+          <small>Reset theme, speech, keyboard and grid options.</small>
+        </span>
+      </label>
+
+      <div class="form-actions">
+        <button class="btn btn-secondary" id="cancelRestoreBtn" type="button">
+          <svg class="icon" aria-hidden="true">
+            <use href="#i-x" />
+          </svg> Cancel
+        </button>
+        <button class="btn btn-danger" id="confirmRestoreBtn" type="button">
+          <svg class="icon" aria-hidden="true">
+            <use href="#i-restore" />
+          </svg> Restore
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="importModal" role="dialog" aria-modal="true" aria-labelledby="importModalTitle"
+  aria-hidden="true">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="importModalTitle">Import setup</h2>
+      <button class="close" id="closeImportModal" type="button" aria-label="Close">
+        <svg class="icon" aria-hidden="true">
+          <use href="#i-x" />
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p id="importSummary"></p>
+      <div class="import-choices">
+        <button class="btn" id="importReplaceBtn" type="button">
+          <svg class="icon" aria-hidden="true">
+            <use href="#i-restore" />
+          </svg> Replace everything
+        </button>
+        <p class="section-note">Swaps your symbols, categories and settings for the ones in the file.</p>
+        <button class="btn btn-secondary" id="importMergeBtn" type="button">
+          <svg class="icon" aria-hidden="true">
+            <use href="#i-plus" />
+          </svg> Add to what I have
+        </button>
+        <p class="section-note">Adds the file's symbols and categories. Your settings stay as they are.</p>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-secondary" id="importCancelBtn" type="button">
+          <svg class="icon" aria-hidden="true">
+            <use href="#i-x" />
+          </svg> Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="confirmModal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle"
+  aria-describedby="confirmMessage" aria-hidden="true">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="confirmTitle">Are you sure?</h2>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMessage"></p>
+      <div class="form-actions">
+        <button class="btn btn-secondary" id="confirmCancel" type="button">Cancel</button>
+        <button class="btn btn-danger" id="confirmOk" type="button">OK</button>
       </div>
     </div>
   </div>
