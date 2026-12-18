@@ -1,0 +1,885 @@
+---
+layout: app
+title: "Bills & Invoices Tracker"
+description: >
+  Track income, recurring bills and invoices, see what is left each week, and check whether a purchase is affordable.
+permalink: /tools/utilities/bills-and-invoice-tracker/
+pwa: true
+---
+
+<style>
+    .bt {
+        --ok: light-dark(#1f7a4d, #7fd3a2);
+        display: grid;
+        align-content: start;
+        gap: 1.6rem;
+        width: 100%;
+        max-width: 64rem;
+        margin: 0 auto;
+    }
+
+    .bt h2 {
+        margin: 0;
+        font-size: 1.2rem;
+    }
+
+    .bt h3,
+    .bt p,
+    .bt dl,
+    .bt dd {
+        margin: 0;
+    }
+
+    .bt button,
+    .bt input,
+    .bt select,
+    .bt textarea {
+        font: inherit;
+        color: inherit;
+    }
+
+    .bt .f {
+        display: block;
+        width: 100%;
+        padding: .55rem .7rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--field);
+    }
+
+    .bt .b {
+        padding: .55rem 1rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--field);
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .bt .b:hover {
+        border-color: var(--accent);
+    }
+
+    .bt .main {
+        border-color: var(--accent);
+        background: var(--accent);
+        color: var(--on-accent);
+    }
+
+    .bt .main:hover {
+        opacity: .9;
+    }
+
+    .bt .bad {
+        color: var(--bad);
+    }
+
+    .bt .sm {
+        padding: .3rem .75rem;
+        font-size: .85rem;
+    }
+
+    .bt .row,
+    .bt .acts {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .6rem;
+    }
+
+    .bt .end {
+        justify-content: flex-end;
+    }
+
+    .bt .grow {
+        flex: 1;
+    }
+
+    .bt .muted,
+    .bt small {
+        color: var(--muted);
+    }
+
+    .bt .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+
+    .bt .split {
+        display: flex;
+        height: 1.5rem;
+        margin-bottom: .6rem;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--field);
+    }
+
+    .bt .split i {
+        display: block;
+        border-right: 2px solid var(--paper);
+        background: color-mix(in srgb, var(--tab) calc(35% + var(--i, 0) * 15%), var(--field));
+    }
+
+    .bt .split .left {
+        border-right: 0;
+        background: var(--ok);
+    }
+
+    .bt .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+        gap: .75rem;
+        margin-top: .8rem;
+    }
+
+    .bt .stats div {
+        padding: .8rem 1rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--field);
+    }
+
+    .bt .stats dt {
+        color: var(--muted);
+        font-size: .85rem;
+    }
+
+    .bt .stats dd {
+        margin-top: .15rem;
+        font-size: 1.3rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .bt .stats .good dd {
+        color: var(--ok);
+    }
+
+    .bt .stats .short dd {
+        color: var(--bad);
+    }
+
+    .bt .tabs {
+        display: flex;
+        gap: .25rem;
+        overflow-x: auto;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .bt .tabs [role="tab"] {
+        padding: .6rem 1rem;
+        border: 0;
+        border-bottom: 3px solid transparent;
+        background: none;
+        color: var(--muted);
+        font-weight: 600;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    .bt .tabs [aria-selected="true"] {
+        border-bottom-color: var(--accent);
+        color: var(--ink);
+    }
+
+    .bt [role="tabpanel"] {
+        display: grid;
+        align-content: start;
+        gap: 1rem;
+        padding-top: 1.2rem;
+    }
+
+    .bt .scroll {
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--field);
+    }
+
+    .bt table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: .95rem;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .bt th,
+    .bt td {
+        padding: .65rem .8rem;
+        border-top: 1px solid var(--line);
+        text-align: left;
+        vertical-align: top;
+    }
+
+    .bt thead th {
+        border-top: 0;
+        background: var(--rail);
+        color: var(--muted);
+        font-size: .85rem;
+        white-space: nowrap;
+    }
+
+    .bt td:first-child {
+        min-width: 9rem;
+        font-weight: 600;
+    }
+
+    .bt td small {
+        display: block;
+        font-weight: 400;
+    }
+
+    .bt .empty {
+        padding: 1.4rem;
+        border: 1px dashed var(--line);
+        border-radius: 8px;
+        color: var(--muted);
+    }
+
+    .bt .tag {
+        display: inline-block;
+        padding: .1rem .55rem;
+        border: 1px solid var(--lv, var(--line));
+        border-radius: 999px;
+        color: var(--lv, var(--muted));
+        font-size: .82rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .bt .tag.ok {
+        --lv: var(--ok);
+    }
+
+    .bt .tag.warn {
+        --lv: var(--warn);
+    }
+
+    .bt .tag.bad {
+        --lv: var(--bad);
+    }
+
+    .bt .stack {
+        display: grid;
+        gap: .8rem;
+    }
+
+    .bt .inv {
+        display: grid;
+        gap: .6rem;
+        padding: 1rem;
+        border: 1px solid var(--line);
+        border-left: 4px solid var(--warn);
+        border-radius: 8px;
+        background: var(--field);
+    }
+
+    .bt .inv.paid {
+        border-left-color: var(--ok);
+    }
+
+    .bt .inv progress {
+        width: 100%;
+        height: .5rem;
+        accent-color: var(--accent);
+    }
+
+    .bt .pays {
+        display: grid;
+        gap: .3rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .bt .pays li {
+        display: flex;
+        align-items: center;
+        gap: .8rem;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .bt dialog {
+        width: min(32rem, calc(100vw - 2rem));
+        max-height: calc(100dvh - 2rem);
+        padding: 0;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--paper);
+        color: var(--ink);
+    }
+
+    .bt dialog::backdrop {
+        background: rgb(0 0 0 / .5);
+    }
+
+    .bt dialog form {
+        display: grid;
+        gap: 1rem;
+        padding: 1.25rem;
+    }
+
+    .bt .fields {
+        display: grid;
+        gap: .9rem;
+    }
+
+    .bt .fld {
+        display: grid;
+        gap: .3rem;
+    }
+
+    .bt .fld label {
+        font-size: .92rem;
+        font-weight: 600;
+    }
+
+    .bt .check {
+        display: flex;
+        gap: .5rem;
+        align-items: center;
+        font-weight: 600;
+    }
+
+    .bt .toast {
+        position: fixed;
+        left: 50%;
+        bottom: max(1.2rem, env(safe-area-inset-bottom));
+        z-index: 10;
+        max-width: min(32rem, calc(100vw - 2rem));
+        padding: .65rem 1rem;
+        transform: translateX(-50%);
+        border-radius: 8px;
+        background: var(--ink);
+        color: var(--paper);
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .bt .toast.show {
+        opacity: 1;
+    }
+</style>
+
+<div class="bt">
+    <section aria-labelledby="h-week">
+        <h2 id="h-week">Your week</h2>
+        <div class="split" id="split" aria-hidden="true"></div>
+        <p id="splitText"></p>
+        <dl class="stats" id="stats"></dl>
+    </section>
+
+    <section>
+        <div class="tabs" id="tabs" role="tablist" aria-label="Sections"></div>
+        <div id="panels"></div>
+    </section>
+
+    <section aria-labelledby="h-data">
+        <h2 id="h-data">Your data</h2>
+        <p class="muted">Data is stored in this browser only. Export a backup now and then, and use it to move to
+            another device.</p>
+        <div class="row" style="margin-top: .8rem">
+            <button class="b" id="exp" type="button">Export</button>
+            <button class="b" id="imp" type="button">Import</button>
+            <button class="b bad" id="wipe" type="button">Delete all data</button>
+            <input id="file" type="file" accept=".json,application/json" hidden>
+        </div>
+    </section>
+
+    <dialog id="formDialog" aria-labelledby="formTitle">
+        <form id="form">
+            <h2 id="formTitle"></h2>
+            <div class="fields" id="fields"></div>
+            <div class="acts end">
+                <button class="b" type="button" data-close>Cancel</button>
+                <button class="b main" type="submit">Save</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="confirmDialog" aria-labelledby="confirmText">
+        <form method="dialog">
+            <p id="confirmText"></p>
+            <div class="acts end">
+                <button class="b" value="cancel">Cancel</button>
+                <button class="b main" id="confirmOk" value="ok">OK</button>
+            </div>
+        </form>
+    </dialog>
+
+    <p class="toast" id="toast" role="status"></p>
+</div>
+
+<script>
+    (() => {
+        'use strict';
+
+        const KEY = 'billsTracker:v2';
+        const LEGACY_KEY = 'billsTrackerData';
+        const MONTH_WEEKS = 52 / 12;
+        const INCOME_FREQ = ['Weekly', 'Fortnightly', 'Monthly', 'Yearly', 'One-off'];
+        const BILL_FREQ = ['Weekly', 'Fortnightly', 'Monthly'];
+        const PER_WEEK = { Weekly: 1, Fortnightly: 0.5, Monthly: 12 / 52, Yearly: 1 / 52 };
+        const TABS = [['income', 'Income'], ['bills', 'Bills'], ['invoices', 'Invoices'], ['afford', 'Affordability']];
+        const nzd = new Intl.NumberFormat('en-NZ', { style: 'currency', currency: 'NZD' });
+
+        let data = { income: [], bills: [], invoices: [], items: [] };
+        let tab = 'income';
+        let hidePaid = false;
+        let toastTimer = 0;
+
+        const $ = (s) => document.querySelector(s);
+        const el = (tag, attrs = {}, ...kids) => {
+            const node = document.createElement(tag);
+            for (const [k, v] of Object.entries(attrs)) if (v !== false && v != null) node.setAttribute(k, v === true ? '' : v);
+            node.append(...kids.filter((k) => k || k === 0));
+            return node;
+        };
+        const money = (n) => nzd.format(n);
+        const num = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; };
+        const str = (v) => (v == null ? '' : String(v).trim());
+        const pick = (v, list, fallback) => (list.includes(v) ? v : fallback);
+        const r2 = (n) => Math.round(n * 100) / 100;
+        const pad = (n) => String(n).padStart(2, '0');
+        const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+        const fmtDate = (s) => {
+            const d = new Date(s + 'T00:00');
+            return s && !isNaN(d) ? d.toLocaleDateString('en-NZ', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+        };
+        const weekly = (amount, frequency) => amount * PER_WEEK[frequency];
+        const balance = (v) => r2(v.total - v.payments.reduce((sum, p) => sum + p.amount, 0));
+        const fixFreq = (f) => (f === 'Bi-weekly' ? 'Fortnightly' : f);
+
+        const norm = {
+            income: (i) => ({ name: str(i.name), amount: num(i.amount), frequency: pick(fixFreq(i.frequency), INCOME_FREQ, 'Weekly'), start: str(i.start), end: str(i.end), notes: str(i.notes) }),
+            bills: (b) => ({ name: str(b.name), amount: num(b.amount), frequency: pick(fixFreq(b.frequency), BILL_FREQ, 'Weekly'), day: str(b.day), notes: str(b.notes), counts: b.counts !== false }),
+            invoices: (v) => ({ number: str(v.number), description: str(v.description), total: num(v.total), payments: (Array.isArray(v.payments) ? v.payments : []).filter(Boolean).map((p) => ({ date: str(p.date), amount: num(p.amount) })) }),
+            items: (t) => ({ name: str(t.name), description: str(t.description), cost: num(t.cost), deposit: num(t.deposit), weeks: Math.max(0, Math.round(num(t.weeks ?? 52))) })
+        };
+
+        const normalise = (raw) => Object.fromEntries(Object.keys(norm).map((k) => [
+            k,
+            (Array.isArray(raw[k]) ? raw[k] : []).filter((r) => r && typeof r === 'object').map((r, i) => ({ id: i + 1, ...norm[k](r) }))
+        ]));
+
+        const fromLegacy = (d) => {
+            const list = (v) => (Array.isArray(v) ? v : []);
+            const bill = (b, frequency, counts) => ({ ...b, frequency: b.frequency || frequency, counts });
+            return {
+                income: list(d.incomeStreams).map((i) => ({ ...i, start: i.startDate, end: i.endDate })),
+                bills: [
+                    ...list(d.weeklyBills).map((b) => bill(b, 'Weekly', true)),
+                    ...list(d.biWeeklyBills).map((b) => bill(b, 'Fortnightly', true)),
+                    ...list(d.monthlyBills).map((b) => bill(b, 'Monthly', b.paymentMethod === 'automatic' && !b.weeklyCovered))
+                ],
+                invoices: list(d.invoices),
+                items: list(d.affordabilityItems).map((t) => ({ ...t, cost: t.totalCost, weeks: t.timeframe }))
+            };
+        };
+
+        const parse = (raw) => {
+            if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('this is not a tracker export');
+            return normalise(raw.v === 2 ? raw : fromLegacy(raw));
+        };
+
+        const toast = (message) => {
+            const t = $('#toast');
+            t.textContent = message;
+            t.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { t.classList.remove('show'); t.textContent = ''; }, 3500);
+        };
+
+        const persist = () => {
+            try {
+                localStorage.setItem(KEY, JSON.stringify({ v: 2, ...data }));
+            } catch (err) {
+                toast('Could not save. Browser storage may be full or blocked.');
+            }
+        };
+
+        const load = () => {
+            try {
+                const saved = localStorage.getItem(KEY);
+                const raw = saved || localStorage.getItem(LEGACY_KEY);
+                if (!raw) return;
+                data = parse(JSON.parse(raw));
+                if (!saved) persist();
+            } catch (err) {
+                data = normalise({});
+            }
+        };
+
+        const ask = (message, okLabel) => new Promise((resolve) => {
+            const dlg = $('#confirmDialog');
+            $('#confirmText').textContent = message;
+            $('#confirmOk').textContent = okLabel;
+            dlg.returnValue = '';
+            dlg.addEventListener('close', () => resolve(dlg.returnValue === 'ok'), { once: true });
+            dlg.showModal();
+        });
+
+        const incomeState = (i) => {
+            if (i.frequency === 'One-off') return i.amount > 0 ? 'Available' : 'Spent';
+            if (i.start && i.start > today()) return 'Upcoming';
+            if (i.end && i.end < today()) return 'Ended';
+            return 'Active';
+        };
+
+        const totals = () => {
+            const income = data.income.filter((i) => incomeState(i) === 'Active').reduce((s, i) => s + weekly(i.amount, i.frequency), 0);
+            const oneOff = data.income.filter((i) => i.frequency === 'One-off').reduce((s, i) => s + i.amount, 0);
+            const expenses = data.bills.filter((b) => b.counts).reduce((s, b) => s + weekly(b.amount, b.frequency), 0);
+            const owing = data.invoices.reduce((s, v) => s + Math.max(0, balance(v)), 0);
+            return { income, oneOff, expenses, remaining: income - expenses, owing };
+        };
+
+        const assess = (it, left) => {
+            const owe = Math.max(0, it.cost - it.deposit);
+            if (!owe) return { need: 0, weeks: 0, ok: true, text: 'Nothing left to pay' };
+            if (it.weeks > 0) {
+                const need = owe / it.weeks;
+                return { need, weeks: it.weeks, ok: need <= left, text: need <= left ? 'Affordable' : `Short by ${money(need - left)} a week` };
+            }
+            if (left <= 0) return { need: 0, weeks: 0, ok: false, text: 'Nothing left each week' };
+            const weeks = Math.ceil(owe / left);
+            return { need: left, weeks, ok: true, text: `Affordable in ${weeks} ${weeks === 1 ? 'week' : 'weeks'}` };
+        };
+
+        const btn = (label, onClick, cls = '', aria) => {
+            const b = el('button', { type: 'button', class: 'b ' + cls, 'aria-label': aria }, label);
+            b.onclick = onClick;
+            return b;
+        };
+        const bar = (title, ...actions) => el('div', { class: 'row' }, el('h2', {}, title), el('span', { class: 'grow' }), ...actions);
+        const two = (a, b) => el('span', {}, a, b ? el('small', {}, b) : null);
+        const tr = (...cells) => el('tr', {}, ...cells.map((c) => el('td', {}, c)));
+        const table = (head, rows, empty) => (rows.length
+            ? el('div', { class: 'scroll' }, el('table', {}, el('thead', {}, el('tr', {}, ...head.map((h) => el('th', { scope: 'col' }, h)))), el('tbody', {}, ...rows)))
+            : el('p', { class: 'empty' }, empty));
+        const acts = (kind, rec, label, ...extra) => el('div', { class: 'acts' },
+            btn('Edit', () => edit(kind, rec), 'sm', 'Edit ' + label),
+            ...extra,
+            btn('Delete', () => remove(kind, rec.id, label), 'sm bad', 'Delete ' + label));
+
+        const upsert = (kind, rec, id) => {
+            const prev = data[kind].find((r) => r.id === id);
+            const next = norm[kind]({ ...prev, ...rec });
+            if (prev) data[kind] = data[kind].map((r) => (r.id === id ? { id, ...next } : r));
+            else data[kind].push({ id: Math.max(0, ...data[kind].map((r) => r.id)) + 1, ...next });
+            persist();
+            render();
+        };
+
+        const remove = async (kind, id, what) => {
+            if (!(await ask(`Delete ${what}? This cannot be undone.`, 'Delete'))) return;
+            data[kind] = data[kind].filter((r) => r.id !== id);
+            persist();
+            render();
+        };
+
+        const openForm = (title, specs, values, onSave) => {
+            const form = $('#form');
+            $('#formTitle').textContent = title;
+            $('#fields').replaceChildren(...specs.map((s) => {
+                const id = 'f-' + s.n;
+                const hint = s.hint ? el('small', {}, s.hint) : null;
+                if (s.t === 'check') {
+                    const box = el('input', { id, name: s.n, type: 'checkbox' });
+                    box.checked = Boolean(values[s.n]);
+                    return el('div', { class: 'fld', 'data-f': s.n }, el('label', { class: 'check', for: id }, box, s.l), hint);
+                }
+                const control = s.opts
+                    ? el('select', { id, name: s.n, class: 'f' }, ...s.opts.map((o) => el('option', { value: o }, o)))
+                    : el('input', { id, name: s.n, class: 'f', type: s.t || 'text', required: Boolean(s.req), placeholder: s.ph, step: s.t === 'number' ? s.step || '0.01' : null, min: s.t === 'number' ? '0' : null, max: s.max });
+                control.value = values[s.n] ?? '';
+                return el('div', { class: 'fld', 'data-f': s.n }, el('label', { for: id }, s.l), control, hint);
+            }));
+            const read = () => {
+                const v = Object.fromEntries(new FormData(form));
+                specs.forEach((s) => {
+                    if (s.t === 'number') v[s.n] = num(v[s.n]);
+                    if (s.t === 'check') v[s.n] = form.elements[s.n].checked;
+                });
+                return v;
+            };
+            const sync = () => {
+                const v = read();
+                specs.forEach((s) => { if (s.show) $(`#fields [data-f="${s.n}"]`).hidden = !s.show(v); });
+            };
+            form.oninput = sync;
+            form.onsubmit = (ev) => {
+                ev.preventDefault();
+                const v = read();
+                $('#formDialog').close();
+                onSave(v);
+            };
+            sync();
+            $('#formDialog').showModal();
+        };
+
+        const FORMS = {
+            income: {
+                name: 'income stream',
+                specs: [
+                    { n: 'name', l: 'Source', req: 1, ph: 'e.g. Part-time job' },
+                    { n: 'amount', l: 'Amount ($)', t: 'number', req: 1 },
+                    { n: 'frequency', l: 'Frequency', opts: INCOME_FREQ },
+                    { n: 'start', l: 'Start date', t: 'date', show: (v) => v.frequency !== 'One-off' },
+                    { n: 'end', l: 'End date (optional)', t: 'date', show: (v) => v.frequency !== 'One-off' },
+                    { n: 'notes', l: 'Notes (optional)' }
+                ],
+                blank: () => ({ frequency: 'Weekly', start: today() })
+            },
+            bills: {
+                name: 'bill',
+                specs: [
+                    { n: 'name', l: 'Bill', req: 1, ph: 'e.g. Rent' },
+                    { n: 'amount', l: 'Amount ($)', t: 'number', req: 1 },
+                    { n: 'frequency', l: 'Frequency', opts: BILL_FREQ },
+                    { n: 'day', l: 'Paid on (optional)', ph: 'e.g. Friday or the 15th' },
+                    { n: 'notes', l: 'Notes (optional)' },
+                    { n: 'counts', l: 'Count this towards my weekly budget', t: 'check', hint: 'Untick for a monthly bill that a weekly payment already covers.' }
+                ],
+                blank: () => ({ frequency: 'Weekly', counts: true })
+            },
+            invoices: {
+                name: 'invoice',
+                specs: [
+                    { n: 'number', l: 'Invoice number', req: 1 },
+                    { n: 'description', l: 'Description (optional)', ph: 'e.g. Dentist' },
+                    { n: 'total', l: 'Total ($)', t: 'number', req: 1 }
+                ],
+                blank: () => ({})
+            },
+            items: {
+                name: 'item',
+                specs: [
+                    { n: 'name', l: 'Item', req: 1, ph: 'e.g. Laptop' },
+                    { n: 'description', l: 'Description (optional)', ph: 'e.g. Birthday present' },
+                    { n: 'cost', l: 'Total cost ($)', t: 'number', req: 1 },
+                    { n: 'deposit', l: 'Deposit ($)', t: 'number' },
+                    { n: 'weeks', l: 'Timeframe (weeks)', t: 'number', step: '1', hint: 'Enter 0 to work out how soon you could pay it off from your weekly balance.' }
+                ],
+                blank: () => ({ deposit: 0, weeks: 52 })
+            }
+        };
+
+        const edit = (kind, rec) => {
+            const form = FORMS[kind];
+            openForm(`${rec ? 'Edit' : 'Add'} ${form.name}`, form.specs, rec || form.blank(), (v) => {
+                if (kind === 'income' && v.frequency === 'One-off') { v.start = ''; v.end = ''; }
+                upsert(kind, v, rec && rec.id);
+            });
+        };
+
+        const spend = (i) => openForm(`Spend from ${i.name}`,
+            [{ n: 'amount', l: 'Amount to spend ($)', t: 'number', req: 1, max: i.amount, hint: `${money(i.amount)} available.` }],
+            {},
+            (v) => upsert('income', { amount: r2(Math.max(0, i.amount - v.amount)) }, i.id));
+
+        const addPayment = (v) => openForm(`Add payment to invoice ${v.number}`,
+            [{ n: 'date', l: 'Payment date', t: 'date', req: 1 }, { n: 'amount', l: 'Amount ($)', t: 'number', req: 1 }],
+            { date: today(), amount: Math.max(0, balance(v)) || '' },
+            (f) => { v.payments.push({ date: f.date, amount: f.amount }); persist(); render(); });
+
+        const removePayment = async (v, index) => {
+            if (!(await ask('Remove this payment?', 'Remove'))) return;
+            v.payments.splice(index, 1);
+            persist();
+            render();
+        };
+
+        const renderSummary = () => {
+            const t = totals();
+            const bills = data.bills.filter((b) => b.counts).map((b) => [b.name, weekly(b.amount, b.frequency)]).filter(([, w]) => w > 0);
+            const total = Math.max(t.income, t.expenses);
+            const split = $('#split');
+            split.hidden = !total;
+            $('#splitText').textContent = !total
+                ? 'Add your income and bills to see where your week goes.'
+                : t.remaining >= 0
+                    ? `Of ${money(t.income)} a week, ${money(t.expenses)} goes on bills and ${money(t.remaining)} is left.`
+                    : `Bills come to ${money(-t.remaining)} a week more than your income.`;
+            split.replaceChildren(
+                ...bills.map(([name, w], i) => el('i', { title: `${name}: ${money(w)} a week`, style: `width:${(w / (total || 1)) * 100}%;--i:${i % 4}` })),
+                t.remaining > 0 ? el('i', { class: 'left', title: `Left: ${money(t.remaining)} a week`, style: `width:${(t.remaining / total) * 100}%` }) : null
+            );
+            $('#stats').replaceChildren(...[
+                ['Weekly income', money(t.income)],
+                ['Weekly bills', money(t.expenses)],
+                ['Left each week', money(t.remaining), t.remaining < 0 ? 'short' : 'good'],
+                ['Bills each month', money(t.expenses * MONTH_WEEKS)],
+                ['Owing on invoices', money(t.owing)],
+                ['One-off funds', money(t.oneOff)]
+            ].map(([label, value, cls]) => el('div', { class: cls }, el('dt', {}, label), el('dd', {}, value))));
+        };
+
+        const renderIncome = () => {
+            const rows = data.income.map((i) => {
+                const state = incomeState(i);
+                const oneOff = i.frequency === 'One-off';
+                const dates = oneOff ? '-' : [i.start && 'From ' + fmtDate(i.start), i.end && 'until ' + fmtDate(i.end)].filter(Boolean).join(' ') || '-';
+                const spendBtn = oneOff && i.amount > 0 ? btn('Spend', () => spend(i), 'sm', 'Spend from ' + i.name) : null;
+                return tr(
+                    two(i.name, i.notes),
+                    `${money(i.amount)} ${i.frequency.toLowerCase()}`,
+                    oneOff ? '-' : money(weekly(i.amount, i.frequency)),
+                    dates,
+                    el('span', { class: 'tag ' + (state === 'Active' || state === 'Available' ? 'ok' : state === 'Upcoming' ? 'warn' : '') }, state),
+                    acts('income', i, i.name, spendBtn)
+                );
+            });
+            return [
+                bar('Income', btn('Add income', () => edit('income'), 'main')),
+                table(['Source', 'Amount', 'Per week', 'Dates', 'Status', 'Actions'], rows, 'No income yet. Add wages, benefits, or a one-off payment such as a tax refund.')
+            ];
+        };
+
+        const renderBills = () => {
+            const rows = [...data.bills]
+                .sort((a, b) => BILL_FREQ.indexOf(a.frequency) - BILL_FREQ.indexOf(b.frequency) || a.name.localeCompare(b.name))
+                .map((b) => tr(
+                    two(b.name, b.notes),
+                    `${money(b.amount)} ${b.frequency.toLowerCase()}`,
+                    b.day || '-',
+                    b.counts ? money(weekly(b.amount, b.frequency)) : el('span', { class: 'muted' }, 'Not counted'),
+                    acts('bills', b, b.name)
+                ));
+            return [
+                bar('Bills', btn('Add bill', () => edit('bills'), 'main')),
+                table(['Bill', 'Amount', 'Paid on', 'Per week', 'Actions'], rows, 'No bills yet. Add rent, power, subscriptions and anything else you pay regularly.')
+            ];
+        };
+
+        const renderInvoices = () => {
+            const shown = data.invoices.filter((v) => !(hidePaid && balance(v) <= 0));
+            const cards = shown.map((v) => {
+                const owing = balance(v);
+                const paid = r2(v.total - owing);
+                const label = 'invoice ' + v.number;
+                const pays = v.payments.map((p, i) => el('li', {},
+                    el('span', {}, fmtDate(p.date) || 'No date'),
+                    el('span', { class: 'grow' }, money(p.amount)),
+                    btn('Remove', () => removePayment(v, i), 'sm bad', `Remove payment of ${money(p.amount)}`)));
+                return el('article', { class: 'inv' + (owing <= 0 ? ' paid' : '') },
+                    el('div', { class: 'row' },
+                        el('div', { class: 'grow' }, el('h3', {}, 'Invoice ' + v.number), v.description ? el('p', { class: 'muted' }, v.description) : null),
+                        el('span', { class: 'tag ' + (owing <= 0 ? 'ok' : 'warn') }, owing <= 0 ? 'Paid' : `${money(owing)} owing`)),
+                    el('progress', { max: Math.max(v.total, 0.01), value: Math.min(Math.max(paid, 0), Math.max(v.total, 0.01)), 'aria-label': 'Amount paid' }),
+                    el('p', { class: 'muted' }, `${money(paid)} paid of ${money(v.total)}`),
+                    pays.length ? el('ul', { class: 'pays' }, ...pays) : el('p', { class: 'muted' }, 'No payments yet.'),
+                    acts('invoices', v, label, btn('Add payment', () => addPayment(v), 'sm', 'Add payment to ' + label)));
+            });
+            return [
+                bar('Invoices',
+                    btn(hidePaid ? 'Show paid invoices' : 'Hide paid invoices', () => { hidePaid = !hidePaid; render(); }),
+                    btn('Add invoice', () => edit('invoices'), 'main')),
+                cards.length ? el('div', { class: 'stack' }, ...cards) : el('p', { class: 'empty' }, data.invoices.length ? 'All invoices are paid.' : 'No invoices yet. Add one, then record payments as you make them.')
+            ];
+        };
+
+        const renderAfford = () => {
+            const left = totals().remaining;
+            const rows = data.items.map((it) => {
+                const a = assess(it, left);
+                return tr(
+                    two(it.name, it.description),
+                    money(it.cost),
+                    money(it.deposit),
+                    a.need ? money(a.need) : '-',
+                    a.weeks ? `${a.weeks} ${a.weeks === 1 ? 'week' : 'weeks'}` : '-',
+                    el('span', { class: 'tag ' + (a.ok ? 'ok' : 'bad') }, a.text),
+                    acts('items', it, it.name)
+                );
+            });
+            return [
+                bar('Affordability', btn('Add item', () => edit('items'), 'main')),
+                el('p', { class: 'muted' }, `Each item is checked against the ${money(left)} you have left each week.`),
+                table(['Item', 'Cost', 'Deposit', 'Per week', 'Timeframe', 'Verdict', 'Actions'], rows, 'No items yet. Add something you want to buy to see if your weekly balance can cover it.')
+            ];
+        };
+
+        const render = () => {
+            const views = { income: renderIncome, bills: renderBills, invoices: renderInvoices, afford: renderAfford };
+            renderSummary();
+            TABS.forEach(([id]) => $('#panel-' + id).replaceChildren(...views[id]()));
+        };
+
+        const showTab = (id, focus) => {
+            tab = id;
+            TABS.forEach(([t]) => {
+                const on = t === id;
+                const b = $('#tab-' + t);
+                b.setAttribute('aria-selected', String(on));
+                b.tabIndex = on ? 0 : -1;
+                $('#panel-' + t).hidden = !on;
+                if (on && focus) b.focus();
+            });
+        };
+
+        TABS.forEach(([id, label]) => {
+            $('#tabs').append(el('button', { role: 'tab', id: 'tab-' + id, type: 'button', 'aria-controls': 'panel-' + id }, label));
+            $('#panels').append(el('div', { role: 'tabpanel', id: 'panel-' + id, 'aria-labelledby': 'tab-' + id, tabindex: '0' }));
+        });
+        $('#tabs').addEventListener('click', (ev) => {
+            const b = ev.target.closest('[role="tab"]');
+            if (b) showTab(b.id.slice(4));
+        });
+        $('#tabs').addEventListener('keydown', (ev) => {
+            const step = { ArrowRight: 1, ArrowLeft: -1 }[ev.key];
+            if (!step) return;
+            ev.preventDefault();
+            const i = TABS.findIndex(([t]) => t === tab);
+            showTab(TABS[(i + step + TABS.length) % TABS.length][0], true);
+        });
+
+        const download = (name, type, text) => {
+            const a = el('a', { href: URL.createObjectURL(new Blob([text], { type })), download: name });
+            document.body.append(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        };
+
+        const importFile = async (file) => {
+            try {
+                const next = parse(JSON.parse(await file.text()));
+                const count = Object.values(next).reduce((n, list) => n + list.length, 0);
+                if (!count) throw new Error('it has no data in it');
+                if (!(await ask(`Replace everything here with the ${count} records in this file?`, 'Replace'))) return;
+                data = next;
+                persist();
+                render();
+                toast('Imported.');
+            } catch (err) {
+                toast('Could not import that file: ' + err.message);
+            }
+        };
+
+        document.querySelectorAll('[data-close]').forEach((b) => { b.onclick = () => b.closest('dialog').close(); });
+        $('#exp').onclick = () => download(`bills-tracker-${today()}.json`, 'application/json', JSON.stringify({ v: 2, ...data }, null, 2));
+        $('#imp').onclick = () => $('#file').click();
+        $('#file').onchange = (ev) => {
+            const file = ev.target.files[0];
+            ev.target.value = '';
+            if (file) importFile(file);
+        };
+        $('#wipe').onclick = async () => {
+            if (!(await ask('Delete all income, bills, invoices and items from this device? Export first if you want a copy.', 'Delete everything'))) return;
+            data = normalise({});
+            persist();
+            render();
+            toast('All data deleted.');
+        };
+
+        load();
+        render();
+        showTab(tab);
+    })();
+</script>

@@ -1,0 +1,932 @@
+---
+layout: app
+title: "Poo-Pee Tracker"
+description: >
+  Log bowel and urinary activity, see patterns over time, and keep a record you can show a doctor.
+permalink: /tools/health-and-wellbeing/poo-pee-tracker/
+pwa: true
+---
+
+<style>
+    .pp {
+        --ok: light-dark(#1f7a4d, #7fd3a2);
+        display: grid;
+        align-content: start;
+        gap: 1.6rem;
+        width: 100%;
+        max-width: 64rem;
+        margin: 0 auto;
+    }
+
+    .pp h2 {
+        margin: 0 0 .6rem;
+        font-size: 1.2rem;
+    }
+
+    .pp h3,
+    .pp p,
+    .pp dl,
+    .pp dd {
+        margin: 0;
+    }
+
+    .pp fieldset {
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+    }
+
+    .pp legend,
+    .pp .fld label {
+        padding: 0;
+        font-size: .92rem;
+        font-weight: 600;
+    }
+
+    .pp legend {
+        margin-bottom: .4rem;
+    }
+
+    .pp button,
+    .pp input,
+    .pp select,
+    .pp textarea {
+        font: inherit;
+        color: inherit;
+    }
+
+    .pp .f {
+        display: block;
+        width: 100%;
+        padding: .55rem .7rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--field);
+    }
+
+    .pp .b {
+        padding: .55rem 1rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--field);
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .pp .b:hover {
+        border-color: var(--accent);
+    }
+
+    .pp .main {
+        border-color: var(--accent);
+        background: var(--accent);
+        color: var(--on-accent);
+    }
+
+    .pp .main:hover {
+        opacity: .9;
+    }
+
+    .pp .bad {
+        color: var(--bad);
+    }
+
+    .pp .sm {
+        padding: .3rem .75rem;
+        font-size: .85rem;
+    }
+
+    .pp .row,
+    .pp .acts {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .6rem;
+    }
+
+    .pp .acts {
+        justify-content: flex-end;
+    }
+
+    .pp .grow {
+        flex: 1;
+    }
+
+    .pp .muted,
+    .pp small {
+        color: var(--muted);
+    }
+
+    .pp .key {
+        margin-top: .6rem;
+        font-size: .88rem;
+    }
+
+    .pp .note-box {
+        display: grid;
+        gap: .6rem;
+        justify-items: start;
+        margin: 0;
+    }
+
+    .pp .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+
+    .pp .lv0 {
+        --lv: var(--muted);
+    }
+
+    .pp .lv1 {
+        --lv: var(--ok);
+    }
+
+    .pp .lv2 {
+        --lv: var(--warn);
+    }
+
+    .pp .lv3 {
+        --lv: var(--bad);
+    }
+
+    .pp .strip {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 4px;
+        max-width: 30rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .pp .strip li {
+        display: grid;
+        gap: 3px;
+        padding: .35rem .25rem;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--field);
+        color: var(--muted);
+        font-size: .72rem;
+        line-height: 1.2;
+        text-align: center;
+    }
+
+    .pp .strip li.now {
+        border-color: var(--accent);
+        box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .pp .strip b {
+        color: var(--ink);
+        font-size: .95rem;
+    }
+
+    .pp .strip i {
+        display: block;
+        height: .55rem;
+        border-radius: 3px;
+        background: var(--line);
+        opacity: .5;
+    }
+
+    .pp .strip i[class] {
+        background: var(--lv);
+        opacity: 1;
+    }
+
+    .pp .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+        gap: .75rem;
+    }
+
+    .pp .stats div {
+        padding: .8rem 1rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--field);
+    }
+
+    .pp .stats dt {
+        color: var(--muted);
+        font-size: .85rem;
+    }
+
+    .pp .stats dd {
+        margin-top: .15rem;
+        font-size: 1.3rem;
+        font-weight: 700;
+    }
+
+    .pp .filters {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+        gap: .6rem;
+        margin-bottom: .4rem;
+    }
+
+    .pp .day {
+        margin-top: 1rem;
+    }
+
+    .pp .day h3 {
+        margin-bottom: .4rem;
+        color: var(--muted);
+        font-size: .95rem;
+    }
+
+    .pp .rows {
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        list-style: none;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--field);
+    }
+
+    .pp .rows li {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .3rem .8rem;
+        padding: .6rem .8rem;
+        border-left: 4px solid var(--lv, var(--line));
+    }
+
+    .pp .rows li+li {
+        border-top: 1px solid var(--line);
+    }
+
+    .pp .rows .t {
+        min-width: 4.5rem;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .pp .rows .k {
+        font-weight: 650;
+    }
+
+    .pp .rows .n {
+        flex: 1 1 12rem;
+        color: var(--muted);
+    }
+
+    .pp .rows .sm {
+        margin-left: auto;
+    }
+
+    .pp .empty {
+        display: grid;
+        gap: .8rem;
+        justify-items: start;
+        padding: 1.4rem;
+        border: 1px dashed var(--line);
+        border-radius: 8px;
+    }
+
+    .pp .guide {
+        padding: .8rem 1rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--field);
+    }
+
+    .pp .guide summary {
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .pp .guide p {
+        margin-top: .6rem;
+        max-width: 46rem;
+    }
+
+    .pp dialog {
+        width: min(34rem, calc(100vw - 2rem));
+        max-height: calc(100dvh - 2rem);
+        padding: 0;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--paper);
+        color: var(--ink);
+    }
+
+    .pp dialog::backdrop {
+        background: rgb(0 0 0 / .5);
+    }
+
+    .pp dialog form,
+    .pp dialog .box {
+        display: grid;
+        gap: 1rem;
+        padding: 1.25rem;
+    }
+
+    .pp dialog h2 {
+        margin: 0;
+    }
+
+    .pp .two {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: .75rem;
+    }
+
+    .pp .fld {
+        display: grid;
+        gap: .3rem;
+        justify-items: start;
+    }
+
+    .pp .fld .f {
+        justify-self: stretch;
+    }
+
+    .pp .chips {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+        gap: .5rem;
+    }
+
+    .pp .chips.two {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .pp .chip {
+        position: relative;
+    }
+
+    .pp .chip input {
+        position: absolute;
+        opacity: 0;
+    }
+
+    .pp .chip span {
+        display: block;
+        height: 100%;
+        padding: .5rem .65rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--field);
+        cursor: pointer;
+    }
+
+    .pp .chip input:checked+span {
+        border-color: var(--lv, var(--accent));
+        box-shadow: inset 0 0 0 2px var(--lv, var(--accent));
+    }
+
+    .pp .chip input:focus-visible+span {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+    }
+
+    .pp .check {
+        display: flex;
+        gap: .5rem;
+        align-items: center;
+    }
+
+    .pp .toast {
+        position: fixed;
+        left: 50%;
+        bottom: max(1.2rem, env(safe-area-inset-bottom));
+        z-index: 10;
+        max-width: min(32rem, calc(100vw - 2rem));
+        padding: .65rem 1rem;
+        transform: translateX(-50%);
+        border-radius: 8px;
+        background: var(--ink);
+        color: var(--paper);
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .pp .toast.show {
+        opacity: 1;
+    }
+
+    @media (max-width: 30rem) {
+        .pp .two {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="pp">
+    <div class="row">
+        <p class="muted grow">Log each time you go and the patterns show up here. Everything stays on this device.</p>
+        <button class="b main" id="add" type="button">Add entry</button>
+        <button class="b" id="data" type="button">Import and export</button>
+    </div>
+
+    <div class="note-box" id="sample" hidden>
+        <p><strong>You are looking at sample data.</strong> It is removed when you save your first entry, or you can
+            clear it now.</p>
+        <button class="b sm" id="clearSample" type="button">Clear sample data</button>
+    </div>
+
+    <section aria-labelledby="h-days">
+        <h2 id="h-days">Last 28 days</h2>
+        <ol class="strip" id="strip"></ol>
+        <p class="muted key">Top bar is poo, bottom bar is pee. Green is typical, amber is worth watching, red is worth
+            a closer look.</p>
+    </section>
+
+    <section aria-labelledby="h-stats">
+        <h2 id="h-stats">Summary</h2>
+        <dl class="stats" id="stats"></dl>
+        <p class="muted key">Weekly and daily rates use the last 28 days.</p>
+    </section>
+
+    <section aria-labelledby="h-log">
+        <h2 id="h-log">Log</h2>
+        <div class="filters">
+            <select class="f" id="fCategory" aria-label="Category">
+                <option value="all">Poo and pee</option>
+                <option value="bowel">Poo only</option>
+                <option value="urine">Pee only</option>
+            </select>
+            <select class="f" id="fType" aria-label="Type"></select>
+            <select class="f" id="fMonth" aria-label="Month"></select>
+            <input class="f" id="fSearch" type="search" placeholder="Search notes" aria-label="Search entries"
+                autocomplete="off">
+        </div>
+        <div id="log"></div>
+    </section>
+
+    <details class="guide">
+        <summary>What the colours mean</summary>
+        <p>Poo types follow the Bristol Stool Chart. Green is typical: types 3 and 4, and normal pee. Amber is worth
+            watching: types 2 and 5, and cloudy or bright yellow pee. Red is worth a closer look: types 1, 6 and 7, and
+            dark or red pee. This tracker is a diary, not medical advice. See a doctor about blood in your pee or poo,
+            pain, or a change that does not settle.</p>
+    </details>
+
+    <dialog id="entryDialog" aria-labelledby="entryTitle">
+        <form id="entryForm">
+            <h2 id="entryTitle">Add entry</h2>
+            <div class="two">
+                <div class="fld"><label for="eDate">Date</label><input class="f" id="eDate" name="date" type="date"
+                        required></div>
+                <div class="fld"><label for="eTime">Time</label><input class="f" id="eTime" name="time" type="time">
+                </div>
+            </div>
+            <fieldset>
+                <legend>What happened</legend>
+                <div class="chips two">
+                    <label class="chip"><input type="radio" name="category" value="bowel"
+                            checked><span>Poo</span></label>
+                    <label class="chip"><input type="radio" name="category" value="urine"><span>Pee</span></label>
+                </div>
+            </fieldset>
+            <fieldset>
+                <legend>Type</legend>
+                <div class="chips" id="types"></div>
+            </fieldset>
+            <label class="check" id="between"><input type="checkbox" name="between"> It sits between this type and the
+                next</label>
+            <div class="fld"><label for="eNotes">Notes</label><textarea class="f" id="eNotes" name="notes"
+                    rows="3"></textarea></div>
+            <div class="acts">
+                <button class="b bad" id="delete" type="button" hidden>Delete</button>
+                <span class="grow"></span>
+                <button class="b" type="button" data-close>Cancel</button>
+                <button class="b" id="again" type="submit" value="again">Save and add another</button>
+                <button class="b main" type="submit" value="save">Save</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="dataDialog" aria-labelledby="dataTitle">
+        <div class="box">
+            <h2 id="dataTitle">Import and export</h2>
+            <div class="fld"><button class="b" id="exJson" type="button">Export as JSON</button><small>A full backup you
+                    can import again.</small></div>
+            <div class="fld"><button class="b" id="exCsv" type="button">Export as CSV</button><small>A spreadsheet you
+                    can print or show a doctor.</small></div>
+            <div class="fld"><button class="b" id="imp" type="button">Import JSON</button><small>Replaces your current
+                    entries. Exports from the older version of this tracker also work.</small></div>
+            <div class="fld"><button class="b" id="sampleBtn" type="button">Load sample data</button><small>Replaces
+                    your entries with made-up ones so you can see how the tracker works.</small></div>
+            <div class="fld"><button class="b bad" id="wipe" type="button">Delete all entries</button><small>Removes
+                    everything from this device.</small></div>
+            <div class="acts"><button class="b" type="button" data-close>Close</button></div>
+        </div>
+        <input id="file" type="file" accept=".json,application/json" hidden>
+    </dialog>
+
+    <dialog id="confirmDialog" aria-labelledby="confirmText">
+        <form method="dialog">
+            <p id="confirmText"></p>
+            <div class="acts">
+                <button class="b" value="cancel">Cancel</button>
+                <button class="b main" id="confirmOk" value="ok">OK</button>
+            </div>
+        </form>
+    </dialog>
+
+    <p class="toast" id="toast" role="status"></p>
+</div>
+
+<script>
+    (() => {
+        'use strict';
+
+        const KEY = 'pooPeeTracker:v2';
+        const LEGACY_KEY = 'pooPeeTrackerData';
+        const DAY = 864e5;
+        const BOWEL = [['1', 'Hard lumps'], ['2', 'Lumpy sausage'], ['3', 'Cracked sausage'], ['4', 'Smooth sausage'], ['5', 'Soft blobs'], ['6', 'Mushy'], ['7', 'Liquid']];
+        const URINE = [['normal', 'Normal'], ['cloudy', 'Cloudy'], ['dark', 'Dark'], ['yellow', 'Bright yellow'], ['blood', 'Red or blood'], ['other', 'Other']];
+        const BOWEL_LEVEL = { 1: 3, 2: 2, 3: 1, 4: 1, 5: 2, 6: 3, 7: 3 };
+        const URINE_LEVEL = { normal: 1, cloudy: 2, yellow: 2, dark: 3, blood: 3, other: 0 };
+        const SAMPLE = [
+            [0, '08:45', 'b', '3', 'Two movements, the second one loose'], [0, '16:00', 'b', '5', ''],
+            [1, '08:00', 'u', 'normal', ''],
+            [2, '09:15', 'b', '4', 'Morning movement'],
+            [5, '08:30', 'b', '3', 'Regular'],
+            [7, '11:00', 'b', '2-3', 'Between type 2 and 3'],
+            [9, '08:00', 'b', '3', ''],
+            [11, '09:30', 'b', '4', 'Slightly soft'],
+            [13, '08:45', 'b', '3', ''],
+            [14, '08:00', 'u', 'normal', 'Dark in the evening'], [14, '12:00', 'u', 'normal', ''], [14, '18:00', 'u', 'dark', ''],
+            [15, '10:15', 'b', '4', 'Soft'],
+            [17, '08:30', 'b', '3', ''],
+            [19, '09:00', 'b', '5', 'Loose'],
+            [21, '07:45', 'b', '3', ''],
+            [22, '09:00', 'u', 'cloudy', 'Drank less water'],
+            [23, '08:00', 'b', '3', 'Two movements, one normal and one loose'], [23, '14:30', 'b', '4', ''],
+            [25, '10:00', 'b', '2', 'Hard and constipated'],
+            [26, '07:30', 'u', 'normal', 'Clear in the morning, bright yellow in the afternoon'], [26, '15:00', 'u', 'yellow', ''],
+            [27, '09:15', 'b', '4', 'Slightly loose'],
+            [28, '10:00', 'u', 'normal', 'Clear']
+        ];
+
+        let events = [];
+        let editing = null;
+        let toastTimer = 0;
+
+        const $ = (s) => document.querySelector(s);
+        const el = (tag, attrs = {}, ...kids) => {
+            const node = document.createElement(tag);
+            for (const [k, v] of Object.entries(attrs)) if (v !== false && v != null) node.setAttribute(k, v === true ? '' : v);
+            node.append(...kids.filter((k) => k || k === 0));
+            return node;
+        };
+        const pad = (n) => String(n).padStart(2, '0');
+        const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        const dayNum = (s) => Date.parse(s + 'T00:00:00Z') / DAY;
+        const daysAgo = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return ymd(d); };
+        const when = (e) => new Date(e.date + 'T' + (e.time || '12:00')).getTime();
+        const fmtDay = (s) => new Date(s + 'T00:00').toLocaleDateString('en-NZ', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+        const fmtTime = (t) => (t ? new Date('2000-01-01T' + t).toLocaleTimeString('en-NZ', { hour: 'numeric', minute: '2-digit' }) : 'No time');
+        const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+        const nextId = () => Math.max(0, ...events.map((e) => e.id)) + 1;
+        const kind = (e) => (e.category === 'urine' ? 'Pee' : 'Poo');
+
+        const level = (e) => (e.category === 'urine'
+            ? URINE_LEVEL[e.type] || 0
+            : Math.max(0, ...e.type.split('-').map((n) => BOWEL_LEVEL[n] || 0)));
+
+        const describe = (e) => {
+            if (e.category === 'urine') return (URINE.find(([v]) => v === e.type) || [0, e.type])[1];
+            const hit = BOWEL.find(([v]) => v === e.type);
+            return 'Type ' + e.type + (hit ? ' (' + hit[1].toLowerCase() + ')' : '');
+        };
+
+        const isoDate = /^\d{4}-\d{2}-\d{2}$/;
+
+        const clean = (list) => (Array.isArray(list) ? list : [])
+            .filter((e) => e && isoDate.test(String(e.date)) && (e.category === 'bowel' || e.category === 'urine') && e.type)
+            .map((e, i) => ({
+                id: i + 1,
+                date: e.date,
+                time: /^\d{1,2}:\d{2}$/.test(String(e.time || '')) ? String(e.time).padStart(5, '0') : '',
+                category: e.category,
+                type: String(e.type),
+                notes: String(e.notes || ''),
+                s: e.s ? 1 : 0
+            }));
+
+        const legacyDate = (value) => {
+            const s = String(value || '').trim();
+            if (isoDate.test(s)) return s;
+            const m = s.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
+            if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+            const d = new Date(s);
+            return isNaN(d) ? '' : ymd(d);
+        };
+
+        const fromLegacy = (list) => clean((Array.isArray(list) ? list : []).flatMap((entry) => {
+            const date = legacyDate(entry.date);
+            const times = String(entry.time || '').split('/').map((t) => t.replace('~', '').trim());
+            const types = String(entry.type || '').split('/').map((t) => t.trim());
+            const cats = String(entry.category || '').split('/').map((t) => t.trim());
+            return Array.from({ length: Math.max(times.length, types.length) }, (_, i) => {
+                const category = cats[i] === 'urine' ? 'urine' : 'bowel';
+                return { date, time: times[i] || '', category, type: types[i] || (category === 'urine' ? 'normal' : '3'), notes: i === 0 ? entry.notes : '' };
+            });
+        }));
+
+        const toast = (message) => {
+            const t = $('#toast');
+            t.textContent = message;
+            t.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { t.classList.remove('show'); t.textContent = ''; }, 3500);
+        };
+
+        const save = () => {
+            try {
+                localStorage.setItem(KEY, JSON.stringify({ v: 2, events }));
+            } catch (err) {
+                toast('Could not save. Browser storage may be full or blocked.');
+            }
+        };
+
+        const load = () => {
+            try {
+                const raw = localStorage.getItem(KEY);
+                if (raw) { events = clean(JSON.parse(raw).events); return; }
+                const old = localStorage.getItem(LEGACY_KEY);
+                if (old) { events = fromLegacy(JSON.parse(old)); save(); }
+            } catch (err) {
+                events = [];
+            }
+        };
+
+        const ask = (message, okLabel) => new Promise((resolve) => {
+            const dlg = $('#confirmDialog');
+            $('#confirmText').textContent = message;
+            $('#confirmOk').textContent = okLabel;
+            dlg.returnValue = '';
+            dlg.addEventListener('close', () => resolve(dlg.returnValue === 'ok'), { once: true });
+            dlg.showModal();
+        });
+
+        const download = (name, type, text) => {
+            const a = el('a', { href: URL.createObjectURL(new Blob([text], { type })), download: name });
+            document.body.append(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        };
+
+        const renderStrip = () => {
+            const cells = [];
+            for (let i = 27; i >= 0; i--) {
+                const date = daysAgo(i);
+                const list = events.filter((e) => e.date === date);
+                const poo = list.filter((e) => e.category === 'bowel');
+                const pee = list.filter((e) => e.category === 'urine');
+                const mark = (items) => (items.length ? el('i', { class: 'lv' + Math.max(...items.map(level)) }) : el('i'));
+                const text = `${fmtDay(date)}: ${plural(poo.length, 'poo')}, ${plural(pee.length, 'pee')}`;
+                const day = new Date(date + 'T00:00');
+                cells.push(el('li', { class: i === 0 ? 'now' : null, title: text },
+                    el('span', { 'aria-hidden': 'true' }, day.toLocaleDateString('en-NZ', { weekday: 'short' })),
+                    el('b', { 'aria-hidden': 'true' }, day.getDate()),
+                    mark(poo), mark(pee),
+                    el('span', { class: 'sr' }, text)));
+            }
+            $('#strip').replaceChildren(...cells);
+        };
+
+        const renderStats = () => {
+            const today = dayNum(ymd(new Date()));
+            const poo = events.filter((e) => e.category === 'bowel');
+            const pee = events.filter((e) => e.category === 'urine');
+            const first = events.length ? Math.min(...events.map((e) => dayNum(e.date))) : today;
+            const span = Math.min(28, Math.max(1, today - first + 1));
+            const recent = (list) => list.filter((e) => { const d = today - dayNum(e.date); return d >= 0 && d < 28; }).length;
+            const times = poo.map(when).sort((a, b) => a - b);
+            const gaps = times.slice(1).map((t, i) => (t - times[i]) / DAY);
+            const common = (list, key) => {
+                const counts = {};
+                list.forEach((e) => { const k = key(e); counts[k] = (counts[k] || 0) + 1; });
+                const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+                return top ? top[0] : null;
+            };
+            const topPoo = common(poo, (e) => e.type.split('-')[0]);
+            const topPee = common(pee, (e) => e.type);
+            const lastGap = poo.length ? today - Math.max(...poo.map((e) => dayNum(e.date))) : null;
+            const none = 'None yet';
+            const items = [
+                ['Last poo', lastGap === null ? none : lastGap <= 0 ? 'Today' : lastGap === 1 ? 'Yesterday' : lastGap + ' days ago'],
+                ['Average gap between poos', gaps.length ? (gaps.reduce((a, b) => a + b, 0) / gaps.length).toFixed(1) + ' days' : none],
+                ['Longest gap between poos', gaps.length ? Math.max(...gaps).toFixed(1) + ' days' : none],
+                ['Poos a week', poo.length ? ((recent(poo) / span) * 7).toFixed(1) : none],
+                ['Pees a day', pee.length ? (recent(pee) / span).toFixed(1) : none],
+                ['Most common poo', topPoo ? 'Type ' + topPoo : none],
+                ['Most common pee', topPee ? describe({ category: 'urine', type: topPee }) : none]
+            ];
+            $('#stats').replaceChildren(...items.map(([label, value]) => el('div', {}, el('dt', {}, label), el('dd', {}, value))));
+        };
+
+        const renderMonths = () => {
+            const sel = $('#fMonth');
+            const current = sel.value;
+            const months = [...new Set(events.map((e) => e.date.slice(0, 7)))].sort().reverse();
+            sel.replaceChildren(
+                el('option', { value: 'all' }, 'All months'),
+                ...months.map((m) => el('option', { value: m }, new Date(m + '-01T00:00').toLocaleDateString('en-NZ', { month: 'long', year: 'numeric' })))
+            );
+            sel.value = months.includes(current) ? current : 'all';
+        };
+
+        const view = () => {
+            const c = $('#fCategory').value;
+            const [tc, tv] = $('#fType').value.split(':');
+            const m = $('#fMonth').value;
+            const q = $('#fSearch').value.trim().toLowerCase();
+            return events.filter((e) => (c === 'all' || e.category === c)
+                && (tv === undefined || (e.category === tc && e.type.split('-').includes(tv)))
+                && (m === 'all' || e.date.startsWith(m))
+                && (!q || [e.date, e.time, kind(e), describe(e), e.notes].join(' ').toLowerCase().includes(q)));
+        };
+
+        const row = (e) => {
+            const edit = el('button', { class: 'b sm', type: 'button', 'aria-label': `Edit ${kind(e).toLowerCase()} at ${fmtTime(e.time)} on ${fmtDay(e.date)}` }, 'Edit');
+            edit.onclick = () => openEntry(e);
+            return el('li', { class: 'lv' + level(e) },
+                el('span', { class: 't' }, fmtTime(e.time)),
+                el('span', { class: 'k' }, kind(e)),
+                el('span', {}, describe(e)),
+                e.notes ? el('span', { class: 'n' }, e.notes) : null,
+                edit);
+        };
+
+        const renderLog = () => {
+            const box = $('#log');
+            const list = view().sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+            if (!list.length) {
+                if (events.length) { box.replaceChildren(el('p', { class: 'muted' }, 'No entries match these filters.')); return; }
+                const add = el('button', { class: 'b main', type: 'button' }, 'Add your first entry');
+                const demo = el('button', { class: 'b', type: 'button' }, 'Load sample data');
+                add.onclick = () => openEntry();
+                demo.onclick = loadSample;
+                box.replaceChildren(el('div', { class: 'empty' }, el('p', {}, 'Nothing logged yet. Add an entry, or load sample data to see how the tracker works.'), el('div', { class: 'row' }, add, demo)));
+                return;
+            }
+            const days = [...new Set(list.map((e) => e.date))];
+            box.replaceChildren(...days.map((d) => el('section', { class: 'day' },
+                el('h3', {}, fmtDay(d)),
+                el('ul', { class: 'rows' }, ...list.filter((e) => e.date === d).map(row)))));
+        };
+
+        const render = () => {
+            $('#sample').hidden = !events.some((e) => e.s);
+            renderStrip();
+            renderStats();
+            renderMonths();
+            renderLog();
+        };
+
+        const form = $('#entryForm');
+
+        const typeChips = (category, selected) => {
+            const options = category === 'urine' ? URINE : BOWEL;
+            $('#types').replaceChildren(...options.map(([v, label]) => el('label', { class: 'chip lv' + level({ category, type: v }) },
+                el('input', { type: 'radio', name: 'type', value: v, required: true, checked: v === selected }),
+                el('span', {}, ...(category === 'urine' ? [label] : [el('b', {}, v), ' ' + label])))));
+            $('#between').hidden = category === 'urine';
+        };
+
+        const openEntry = (rec, date) => {
+            const dlg = $('#entryDialog');
+            const f = form.elements;
+            const now = new Date();
+            editing = rec || null;
+            $('#entryTitle').textContent = rec ? 'Edit entry' : 'Add entry';
+            f.date.value = rec ? rec.date : date || ymd(now);
+            f.time.value = rec ? rec.time : `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+            f.notes.value = rec ? rec.notes : '';
+            const category = rec ? rec.category : 'bowel';
+            f.category.value = category;
+            const [main, next] = rec ? rec.type.split('-') : ['', ''];
+            typeChips(category, main);
+            f.between.checked = Boolean(next);
+            f.between.disabled = main === '7';
+            $('#delete').hidden = !rec;
+            $('#again').hidden = Boolean(rec);
+            if (!dlg.open) dlg.showModal();
+        };
+
+        form.addEventListener('change', (ev) => {
+            const f = form.elements;
+            if (ev.target.name === 'category') typeChips(ev.target.value, '');
+            const type = f.type.value;
+            f.between.disabled = type === '7';
+            if (type === '7') f.between.checked = false;
+        });
+
+        form.addEventListener('submit', (ev) => {
+            ev.preventDefault();
+            const f = form.elements;
+            const main = f.type.value;
+            const type = f.between.checked && !f.between.disabled ? `${main}-${Number(main) + 1}` : main;
+            const rec = { date: f.date.value, time: f.time.value, category: f.category.value, type, notes: f.notes.value.trim() };
+            const keepId = editing ? editing.id : null;
+            const removedSample = events.some((x) => x.s && x.id !== keepId);
+            events = events.filter((x) => !x.s || x.id === keepId);
+            if (editing) events = events.map((x) => (x.id === keepId ? { ...x, ...rec, s: 0 } : x));
+            else events.push({ id: nextId(), ...rec, s: 0 });
+            save();
+            render();
+            toast(removedSample ? 'Saved. Sample data removed.' : 'Saved.');
+            if (ev.submitter && ev.submitter.value === 'again') openEntry(null, rec.date);
+            else $('#entryDialog').close();
+        });
+
+        $('#delete').onclick = async () => {
+            if (!(await ask('Delete this entry? This cannot be undone.', 'Delete'))) return;
+            events = events.filter((x) => x.id !== editing.id);
+            save();
+            render();
+            $('#entryDialog').close();
+            toast('Entry deleted.');
+        };
+
+        const loadSample = async () => {
+            if (events.length && !events.every((x) => x.s) && !(await ask('Replace your entries with sample data? Export first if you want to keep them.', 'Replace'))) return;
+            events = clean(SAMPLE.map(([o, time, c, type, notes]) => ({ date: daysAgo(o + 1), time, category: c === 'u' ? 'urine' : 'bowel', type, notes, s: 1 })));
+            save();
+            render();
+            $('#dataDialog').close();
+            toast('Sample data loaded.');
+        };
+
+        const csvCell = (v) => {
+            const s = String(v);
+            return '"' + (/^[=+\-@]/.test(s) ? "'" + s : s).replace(/"/g, '""') + '"';
+        };
+
+        const exportCsv = () => {
+            const sorted = [...events].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+            const lines = sorted.map((e) => [e.date, e.time, kind(e), describe(e), e.notes].map(csvCell).join(','));
+            download(`poo-pee-log-${ymd(new Date())}.csv`, 'text/csv', ['Date,Time,Category,Type,Notes', ...lines].join('\r\n'));
+        };
+
+        const importFile = async (file) => {
+            try {
+                const raw = JSON.parse(await file.text());
+                const list = Array.isArray(raw) ? fromLegacy(raw) : clean(raw && raw.events);
+                if (!list.length) throw new Error('it has no entries in it');
+                if (!(await ask(`Replace your ${events.length} current entries with the ${list.length} in this file?`, 'Replace'))) return;
+                events = list;
+                save();
+                render();
+                toast(`Imported ${list.length} entries.`);
+            } catch (err) {
+                toast('Could not import that file: ' + err.message);
+            }
+        };
+
+        const typeSelect = $('#fType');
+        typeSelect.replaceChildren(
+            el('option', { value: 'all' }, 'All types'),
+            el('optgroup', { label: 'Poo' }, ...BOWEL.map(([v, l]) => el('option', { value: 'bowel:' + v }, `Type ${v}, ${l.toLowerCase()}`))),
+            el('optgroup', { label: 'Pee' }, ...URINE.map(([v, l]) => el('option', { value: 'urine:' + v }, l)))
+        );
+
+        document.querySelectorAll('[data-close]').forEach((b) => { b.onclick = () => b.closest('dialog').close(); });
+        $('#dataDialog').addEventListener('click', (ev) => { if (ev.target === ev.currentTarget) ev.currentTarget.close(); });
+        document.querySelector('.filters').addEventListener('input', renderLog);
+        $('#add').onclick = () => openEntry();
+        $('#data').onclick = () => $('#dataDialog').showModal();
+        $('#sampleBtn').onclick = loadSample;
+        $('#exJson').onclick = () => download(`poo-pee-tracker-${ymd(new Date())}.json`, 'application/json', JSON.stringify({ v: 2, events: events.map(({ id, ...rest }) => rest) }, null, 2));
+        $('#exCsv').onclick = exportCsv;
+        $('#imp').onclick = () => $('#file').click();
+        $('#file').onchange = (ev) => {
+            const file = ev.target.files[0];
+            ev.target.value = '';
+            if (file) { $('#dataDialog').close(); importFile(file); }
+        };
+        $('#clearSample').onclick = () => {
+            events = events.filter((x) => !x.s);
+            save();
+            render();
+            toast('Sample data cleared.');
+        };
+        $('#wipe').onclick = async () => {
+            if (!(await ask(`Delete all ${events.length} entries from this device? Export first if you want a copy.`, 'Delete everything'))) return;
+            events = [];
+            save();
+            render();
+            $('#dataDialog').close();
+            toast('All entries deleted.');
+        };
+
+        load();
+        render();
+    })();
+</script>
