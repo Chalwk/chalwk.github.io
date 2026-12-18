@@ -1,0 +1,697 @@
+---
+layout: app
+title: "Grocery List"
+description: "A categorised grocery list with search, quantities, prices and a shopping mode."
+permalink: /tools/utilities/grocery-list/
+created: 2026-12-18
+updated: 2026-12-18
+pwa: true
+---
+
+<style>
+    .gl {
+        width: 100%;
+        max-width: 60rem;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .hint {
+        margin: 0;
+        color: var(--muted);
+        font-size: .95rem;
+    }
+
+    .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+        gap: .75rem;
+    }
+
+    .stat {
+        padding: .8rem 1rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--field);
+    }
+
+    .stat b {
+        display: block;
+        font-size: 1.5rem;
+        line-height: 1.2;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .stat span {
+        color: var(--muted);
+        font-size: .85rem;
+    }
+
+    .tools {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .6rem;
+        align-items: center;
+    }
+
+    .fld {
+        width: 100%;
+        padding: .55rem .7rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--field);
+        color: var(--ink);
+        font: inherit;
+    }
+
+    .tools .fld {
+        flex: 1 1 14rem;
+        width: auto;
+    }
+
+    .seg {
+        display: inline-flex;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .seg button {
+        padding: .5rem .9rem;
+        border: 0;
+        background: var(--field);
+        color: var(--ink);
+        font: inherit;
+        cursor: pointer;
+    }
+
+    .seg button[aria-pressed="true"] {
+        background: var(--accent);
+        color: var(--on-accent);
+        font-weight: 600;
+    }
+
+    .btn-quiet {
+        background: transparent;
+        color: var(--accent);
+    }
+
+    .btn-bad {
+        background: var(--bad);
+        border-color: var(--bad);
+        color: var(--on-bad);
+    }
+
+    .sm {
+        padding: .3rem .7rem;
+        font-size: .85rem;
+    }
+
+    .menu {
+        position: relative;
+    }
+
+    .menu summary {
+        list-style: none;
+    }
+
+    .menu summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .menu-list {
+        position: absolute;
+        z-index: 10;
+        top: calc(100% + .3rem);
+        left: 0;
+        min-width: 13rem;
+        display: flex;
+        flex-direction: column;
+        padding: .3rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--field);
+    }
+
+    .menu-list button {
+        padding: .55rem .7rem;
+        border: 0;
+        border-radius: 6px;
+        background: none;
+        color: var(--ink);
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .menu-list button:hover {
+        background: var(--rail);
+    }
+
+    #list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .cat {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--field);
+        overflow: hidden;
+    }
+
+    .cat-head {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        padding: .4rem .6rem .4rem 0;
+        background: var(--rail);
+        border-bottom: 1px solid var(--line);
+    }
+
+    .cat.shut .cat-head {
+        border-bottom: 0;
+    }
+
+    .cat-toggle {
+        flex: 1;
+        display: flex;
+        align-items: baseline;
+        gap: .7rem;
+        padding: .4rem .4rem .4rem 1rem;
+        border: 0;
+        background: none;
+        color: var(--ink);
+        font: inherit;
+        font-weight: 700;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .cat-toggle small {
+        font-weight: 400;
+        color: var(--muted);
+    }
+
+    .items {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .it {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: .2rem .8rem;
+        align-items: center;
+        padding: .7rem 1rem;
+        border-top: 1px solid var(--line);
+    }
+
+    .it:first-child {
+        border-top: 0;
+    }
+
+    .it.need {
+        box-shadow: inset 4px 0 0 var(--tab);
+    }
+
+    .it.got .nm {
+        text-decoration: line-through;
+        color: var(--muted);
+    }
+
+    .chk {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        min-width: 0;
+        cursor: pointer;
+    }
+
+    .chk input {
+        width: 1.15rem;
+        height: 1.15rem;
+        flex: none;
+        accent-color: var(--accent);
+    }
+
+    .nm {
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .qty {
+        color: var(--muted);
+        font-size: .9rem;
+    }
+
+    .acts {
+        display: flex;
+        gap: .4rem;
+        align-items: center;
+    }
+
+    .sub {
+        grid-column: 1 / -1;
+        margin: 0;
+        padding-left: 1.75rem;
+        color: var(--muted);
+        font-size: .88rem;
+        overflow-wrap: anywhere;
+    }
+
+    .empty {
+        margin: 0;
+        padding: 2rem 1rem;
+        text-align: center;
+        color: var(--muted);
+    }
+
+    dialog {
+        width: min(30rem, 92vw);
+        padding: 0;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--paper);
+        color: var(--ink);
+    }
+
+    dialog::backdrop {
+        background: rgba(0, 0, 0, .5);
+    }
+
+    dialog form {
+        display: flex;
+        flex-direction: column;
+        gap: .8rem;
+        padding: 1.2rem;
+    }
+
+    dialog h2 {
+        margin: 0;
+        font-size: 1.2rem;
+    }
+
+    dialog label {
+        display: flex;
+        flex-direction: column;
+        gap: .3rem;
+        font-size: .92rem;
+        font-weight: 600;
+    }
+
+    .row2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: .8rem;
+    }
+
+    .end {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+        justify-content: flex-end;
+    }
+
+    .toasts {
+        position: fixed;
+        left: 50%;
+        bottom: max(1rem, env(safe-area-inset-bottom));
+        z-index: 50;
+        display: flex;
+        flex-direction: column;
+        gap: .5rem;
+        width: min(28rem, 92vw);
+        transform: translateX(-50%);
+    }
+
+    .toast {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: .7rem 1rem;
+        border-radius: 8px;
+        background: var(--ink);
+        color: var(--paper);
+    }
+
+    .toast .btn {
+        border-color: var(--paper);
+        color: var(--paper);
+    }
+</style>
+
+<div class="gl">
+    <p class="hint">Tick Need on anything you have to buy. In the shop, tap Got it as you go, then choose Finish
+        shopping from the More menu.</p>
+    <div class="stats" id="stats"></div>
+    <div class="tools">
+        <input class="fld" id="q" type="search" placeholder="Search items, stores and notes"
+            aria-label="Search the list" autocomplete="off">
+        <div class="seg" role="group" aria-label="Show">
+            <button type="button" data-f="all" aria-pressed="true">All items</button>
+            <button type="button" data-f="need" aria-pressed="false">Needed</button>
+        </div>
+    </div>
+    <div class="tools">
+        <button class="btn" type="button" id="addItem">Add item</button>
+        <button class="btn btn-quiet" type="button" id="addCat">Add category</button>
+        <details class="menu" id="menu">
+            <summary class="btn btn-quiet">More</summary>
+            <div class="menu-list">
+                <button type="button" id="copy">Copy shopping list</button>
+                <button type="button" id="finish">Finish shopping</button>
+                <button type="button" id="clearNeed">Clear needed marks</button>
+                <button type="button" id="export">Export list</button>
+                <button type="button" id="import">Import list</button>
+            </div>
+        </details>
+    </div>
+    <div id="list"></div>
+</div>
+
+<dialog id="catDlg">
+    <form id="catForm">
+        <h2 id="catTitle">Add category</h2>
+        <label>Name<input class="fld" id="catName" type="text" required maxlength="60"></label>
+        <div class="end">
+            <button class="btn btn-quiet" type="button" data-close>Cancel</button>
+            <button class="btn" type="submit">Save</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="itemDlg">
+    <form id="itemForm">
+        <h2 id="itemTitle">Add item</h2>
+        <label>Category<select class="fld" id="itemCat" required></select></label>
+        <label>Name<input class="fld" id="itemName" type="text" required maxlength="100"></label>
+        <div class="row2">
+            <label>Quantity<input class="fld" id="itemQty" type="number" min="1" max="999" step="1" value="1"></label>
+            <label>Price each<input class="fld" id="itemPrice" type="text" inputmode="decimal"
+                    placeholder="0.00"></label>
+        </div>
+        <label>Store or location<input class="fld" id="itemStore" type="text" maxlength="80"></label>
+        <label>Notes<textarea class="fld" id="itemNote" rows="2" maxlength="300"></textarea></label>
+        <div class="end">
+            <button class="btn btn-bad" type="button" id="delItem">Delete</button>
+            <button class="btn btn-quiet" type="button" data-close>Cancel</button>
+            <button class="btn" type="submit">Save</button>
+        </div>
+    </form>
+</dialog>
+
+<input type="file" id="file" accept=".json,application/json" hidden>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<script>
+    (() => {
+        'use strict';
+
+        const KEY = 'grocery-list:v2';
+        const NAMES = ['Dinner essentials', 'School lunches', 'Fruit', 'Vegetables', 'Cereal', 'Snacks and convenience items', 'Personal care', 'Cleaning and household', 'Spider essentials', 'Takeout', 'Beverages', 'Disposable supplies', 'Other essentials'];
+
+        const $ = (s) => document.querySelector(s);
+        const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+        const text = (v) => String(v ?? '').trim();
+        const safeId = (v) => text(v).replace(/[^\w-]/g, '') || uid();
+        const money = (n) => '$' + n.toFixed(2);
+        const num = (s) => { const n = parseFloat(String(s ?? '').replace(/[^\d.]/g, '')); return Number.isFinite(n) ? n : null; };
+        const pad = (n) => String(n).padStart(2, '0');
+        const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+
+        const h = (tag, attrs = {}, ...kids) => {
+            const el = document.createElement(tag);
+            for (const [k, v] of Object.entries(attrs)) {
+                if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+                else if (v === true) el.setAttribute(k, '');
+                else if (v !== false && v != null) el.setAttribute(k, v);
+            }
+            el.append(...kids.flat().filter((c) => c != null && c !== false));
+            return el;
+        };
+
+        const store = {
+            get(key, fallback) {
+                try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
+            },
+            set(key, value) {
+                try { localStorage.setItem(key, JSON.stringify(value)); } catch { toast('Could not save. Storage may be full or blocked.'); }
+            }
+        };
+
+        const toast = (msg, undo) => {
+            const el = h('div', { class: 'toast' }, h('span', {}, msg));
+            let timer;
+            const close = () => { clearTimeout(timer); el.remove(); };
+            if (undo) el.append(h('button', { class: 'btn btn-quiet sm', type: 'button', onclick: () => { close(); undo(); } }, 'Undo'));
+            $('#toasts').append(el);
+            timer = setTimeout(close, undo ? 8000 : 3500);
+        };
+
+        const download = (name, data, type) => {
+            const a = h('a', { href: URL.createObjectURL(new Blob([data], { type })), download: name });
+            document.body.append(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        };
+
+        const item = (o, cat) => ({
+            id: safeId(o.id), cat, name: text(o.name),
+            qty: Math.max(1, parseInt(o.qty, 10) || 1),
+            price: typeof o.price === 'number' ? o.price : num(o.price),
+            store: text(o.store), note: text(o.note),
+            need: !!o.need, got: !!o.need && !!o.got
+        });
+
+        const fromLegacy = (old, need = {}) => {
+            const s = { cats: [], items: [] };
+            for (const [name, list] of Object.entries(old)) {
+                const cat = { id: uid(), name, open: true };
+                s.cats.push(cat);
+                for (const i of Array.isArray(list) ? list : []) {
+                    if (i && text(i.name)) s.items.push(item({ id: uid(), name: i.name, price: i.price, store: i.location, note: i.description, need: need[`${name}-${i.name}`] }, cat.id));
+                }
+            }
+            return s;
+        };
+
+        const normalise = (raw) => {
+            if (!raw || typeof raw !== 'object') return null;
+            if (raw.groceryData && typeof raw.groceryData === 'object') return fromLegacy(raw.groceryData, raw.neededItems || {});
+            if (!Array.isArray(raw.cats) || !Array.isArray(raw.items)) return null;
+            const cats = raw.cats.filter((c) => c && text(c.name)).map((c) => ({ id: safeId(c.id), name: text(c.name), open: c.open !== false }));
+            const ids = new Set(cats.map((c) => c.id));
+            return { cats, items: raw.items.filter((i) => i && ids.has(i.cat) && text(i.name)).map((i) => item(i, i.cat)) };
+        };
+
+        const load = () => {
+            const saved = normalise(store.get(KEY, null));
+            if (saved) return saved;
+            const old = store.get('groceryData', null);
+            const legacy = old && normalise({ groceryData: old, neededItems: store.get('neededGroceryItems', {}) });
+            return legacy || { cats: NAMES.map((name) => ({ id: uid(), name, open: true })), items: [] };
+        };
+
+        let state = load();
+        let editing = null;
+        const ui = { q: '', filter: 'all', lastCat: null };
+
+        const save = () => store.set(KEY, state);
+
+        const renderStats = () => {
+            const need = state.items.filter((i) => i.need);
+            const cost = need.reduce((t, i) => t + (i.price || 0) * i.qty, 0);
+            const cells = [[state.items.length, 'Items'], [need.length, 'Needed'], [need.filter((i) => i.got).length, 'Got so far'], [money(cost), 'Estimated cost']];
+            $('#stats').replaceChildren(...cells.map(([v, l]) => h('div', { class: 'stat' }, h('b', {}, String(v)), h('span', {}, l))));
+        };
+
+        const hit = (i, c, q) => [i.name, i.store, i.note, c.name].some((t) => t.toLowerCase().includes(q));
+
+        const row = (i) => {
+            const meta = [];
+            if (i.price != null) meta.push(i.qty > 1 ? `${money(i.price * i.qty)} (${money(i.price)} each)` : money(i.price));
+            if (i.store) meta.push(i.store);
+            if (i.note) meta.push(i.note);
+            return h('li', { class: 'it' + (i.need ? ' need' : '') + (i.got ? ' got' : '') },
+                h('label', { class: 'chk' },
+                    h('input', { type: 'checkbox', checked: i.need, 'data-k': 'n' + i.id, 'aria-label': 'Need ' + i.name, onchange: (e) => { i.need = e.target.checked; if (!i.need) i.got = false; commit('n' + i.id); } }),
+                    h('span', { class: 'nm' }, i.name),
+                    i.qty > 1 ? h('span', { class: 'qty' }, 'x' + i.qty) : null),
+                h('div', { class: 'acts' },
+                    i.need ? h('button', { class: i.got ? 'btn sm' : 'btn btn-quiet sm', type: 'button', 'data-k': 'g' + i.id, 'aria-pressed': String(i.got), onclick: () => { i.got = !i.got; commit('g' + i.id); } }, 'Got it') : null,
+                    h('button', { class: 'btn btn-quiet sm', type: 'button', 'aria-label': 'Edit ' + i.name, onclick: () => editItem(i) }, 'Edit')),
+                meta.length ? h('p', { class: 'sub' }, meta.join(', ')) : null);
+        };
+
+        const render = () => {
+            const q = ui.q.trim().toLowerCase();
+            const parts = [];
+            for (const c of state.cats) {
+                const all = state.items.filter((i) => i.cat === c.id);
+                const shown = all.filter((i) => (ui.filter === 'all' || i.need) && (!q || hit(i, c, q)));
+                if ((q || ui.filter === 'need') && !shown.length) continue;
+                const open = c.open || !!q;
+                parts.push(h('section', { class: 'cat' + (open ? '' : ' shut') },
+                    h('div', { class: 'cat-head' },
+                        h('button', { class: 'cat-toggle', type: 'button', 'aria-expanded': String(open), 'data-k': 'c' + c.id, onclick: () => { c.open = !c.open; commit('c' + c.id); } }, c.name, h('small', {}, `${all.filter((i) => i.need).length} needed of ${all.length}`)),
+                        h('button', { class: 'btn btn-quiet sm', type: 'button', 'aria-label': 'Rename ' + c.name, onclick: () => editCat(c) }, 'Rename'),
+                        h('button', { class: 'btn btn-quiet sm', type: 'button', 'aria-label': 'Delete ' + c.name, onclick: () => dropCat(c) }, 'Delete')),
+                    open ? (shown.length ? h('ul', { class: 'items' }, shown.map(row)) : h('p', { class: 'empty' }, 'No items in this category yet.')) : null));
+            }
+            if (!parts.length) {
+                parts.push(h('p', { class: 'empty' }, q ? `Nothing matches "${ui.q.trim()}".` : ui.filter === 'need' ? 'Nothing is marked as needed. Switch to All items and tick Need on anything you have to buy.' : 'Add a category to get started.'));
+            }
+            $('#list').replaceChildren(...parts);
+        };
+
+        const commit = (focusKey) => {
+            save();
+            render();
+            renderStats();
+            if (focusKey) document.querySelector(`[data-k="${focusKey}"]`)?.focus();
+        };
+
+        const undoable = (msg, fn) => {
+            const prev = structuredClone(state);
+            fn();
+            commit();
+            toast(msg, () => { state = prev; commit(); });
+        };
+
+        const catDlg = $('#catDlg');
+        const itemDlg = $('#itemDlg');
+
+        const editCat = (c) => {
+            editing = c;
+            $('#catTitle').textContent = c ? 'Rename category' : 'Add category';
+            $('#catName').value = c ? c.name : '';
+            catDlg.showModal();
+        };
+
+        const dropCat = (c) => {
+            const n = state.items.filter((i) => i.cat === c.id).length;
+            undoable(`Deleted ${c.name}${n ? ` and ${n} item${n === 1 ? '' : 's'}` : ''}.`, () => {
+                state.cats = state.cats.filter((x) => x !== c);
+                state.items = state.items.filter((i) => i.cat !== c.id);
+            });
+        };
+
+        const editItem = (i) => {
+            if (!state.cats.length) return toast('Add a category first.');
+            editing = i;
+            $('#itemTitle').textContent = i ? 'Edit item' : 'Add item';
+            $('#itemCat').replaceChildren(...state.cats.map((c) => h('option', { value: c.id }, c.name)));
+            $('#itemCat').value = i ? i.cat : (state.cats.some((c) => c.id === ui.lastCat) ? ui.lastCat : state.cats[0].id);
+            $('#itemName').value = i ? i.name : '';
+            $('#itemQty').value = i ? i.qty : 1;
+            $('#itemPrice').value = i && i.price != null ? i.price.toFixed(2) : '';
+            $('#itemStore').value = i ? i.store : '';
+            $('#itemNote').value = i ? i.note : '';
+            $('#delItem').hidden = !i;
+            itemDlg.showModal();
+        };
+
+        for (const dlg of [catDlg, itemDlg]) {
+            dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('[data-close]')) dlg.close(); });
+        }
+
+        $('#catForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = text($('#catName').value);
+            if (!name) return;
+            if (state.cats.some((c) => c !== editing && c.name.toLowerCase() === name.toLowerCase())) return toast(`A category called ${name} already exists.`);
+            if (editing) editing.name = name;
+            else state.cats.push({ id: uid(), name, open: true });
+            catDlg.close();
+            commit();
+        });
+
+        $('#itemForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const o = { name: $('#itemName').value, qty: $('#itemQty').value, price: $('#itemPrice').value, store: $('#itemStore').value, note: $('#itemNote').value };
+            const cat = $('#itemCat').value;
+            if (!text(o.name)) return;
+            if (editing) Object.assign(editing, item({ ...editing, ...o }, cat));
+            else state.items.push(item(o, cat));
+            ui.lastCat = cat;
+            itemDlg.close();
+            commit();
+        });
+
+        $('#delItem').addEventListener('click', () => {
+            const gone = editing;
+            const at = state.items.indexOf(gone);
+            state.items.splice(at, 1);
+            itemDlg.close();
+            commit();
+            toast(`Deleted ${gone.name}.`, () => { state.items.splice(at, 0, gone); commit(); });
+        });
+
+        $('#addItem').addEventListener('click', () => editItem(null));
+        $('#addCat').addEventListener('click', () => editCat(null));
+        $('#q').addEventListener('input', (e) => { ui.q = e.target.value; render(); });
+
+        document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
+            ui.filter = b.dataset.f;
+            document.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+            render();
+        }));
+
+        const menu = $('#menu');
+        menu.addEventListener('click', (e) => { if (e.target.closest('.menu-list button')) menu.open = false; });
+        document.addEventListener('click', (e) => { if (!menu.contains(e.target)) menu.open = false; });
+
+        $('#copy').addEventListener('click', async () => {
+            const lines = [];
+            for (const c of state.cats) {
+                const rows = state.items.filter((i) => i.cat === c.id && i.need && !i.got);
+                if (rows.length) lines.push(c.name, ...rows.map((i) => `- ${i.name}${i.qty > 1 ? ' x' + i.qty : ''}`), '');
+            }
+            if (!lines.length) return toast('Nothing left to get.');
+            try {
+                await navigator.clipboard.writeText(lines.join('\n').trim());
+                toast('Shopping list copied.');
+            } catch {
+                toast('Could not copy. Your browser may have blocked clipboard access.');
+            }
+        });
+
+        $('#finish').addEventListener('click', () => {
+            const n = state.items.filter((i) => i.got).length;
+            if (!n) return toast('Tap Got it on the items you have picked up first.');
+            undoable(`Finished shopping. ${n} item${n === 1 ? '' : 's'} cleared.`, () => state.items.forEach((i) => { if (i.got) i.need = i.got = false; }));
+        });
+
+        $('#clearNeed').addEventListener('click', () => {
+            if (!state.items.some((i) => i.need)) return toast('Nothing is marked as needed.');
+            undoable('Cleared all needed marks.', () => state.items.forEach((i) => { i.need = i.got = false; }));
+        });
+
+        $('#export').addEventListener('click', () => {
+            download(`grocery-list-${today()}.json`, JSON.stringify({ version: 2, ...state }, null, 2), 'application/json');
+            toast('List exported.');
+        });
+
+        $('#import').addEventListener('click', () => $('#file').click());
+        $('#file').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            e.target.value = '';
+            if (!file) return;
+            let parsed = null;
+            try { parsed = normalise(JSON.parse(await file.text())); } catch { parsed = null; }
+            if (!parsed) return toast('That file is not a grocery list backup.');
+            undoable('Imported list. Your previous list was replaced.', () => { state = parsed; });
+        });
+
+        save();
+        render();
+        renderStats();
+    })();
+</script>

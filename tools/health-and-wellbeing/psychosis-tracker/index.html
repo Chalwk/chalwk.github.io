@@ -1,0 +1,877 @@
+---
+layout: app
+title: "Psychosis Tracker"
+description: "Log hallucinations, mood, sleep, medication and coping strategies, then summarise them for your mental
+health team. Data stays on your device."
+permalink: /tools/health-and-wellbeing/psychosis-tracker/
+created: 2026-12-18
+updated: 2026-12-18
+pwa: true
+---
+
+<style>
+    .pt {
+        width: 100%;
+        max-width: 72rem;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .pt .note-box {
+        margin: 0;
+    }
+
+    .hint {
+        margin: 0;
+        color: var(--muted);
+        font-size: .92rem;
+    }
+
+    .cols {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 1rem;
+        align-items: start;
+    }
+
+    .side {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .panel {
+        display: flex;
+        flex-direction: column;
+        gap: .8rem;
+        padding: 1.1rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--field);
+    }
+
+    .panel h2,
+    dialog h2 {
+        margin: 0;
+        font-size: 1.2rem;
+    }
+
+    .head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: .6rem;
+    }
+
+    .pt label,
+    dialog label {
+        display: flex;
+        flex-direction: column;
+        gap: .3rem;
+        font-size: .92rem;
+        font-weight: 600;
+    }
+
+    .fld {
+        width: 100%;
+        padding: .55rem .7rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--paper);
+        color: var(--ink);
+        font: inherit;
+    }
+
+    .with {
+        display: flex;
+        gap: .5rem;
+        align-items: center;
+    }
+
+    .with .fld {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .with input[type="range"] {
+        flex: 1;
+        accent-color: var(--accent);
+    }
+
+    output {
+        min-width: 2rem;
+        padding: .15rem .6rem;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        text-align: center;
+        font-family: var(--mono);
+    }
+
+    .row2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: .8rem;
+    }
+
+    fieldset {
+        display: flex;
+        flex-direction: column;
+        gap: .5rem;
+        margin: 0;
+        padding: 0;
+        border: 0;
+    }
+
+    legend {
+        padding: 0;
+        margin-bottom: .4rem;
+        font-size: .92rem;
+        font-weight: 600;
+    }
+
+    .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+    }
+
+    .pt label.chip {
+        flex-direction: row;
+        align-items: center;
+        gap: .4rem;
+        padding: .3rem .75rem;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--paper);
+        font-size: .9rem;
+        font-weight: 400;
+        cursor: pointer;
+    }
+
+    .pt label.chip:has(input:checked) {
+        border-color: var(--accent);
+        background: var(--code);
+    }
+
+    .chip input {
+        accent-color: var(--accent);
+    }
+
+    .sec {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--paper);
+    }
+
+    .sec summary {
+        padding: .65rem .9rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .sec[open] summary {
+        border-bottom: 1px solid var(--line);
+    }
+
+    .inner {
+        display: flex;
+        flex-direction: column;
+        gap: .8rem;
+        padding: .9rem;
+    }
+
+    .end {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+    }
+
+    .btn-quiet {
+        background: transparent;
+        color: var(--accent);
+    }
+
+    .btn-bad {
+        background: var(--bad);
+        border-color: var(--bad);
+        color: var(--on-bad);
+    }
+
+    .sm {
+        padding: .3rem .7rem;
+        font-size: .85rem;
+    }
+
+    .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+        gap: .6rem;
+    }
+
+    .stat {
+        padding: .7rem .9rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--field);
+    }
+
+    .stat b {
+        display: block;
+        font-size: 1.4rem;
+        line-height: 1.2;
+        font-family: var(--mono);
+    }
+
+    .stat span {
+        color: var(--muted);
+        font-size: .82rem;
+    }
+
+    .pats {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: .4rem 1rem;
+        margin: 0;
+        font-size: .92rem;
+    }
+
+    .pats dt {
+        font-weight: 600;
+    }
+
+    .pats dd {
+        margin: 0;
+        color: var(--muted);
+    }
+
+    .ent {
+        padding: .8rem .9rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--paper);
+        box-shadow: inset 4px 0 0 var(--tab);
+    }
+
+    .ent header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .5rem;
+    }
+
+    .ent p {
+        margin: .35rem 0 0;
+        font-size: .9rem;
+        overflow-wrap: anywhere;
+    }
+
+    .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .35rem;
+    }
+
+    .tag {
+        padding: .1rem .55rem;
+        border-radius: 999px;
+        background: var(--code);
+        font-size: .8rem;
+    }
+
+    .list {
+        display: flex;
+        flex-direction: column;
+        gap: .7rem;
+    }
+
+    .empty {
+        margin: 0;
+        padding: 1.5rem 0;
+        text-align: center;
+        color: var(--muted);
+    }
+
+    dialog {
+        width: min(36rem, 94vw);
+        padding: 0;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--paper);
+        color: var(--ink);
+    }
+
+    dialog::backdrop {
+        background: rgba(0, 0, 0, .5);
+    }
+
+    dialog form,
+    dialog .body {
+        display: flex;
+        flex-direction: column;
+        gap: .8rem;
+        padding: 1.2rem;
+    }
+
+    pre {
+        max-height: 20rem;
+        margin: 0;
+        padding: .8rem;
+        overflow: auto;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--code);
+        font: .82rem/1.5 var(--mono);
+        white-space: pre-wrap;
+    }
+
+    .toasts {
+        position: fixed;
+        left: 50%;
+        bottom: max(1rem, env(safe-area-inset-bottom));
+        z-index: 50;
+        display: flex;
+        flex-direction: column;
+        gap: .5rem;
+        width: min(28rem, 92vw);
+        transform: translateX(-50%);
+    }
+
+    .toast {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: .7rem 1rem;
+        border-radius: 8px;
+        background: var(--ink);
+        color: var(--paper);
+    }
+
+    .toast .btn {
+        border-color: var(--paper);
+        color: var(--paper);
+    }
+
+    @media (max-width: 52rem) {
+        .cols {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="pt">
+    <p class="note-box">Everything you log stays in this browser on your device and is never sent anywhere. This tracker
+        is not a diagnostic tool or a replacement for professional care. In an emergency in New Zealand, call 111. For
+        mental health support, free call or text 1737 at any time.</p>
+
+    <div class="cols">
+        <form class="panel" id="form">
+            <h2 id="formTitle">New entry</h2>
+            <p class="hint">Open a section to include it in the entry. Sections left closed are not saved.</p>
+            <div class="row2">
+                <div>
+                    <label for="fDate">Date</label>
+                    <div class="with"><input class="fld" id="fDate" type="date" required><button
+                            class="btn btn-quiet sm" type="button" id="today">Today</button></div>
+                </div>
+                <div>
+                    <label for="fTime">Time (optional)</label>
+                    <div class="with"><input class="fld" id="fTime" type="time"><button class="btn btn-quiet sm"
+                            type="button" id="now">Now</button></div>
+                </div>
+            </div>
+
+            <details class="sec" data-sec="hall">
+                <summary>Hallucinations</summary>
+                <div class="inner">
+                    <label>Duration in minutes (optional)<input class="fld" id="fDuration" type="number" min="0"
+                            max="1440" step="1" inputmode="numeric"></label>
+                    <label>Intensity, from 1 (faint) to 10 (overwhelming)
+                        <span class="with"><input id="fIntensity" type="range" min="1" max="10" value="5"><output
+                                id="oInt">5</output></span>
+                    </label>
+                    <fieldset>
+                        <legend>Type</legend>
+                        <div class="chips" id="gTypes"></div>
+                        <input class="fld" id="fOtherTypes" type="text" placeholder="Other types, separated by commas"
+                            aria-label="Other types">
+                    </fieldset>
+                    <label>Description (optional)<textarea class="fld" id="fVoice" rows="2"></textarea></label>
+                </div>
+            </details>
+
+            <details class="sec" data-sec="sym">
+                <summary>Other symptoms</summary>
+                <div class="inner">
+                    <div class="chips" id="gSymptoms"></div>
+                </div>
+            </details>
+
+            <fieldset>
+                <legend>Mood episode (optional)</legend>
+                <div class="chips" id="gMood"></div>
+            </fieldset>
+
+            <details class="sec" data-sec="stress">
+                <summary>Stress level</summary>
+                <div class="inner">
+                    <label>From 1 (low) to 10 (high)
+                        <span class="with"><input id="fStress" type="range" min="1" max="10" value="5"><output
+                                id="oStress">5</output></span>
+                    </label>
+                </div>
+            </details>
+
+            <details class="sec" data-sec="cope">
+                <summary>Coping strategies</summary>
+                <div class="inner">
+                    <div class="chips" id="gCoping"></div>
+                    <input class="fld" id="fOtherCoping" type="text" placeholder="Other strategies, separated by commas"
+                        aria-label="Other coping strategies">
+                </div>
+            </details>
+
+            <details class="sec" data-sec="trig">
+                <summary>Possible trigger</summary>
+                <div class="inner"><input class="fld" id="fTrigger" type="text"
+                        placeholder="For example, stress or lack of sleep" aria-label="Possible trigger"></div>
+            </details>
+
+            <details class="sec" data-sec="med">
+                <summary>Medication</summary>
+                <div class="inner">
+                    <div class="chips" id="gMed"></div>
+                </div>
+            </details>
+
+            <details class="sec" data-sec="sleep">
+                <summary>Sleep</summary>
+                <div class="inner"><label>Hours slept<input class="fld" id="fSleep" type="number" min="0" max="24"
+                            step="0.5" inputmode="decimal"></label></div>
+            </details>
+
+            <label>Private notes<textarea class="fld" id="fNotes" rows="2"></textarea></label>
+
+            <div class="end">
+                <button class="btn" type="submit" id="saveBtn">Save entry</button>
+                <button class="btn btn-quiet" type="button" id="clearForm">Clear form</button>
+            </div>
+        </form>
+
+        <div class="side">
+            <div class="stats" id="stats"></div>
+            <section class="panel">
+                <h2>Patterns in the last 30 days</h2>
+                <dl class="pats" id="patterns"></dl>
+            </section>
+            <section class="panel">
+                <div class="head">
+                    <h2>Entries</h2>
+                    <div class="end">
+                        <button class="btn sm" type="button" id="summaryBtn">Summary</button>
+                        <button class="btn btn-quiet sm" type="button" id="exportBtn">Export</button>
+                        <button class="btn btn-quiet sm" type="button" id="importBtn">Import</button>
+                        <button class="btn btn-bad sm" type="button" id="wipeBtn">Delete all</button>
+                    </div>
+                </div>
+                <input class="fld" id="q" type="search" placeholder="Search entries" aria-label="Search entries"
+                    autocomplete="off">
+                <div class="list" id="entries"></div>
+                <button class="btn btn-quiet" type="button" id="more" hidden>Show more</button>
+            </section>
+        </div>
+    </div>
+</div>
+
+<dialog id="sumDlg">
+    <div class="body">
+        <h2>Summary for your care team</h2>
+        <div class="row2">
+            <label>Period
+                <select class="fld" id="sumRange">
+                    <option value="7">Last 7 days</option>
+                    <option value="30">Last 30 days</option>
+                    <option value="custom">Custom range</option>
+                </select>
+            </label>
+            <span></span>
+        </div>
+        <div class="row2" id="sumCustom" hidden>
+            <label>From<input class="fld" id="sumFrom" type="date"></label>
+            <label>To<input class="fld" id="sumTo" type="date"></label>
+        </div>
+        <pre id="sumOut" tabindex="0"></pre>
+        <div class="end">
+            <button class="btn" type="button" id="sumCopy">Copy</button>
+            <button class="btn btn-quiet" type="button" id="sumSave">Download</button>
+            <button class="btn btn-quiet" type="button" id="sumClose">Close</button>
+        </div>
+    </div>
+</dialog>
+
+<input type="file" id="file" accept=".json,application/json" hidden>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<script>
+    (() => {
+        'use strict';
+
+        const KEY = 'psychosis-tracker:entries';
+        const LEGACY = 'voice_entries';
+        const TYPES = [['auditory', 'Auditory'], ['visual', 'Visual'], ['olfactory', 'Smell'], ['tactile', 'Touch']];
+        const SYMPTOMS = [['paranoia', 'Paranoia'], ['delusions', 'Delusions'], ['disorganized', 'Disorganised thinking'], ['irritability', 'Irritability'], ['racing_thoughts', 'Racing thoughts'], ['anhedonia', 'Loss of interest'], ['anxiety', 'Anxiety'], ['social_withdrawal', 'Social withdrawal'], ['fatigue', 'Fatigue'], ['poor_concentration', 'Poor concentration']];
+        const COPING = [['breathing', 'Breathing'], ['distraction', 'Distraction'], ['medication', 'Medication'], ['talk', 'Talked to someone'], ['grounding', 'Grounding'], ['rest', 'Rest']];
+        const MOODS = [['manic', 'Manic'], ['hypomanic', 'Hypomanic'], ['depressed', 'Depressed'], ['mixed', 'Mixed'], ['stable', 'Stable']];
+        const MEDS = [['yes', 'Taken'], ['partial', 'Partly taken'], ['no', 'Not taken']];
+        const LABELS = Object.fromEntries([...TYPES, ...SYMPTOMS, ...COPING, ...MOODS, ...MEDS]);
+        const label = (v) => LABELS[v] ?? v;
+
+        const $ = (s) => document.querySelector(s);
+        const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        const str = (v) => String(v ?? '').trim() || null;
+        const pad = (n) => String(n).padStart(2, '0');
+        const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        const daysAgo = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return ymd(d); };
+        const dateOf = (s) => new Date(s + 'T12:00:00');
+        const short = (s) => dateOf(s).toLocaleDateString('en-NZ', { day: 'numeric', month: 'long', year: 'numeric' });
+        const long = (s) => dateOf(s).toLocaleDateString('en-NZ', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        const sortKey = (e) => `${e.date} ${e.time || '00:00'}`;
+        const avg = (xs) => (xs.length ? (xs.reduce((a, b) => a + b, 0) / xs.length).toFixed(1) : '-');
+
+        const h = (tag, attrs = {}, ...kids) => {
+            const el = document.createElement(tag);
+            for (const [k, v] of Object.entries(attrs)) {
+                if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+                else if (v === true) el.setAttribute(k, '');
+                else if (v !== false && v != null) el.setAttribute(k, v);
+            }
+            el.append(...kids.flat().filter((c) => c != null && c !== false));
+            return el;
+        };
+
+        const toast = (msg, undo) => {
+            const el = h('div', { class: 'toast' }, h('span', {}, msg));
+            let timer;
+            const close = () => { clearTimeout(timer); el.remove(); };
+            if (undo) el.append(h('button', { class: 'btn btn-quiet sm', type: 'button', onclick: () => { close(); undo(); } }, 'Undo'));
+            $('#toasts').append(el);
+            timer = setTimeout(close, undo ? 8000 : 3000);
+        };
+
+        const download = (name, data, type) => {
+            const a = h('a', { href: URL.createObjectURL(new Blob([data], { type })), download: name });
+            document.body.append(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        };
+
+        const num = (v, lo, hi) => (v !== null && v !== '' && v !== undefined && Number.isFinite(+v) && +v >= lo && +v <= hi ? +v : null);
+        const arr = (v) => (Array.isArray(v) && v.length ? v.map(String) : null);
+
+        const clean = (e) => {
+            if (!e || !/^\d{4}-\d{2}-\d{2}$/.test(e.date)) return null;
+            return {
+                id: String(e.id || uid()).replace(/[^\w-]/g, '') || uid(),
+                date: e.date,
+                time: /^\d{2}:\d{2}$/.test(e.time) ? e.time : null,
+                duration: num(e.duration, 0, 1440),
+                intensity: num(e.intensity, 1, 10),
+                hallucinationTypes: arr(e.hallucinationTypes),
+                voice: str(e.voice),
+                moodEpisode: str(e.moodEpisode),
+                additionalSymptoms: arr(e.additionalSymptoms),
+                trigger: str(e.trigger),
+                medication: str(e.medication),
+                sleepHours: num(e.sleepHours, 0, 24),
+                stressLevel: num(e.stressLevel, 1, 10),
+                coping: arr(e.coping),
+                notes: str(e.notes),
+                timestamp: e.timestamp || new Date().toISOString()
+            };
+        };
+
+        const readList = (raw) => (Array.isArray(raw) ? raw : Array.isArray(raw?.entries) ? raw.entries : null)?.map(clean).filter(Boolean) ?? null;
+
+        const read = (key) => { try { return readList(JSON.parse(localStorage.getItem(key))); } catch { return null; } };
+
+        let entries = read(KEY) ?? read(LEGACY) ?? [];
+        let editing = null;
+        let editStamp = null;
+        let limit = 15;
+
+        const save = () => {
+            try { localStorage.setItem(KEY, JSON.stringify(entries)); } catch { toast('Could not save. Storage may be full or blocked.'); }
+        };
+
+        const chips = (id, name, type, list) => $(id).append(...list.map(([v, t]) => h('label', { class: 'chip' }, h('input', { type, name, value: v }), t)));
+        chips('#gTypes', 'type', 'checkbox', TYPES);
+        chips('#gSymptoms', 'symptom', 'checkbox', SYMPTOMS);
+        chips('#gCoping', 'coping', 'checkbox', COPING);
+        chips('#gMood', 'mood', 'radio', MOODS);
+        chips('#gMed', 'med', 'radio', MEDS);
+
+        const sec = (k) => $(`[data-sec="${k}"]`);
+        const radio = (n) => document.querySelector(`input[name="${n}"]:checked`)?.value || null;
+        const checked = (group, other) => {
+            const picked = [...document.querySelectorAll(`${group} input:checked`)].map((i) => i.value);
+            const extra = other ? $(other).value.split(',').map((s) => s.trim()).filter(Boolean) : [];
+            const all = [...picked, ...extra];
+            return all.length ? all : null;
+        };
+        const tick = (group, values, other) => {
+            const rest = [];
+            for (const v of values || []) {
+                const box = [...document.querySelectorAll(`${group} input`)].find((i) => i.value === v);
+                if (box) box.checked = true;
+                else rest.push(v);
+            }
+            if (other) $(other).value = rest.join(', ');
+        };
+
+        const sync = () => {
+            $('#oInt').textContent = $('#fIntensity').value;
+            $('#oStress').textContent = $('#fStress').value;
+        };
+        $('#fIntensity').addEventListener('input', sync);
+        $('#fStress').addEventListener('input', sync);
+
+        const clearForm = () => {
+            editing = null;
+            editStamp = null;
+            $('#form').reset();
+            document.querySelectorAll('.sec').forEach((d) => { d.open = false; });
+            $('#fDate').value = ymd(new Date());
+            $('#formTitle').textContent = 'New entry';
+            $('#saveBtn').textContent = 'Save entry';
+            sync();
+        };
+
+        $('#today').addEventListener('click', () => { $('#fDate').value = ymd(new Date()); });
+        $('#now').addEventListener('click', () => { const d = new Date(); $('#fTime').value = `${pad(d.getHours())}:${pad(d.getMinutes())}`; });
+        $('#clearForm').addEventListener('click', clearForm);
+
+        const collect = () => {
+            const on = (k) => sec(k).open;
+            const hall = on('hall');
+            return clean({
+                id: editing || uid(),
+                date: $('#fDate').value,
+                time: $('#fTime').value,
+                duration: hall && $('#fDuration').value !== '' ? Math.round(+$('#fDuration').value) : null,
+                intensity: hall ? +$('#fIntensity').value : null,
+                hallucinationTypes: hall ? checked('#gTypes', '#fOtherTypes') : null,
+                voice: hall ? $('#fVoice').value : null,
+                moodEpisode: radio('mood'),
+                additionalSymptoms: on('sym') ? checked('#gSymptoms') : null,
+                trigger: on('trig') ? $('#fTrigger').value : null,
+                medication: on('med') ? radio('med') : null,
+                sleepHours: on('sleep') && $('#fSleep').value !== '' ? +$('#fSleep').value : null,
+                stressLevel: on('stress') ? +$('#fStress').value : null,
+                coping: on('cope') ? checked('#gCoping', '#fOtherCoping') : null,
+                notes: $('#fNotes').value,
+                timestamp: editStamp
+            });
+        };
+
+        const fill = (e) => {
+            clearForm();
+            editing = e.id;
+            editStamp = e.timestamp;
+            $('#fDate').value = e.date;
+            $('#fTime').value = e.time || '';
+            $('#fNotes').value = e.notes || '';
+            if (e.intensity != null || e.duration != null || e.hallucinationTypes || e.voice) {
+                sec('hall').open = true;
+                $('#fDuration').value = e.duration ?? '';
+                $('#fIntensity').value = e.intensity ?? 5;
+                $('#fVoice').value = e.voice || '';
+                tick('#gTypes', e.hallucinationTypes, '#fOtherTypes');
+            }
+            if (e.additionalSymptoms) { sec('sym').open = true; tick('#gSymptoms', e.additionalSymptoms); }
+            if (e.stressLevel != null) { sec('stress').open = true; $('#fStress').value = e.stressLevel; }
+            if (e.coping) { sec('cope').open = true; tick('#gCoping', e.coping, '#fOtherCoping'); }
+            if (e.trigger) { sec('trig').open = true; $('#fTrigger').value = e.trigger; }
+            if (e.medication) { sec('med').open = true; tick('#gMed', [e.medication]); }
+            if (e.sleepHours != null) { sec('sleep').open = true; $('#fSleep').value = e.sleepHours; }
+            if (e.moodEpisode) tick('#gMood', [e.moodEpisode]);
+            sync();
+            $('#formTitle').textContent = 'Edit entry';
+            $('#saveBtn').textContent = 'Update entry';
+            $('#form').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+            $('#fDate').focus();
+        };
+
+        $('#form').addEventListener('submit', (ev) => {
+            ev.preventDefault();
+            const entry = collect();
+            if (!entry) return toast('Choose a date for this entry.');
+            const at = entries.findIndex((e) => e.id === entry.id);
+            if (at >= 0) entries[at] = entry;
+            else entries.push(entry);
+            save();
+            toast(at >= 0 ? 'Entry updated.' : 'Entry saved.');
+            clearForm();
+            render();
+        });
+
+        const top = (list, n = 3) => {
+            const counts = {};
+            list.flat().forEach((v) => { counts[v] = (counts[v] || 0) + 1; });
+            return Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, c]) => `${label(k)} (${c})`).join(', ') || 'None recorded';
+        };
+
+        const pick = (rows, f) => rows.map(f).filter((v) => v != null);
+
+        const renderStats = () => {
+            const recent = entries.filter((e) => e.date >= daysAgo(29));
+            const cells = [
+                [entries.length, 'Entries logged'],
+                [entries.filter((e) => e.date >= daysAgo(6)).length, 'Last 7 days'],
+                [avg(pick(recent, (e) => e.intensity)), 'Average intensity'],
+                [avg(pick(recent, (e) => e.stressLevel)), 'Average stress']
+            ];
+            $('#stats').replaceChildren(...cells.map(([v, l]) => h('div', { class: 'stat' }, h('b', {}, String(v)), h('span', {}, l))));
+            const meds = recent.filter((e) => e.medication);
+            const rows = recent.length ? [
+                ['Common triggers', top(pick(recent, (e) => e.trigger?.toLowerCase()))],
+                ['Common symptoms', top(pick(recent, (e) => e.additionalSymptoms))],
+                ['Coping used', top(pick(recent, (e) => e.coping))],
+                ['Medication', meds.length ? `${meds.filter((e) => e.medication === 'yes').length} of ${meds.length} entries taken as planned` : 'None recorded'],
+                ['Average sleep', recent.some((e) => e.sleepHours != null) ? `${avg(pick(recent, (e) => e.sleepHours))} hours` : 'None recorded']
+            ] : [];
+            $('#patterns').replaceChildren(...(rows.length ? rows.flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v)]) : [h('dd', {}, 'Nothing logged in the last 30 days.')]));
+        };
+
+        const card = (e) => {
+            const facts = [e.intensity != null && `Intensity ${e.intensity}/10`, e.duration != null && `${e.duration} min`, e.moodEpisode && `Mood: ${label(e.moodEpisode)}`, e.stressLevel != null && `Stress ${e.stressLevel}/10`, e.sleepHours != null && `Sleep ${e.sleepHours} h`, e.medication && `Medication: ${label(e.medication)}`].filter(Boolean);
+            const lines = [['Type', e.hallucinationTypes && e.hallucinationTypes.map(label).join(', ')], ['Description', e.voice], ['Symptoms', e.additionalSymptoms && e.additionalSymptoms.map(label).join(', ')], ['Trigger', e.trigger], ['Coping', e.coping && e.coping.map(label).join(', ')], ['Notes', e.notes]].filter(([, v]) => v);
+            return h('article', { class: 'ent' },
+                h('header', {},
+                    h('strong', {}, short(e.date) + (e.time ? ', ' + e.time : '')),
+                    h('span', { class: 'end' },
+                        h('button', { class: 'btn btn-quiet sm', type: 'button', onclick: () => fill(e) }, 'Edit'),
+                        h('button', { class: 'btn btn-quiet sm', type: 'button', onclick: () => drop(e) }, 'Delete'))),
+                facts.length ? h('p', { class: 'tags' }, facts.map((f) => h('span', { class: 'tag' }, f))) : null,
+                lines.map(([k, v]) => h('p', {}, h('b', {}, k + ': '), v)));
+        };
+
+        const render = () => {
+            renderStats();
+            const q = $('#q').value.trim().toLowerCase();
+            const all = [...entries].sort((a, b) => sortKey(b).localeCompare(sortKey(a)) || b.timestamp.localeCompare(a.timestamp));
+            const rows = q ? all.filter((e) => Object.values(e).flat().filter((v) => typeof v === 'string').map((v) => label(v)).join(' ').toLowerCase().includes(q)) : all;
+            $('#entries').replaceChildren(...(rows.length ? rows.slice(0, limit).map(card) : [h('p', { class: 'empty' }, entries.length ? 'No entries match your search.' : 'No entries yet. Use the form to add your first one.')]));
+            $('#more').hidden = rows.length <= limit;
+        };
+
+        const drop = (e) => {
+            const at = entries.indexOf(e);
+            entries.splice(at, 1);
+            if (editing === e.id) clearForm();
+            save();
+            render();
+            toast('Entry deleted.', () => { entries.splice(at, 0, e); save(); render(); });
+        };
+
+        $('#q').addEventListener('input', () => { limit = 15; render(); });
+        $('#more').addEventListener('click', () => { limit += 15; render(); });
+
+        $('#wipeBtn').addEventListener('click', () => {
+            if (!entries.length) return toast('There are no entries to delete.');
+            const prev = entries;
+            entries = [];
+            clearForm();
+            save();
+            render();
+            toast('All entries deleted.', () => { entries = prev; save(); render(); });
+        });
+
+        $('#exportBtn').addEventListener('click', () => {
+            download(`psychosis-tracker-${ymd(new Date())}.json`, JSON.stringify(entries, null, 2), 'application/json');
+            toast('Entries exported.');
+        });
+
+        $('#importBtn').addEventListener('click', () => $('#file').click());
+        $('#file').addEventListener('change', async (ev) => {
+            const file = ev.target.files[0];
+            ev.target.value = '';
+            if (!file) return;
+            let list = null;
+            try { list = readList(JSON.parse(await file.text())); } catch { list = null; }
+            if (!list) return toast('That file is not a tracker export.');
+            const byId = new Map(entries.map((e) => [e.id, e]));
+            list.forEach((e) => byId.set(e.id, e));
+            entries = [...byId.values()];
+            save();
+            render();
+            toast(`Imported ${list.length} entr${list.length === 1 ? 'y' : 'ies'}.`);
+        });
+
+        const report = (from, to) => {
+            const rows = entries.filter((e) => e.date >= from && e.date <= to).sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
+            if (!rows.length) return '';
+            const hall = pick(rows, (e) => e.intensity);
+            const meds = rows.filter((e) => e.medication);
+            const count = (v) => meds.filter((e) => e.medication === v).length;
+            const out = [
+                `Summary: ${short(from)} to ${short(to)}`,
+                '',
+                `Entries: ${rows.length} on ${new Set(rows.map((e) => e.date)).size} days`,
+                `Entries with hallucinations: ${hall.length}` + (hall.length ? `, average intensity ${avg(hall)}/10, average duration ${avg(pick(rows, (e) => e.duration))} min` : ''),
+                `Average stress: ${avg(pick(rows, (e) => e.stressLevel))}/10`,
+                `Average sleep: ${avg(pick(rows, (e) => e.sleepHours))} hours`,
+                `Medication recorded on ${meds.length} entries: ${count('yes')} taken, ${count('partial')} partly taken, ${count('no')} not taken`,
+                `Mood episodes: ${top(pick(rows, (e) => e.moodEpisode), 5)}`,
+                `Common symptoms: ${top(pick(rows, (e) => e.additionalSymptoms), 5)}`,
+                `Common triggers: ${top(pick(rows, (e) => e.trigger?.toLowerCase()), 5)}`,
+                `Coping used: ${top(pick(rows, (e) => e.coping), 5)}`,
+                '',
+                'Entries'
+            ];
+            let day = '';
+            for (const e of rows) {
+                if (e.date !== day) { day = e.date; out.push('', long(day) + ':'); }
+                const bits = [e.intensity != null && `intensity ${e.intensity}/10`, e.duration != null && `${e.duration} min`, e.hallucinationTypes && `types ${e.hallucinationTypes.map(label).join(', ')}`, e.moodEpisode && `mood ${label(e.moodEpisode)}`, e.additionalSymptoms && `symptoms ${e.additionalSymptoms.map(label).join(', ')}`, e.trigger && `trigger ${e.trigger}`, e.medication && `medication ${label(e.medication)}`, e.sleepHours != null && `sleep ${e.sleepHours} h`, e.stressLevel != null && `stress ${e.stressLevel}/10`].filter(Boolean);
+                out.push(`  - ${e.time || 'Time not recorded'}: ${bits.join(', ') || 'no details'}`);
+                if (e.voice) out.push(`    Description: ${e.voice}`);
+                if (e.coping) out.push(`    Coping: ${e.coping.map(label).join(', ')}`);
+                if (e.notes) out.push(`    Notes: ${e.notes}`);
+            }
+            return out.join('\n');
+        };
+
+        const dlg = $('#sumDlg');
+        let span = ['', ''];
+        const refresh = () => {
+            const mode = $('#sumRange').value;
+            $('#sumCustom').hidden = mode !== 'custom';
+            span = mode === 'custom' ? [$('#sumFrom').value, $('#sumTo').value] : [daysAgo(+mode - 1), ymd(new Date())];
+            const ready = span[0] && span[1] && span[0] <= span[1];
+            const text = ready ? report(span[0], span[1]) : '';
+            $('#sumOut').textContent = ready ? text || 'No entries in this period.' : 'Choose a start and end date.';
+            $('#sumCopy').disabled = $('#sumSave').disabled = !text;
+        };
+
+        $('#summaryBtn').addEventListener('click', () => {
+            $('#sumFrom').value = daysAgo(6);
+            $('#sumTo').value = ymd(new Date());
+            refresh();
+            dlg.showModal();
+        });
+        ['#sumRange', '#sumFrom', '#sumTo'].forEach((s) => $(s).addEventListener('change', refresh));
+        $('#sumClose').addEventListener('click', () => dlg.close());
+        dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+        $('#sumCopy').addEventListener('click', async () => {
+            try { await navigator.clipboard.writeText($('#sumOut').textContent); toast('Summary copied.'); } catch { toast('Could not copy. Your browser may have blocked clipboard access.'); }
+        });
+        $('#sumSave').addEventListener('click', () => download(`psychosis-tracker-summary-${span[0]}-to-${span[1]}.txt`, $('#sumOut').textContent, 'text/plain'));
+
+        clearForm();
+        save();
+        render();
+    })();
+</script>

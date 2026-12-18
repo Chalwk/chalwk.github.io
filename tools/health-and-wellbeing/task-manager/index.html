@@ -1,0 +1,1020 @@
+---
+layout: app
+title: "Neurodivergent Task Manager"
+description: >
+  A task manager with chunked steps, a visual timer, reminders, focus mode and gentle gamification.
+permalink: /tools/health-and-wellbeing/task-manager/
+created: 2026-12-18
+updated: 2026-12-18
+pwa: true
+---
+
+<style>
+    .tm {
+        width: 100%;
+        max-width: 84rem;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: .75rem;
+    }
+
+    .stat {
+        padding: .8rem 1rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--field);
+    }
+
+    .stat b {
+        display: block;
+        font-size: 1.6rem;
+        line-height: 1.2;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .stat span {
+        color: var(--muted);
+        font-size: .85rem;
+    }
+
+    .tools {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .6rem 1rem;
+        align-items: center;
+    }
+
+    .tog {
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        font-size: .92rem;
+        cursor: pointer;
+    }
+
+    .tog input {
+        accent-color: var(--accent);
+    }
+
+    .cols {
+        display: grid;
+        grid-template-columns: minmax(16rem, 1fr) minmax(0, 2fr) minmax(15rem, 1fr);
+        gap: 1rem;
+        align-items: start;
+    }
+
+    .col {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        min-width: 0;
+    }
+
+    .panel {
+        display: flex;
+        flex-direction: column;
+        gap: .8rem;
+        padding: 1.1rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--field);
+    }
+
+    .panel h2,
+    dialog h2 {
+        margin: 0;
+        font-size: 1.2rem;
+    }
+
+    .head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: .6rem;
+    }
+
+    .head label {
+        flex-direction: row;
+        align-items: center;
+        font-weight: 400;
+        color: var(--muted);
+    }
+
+    .tm label,
+    dialog label {
+        display: flex;
+        flex-direction: column;
+        gap: .3rem;
+        font-size: .92rem;
+        font-weight: 600;
+    }
+
+    .fld {
+        width: 100%;
+        padding: .55rem .7rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--paper);
+        color: var(--ink);
+        font: inherit;
+    }
+
+    .head .fld {
+        width: auto;
+    }
+
+    .step-row {
+        display: flex;
+        gap: .4rem;
+        margin-bottom: .4rem;
+    }
+
+    .step-row .fld {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .btn-quiet {
+        background: transparent;
+        color: var(--accent);
+    }
+
+    .btn-bad {
+        background: var(--bad);
+        border-color: var(--bad);
+        color: var(--on-bad);
+    }
+
+    .sm {
+        padding: .3rem .7rem;
+        font-size: .85rem;
+    }
+
+    .end {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+    }
+
+    .list {
+        display: flex;
+        flex-direction: column;
+        gap: .8rem;
+    }
+
+    .task {
+        padding: .9rem 1rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--paper);
+        box-shadow: inset 4px 0 0 var(--accent);
+    }
+
+    .task.p-high {
+        box-shadow: inset 4px 0 0 var(--bad);
+    }
+
+    .task.p-medium {
+        box-shadow: inset 4px 0 0 var(--warn);
+    }
+
+    .task.live {
+        outline: 2px solid var(--accent);
+    }
+
+    .task header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .6rem;
+    }
+
+    .task h3 {
+        margin: 0;
+        font-size: 1.05rem;
+        overflow-wrap: anywhere;
+    }
+
+    .task p {
+        margin: .4rem 0 0;
+        font-size: .92rem;
+        overflow-wrap: anywhere;
+    }
+
+    .tag {
+        flex: none;
+        padding: .1rem .6rem;
+        border-radius: 999px;
+        background: var(--code);
+        font-size: .78rem;
+    }
+
+    .desc,
+    .sub {
+        color: var(--muted);
+    }
+
+    .due {
+        color: var(--bad);
+        font-weight: 600;
+    }
+
+    .steps {
+        margin: .6rem 0 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .steps li {
+        padding: .35rem .5rem;
+        border-radius: 6px;
+    }
+
+    .steps li.next {
+        background: var(--code);
+    }
+
+    .steps li.ok label {
+        color: var(--muted);
+        text-decoration: line-through;
+    }
+
+    .steps label {
+        flex-direction: row;
+        align-items: center;
+        gap: .6rem;
+        font-weight: 400;
+        cursor: pointer;
+    }
+
+    .steps input {
+        width: 1.1rem;
+        height: 1.1rem;
+        flex: none;
+        accent-color: var(--accent);
+    }
+
+    .flag {
+        margin-left: auto;
+        color: var(--accent);
+        font-size: .8rem;
+        font-weight: 700;
+    }
+
+    .meter {
+        height: .5rem;
+        margin-top: .6rem;
+        border-radius: 4px;
+        background: var(--line);
+        overflow: hidden;
+    }
+
+    .meter span {
+        display: block;
+        height: 100%;
+        background: var(--accent);
+    }
+
+    .empty {
+        margin: 0;
+        padding: 1.2rem 0;
+        text-align: center;
+        color: var(--muted);
+    }
+
+    .ring {
+        display: grid;
+        place-items: center;
+        width: 11rem;
+        aspect-ratio: 1;
+        margin: 0 auto;
+        border-radius: 50%;
+        background: conic-gradient(var(--accent) var(--p, 0%), var(--line) 0);
+    }
+
+    .ring div {
+        display: grid;
+        place-items: center;
+        width: 82%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: var(--field);
+        font: 700 2rem var(--mono);
+    }
+
+    .ctl {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .4rem;
+        justify-content: center;
+    }
+
+    .awards {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: .5rem;
+    }
+
+    .awards li {
+        padding: .5rem .7rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        font-size: .9rem;
+    }
+
+    .awards li.won {
+        border-color: var(--accent);
+        background: var(--code);
+    }
+
+    .awards small {
+        display: block;
+        color: var(--muted);
+    }
+
+    dialog {
+        width: min(34rem, 94vw);
+        max-height: 90vh;
+        padding: 0;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--paper);
+        color: var(--ink);
+    }
+
+    dialog::backdrop {
+        background: rgba(0, 0, 0, .55);
+    }
+
+    dialog .body {
+        display: flex;
+        flex-direction: column;
+        gap: .8rem;
+        padding: 1.2rem;
+    }
+
+    .toasts {
+        position: fixed;
+        left: 50%;
+        bottom: max(1rem, env(safe-area-inset-bottom));
+        z-index: 50;
+        display: flex;
+        flex-direction: column;
+        gap: .5rem;
+        width: min(28rem, 92vw);
+        transform: translateX(-50%);
+    }
+
+    .toast {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: .7rem 1rem;
+        border-radius: 8px;
+        background: var(--ink);
+        color: var(--paper);
+    }
+
+    .toast .btn {
+        border-color: var(--paper);
+        color: var(--paper);
+    }
+
+    @media (max-width: 68rem) {
+        .cols {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .col:last-child {
+            grid-column: 1 / -1;
+        }
+    }
+
+    @media (max-width: 44rem) {
+        .cols {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="tm">
+    <div class="stats" id="stats"></div>
+    <div class="tools">
+        <button class="btn btn-quiet" type="button" id="focusBtn">Focus mode</button>
+        <label class="tog"><input type="checkbox" id="sound">Sound cues</label>
+        <label class="tog"><input type="checkbox" id="notify">Browser notifications</label>
+        <button class="btn btn-quiet" type="button" id="exportBtn">Export backup</button>
+        <button class="btn btn-quiet" type="button" id="importBtn">Import backup</button>
+        <input type="file" id="file" accept=".json,application/json" hidden>
+    </div>
+
+    <div class="cols">
+        <div class="col">
+            <form class="panel" id="form">
+                <h2 id="formTitle">New task</h2>
+                <label>Title<input class="fld" id="fTitle" type="text" required maxlength="120"
+                        placeholder="What needs to be done?"></label>
+                <label>Description<textarea class="fld" id="fDesc" rows="2" maxlength="500"></textarea></label>
+                <label>Priority
+                    <select class="fld" id="fPri">
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </label>
+                <div>
+                    <label>Break it into steps</label>
+                    <div id="steps"></div>
+                    <button class="btn btn-quiet sm" type="button" id="addStep">Add step</button>
+                </div>
+                <label>Timer in minutes<input class="fld" id="fTimer" type="number" min="1" max="600"
+                        value="25"></label>
+                <label>Reminder (optional)<input class="fld" id="fRem" type="datetime-local"></label>
+                <div class="end">
+                    <button class="btn" type="submit" id="saveBtn">Create task</button>
+                    <button class="btn btn-quiet" type="button" id="cancelBtn" hidden>Cancel edit</button>
+                </div>
+            </form>
+            <section class="panel">
+                <h2>Templates</h2>
+                <select class="fld" id="tpl" aria-label="Template"></select>
+                <button class="btn btn-quiet" type="button" id="useTpl">Use template</button>
+            </section>
+        </div>
+
+        <div class="col">
+            <section class="panel">
+                <div class="head">
+                    <h2>Tasks</h2>
+                    <label>Sort by
+                        <select class="fld" id="sort">
+                            <option value="newest">Newest first</option>
+                            <option value="oldest">Oldest first</option>
+                            <option value="high">Priority, high first</option>
+                            <option value="low">Priority, low first</option>
+                            <option value="reminder">Soonest reminder</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="list" id="tasks"></div>
+            </section>
+            <section class="panel">
+                <div class="head">
+                    <h2>Completed</h2>
+                    <button class="btn btn-quiet sm" type="button" id="clearDone">Clear completed</button>
+                </div>
+                <div class="list" id="done"></div>
+            </section>
+        </div>
+
+        <div class="col">
+            <section class="panel">
+                <h2>Visual timer</h2>
+                <div class="ring" id="ring">
+                    <div id="clock">25:00</div>
+                </div>
+                <div class="ctl">
+                    <button class="btn" type="button" id="tStart">Start</button>
+                    <button class="btn btn-quiet" type="button" id="tPause">Pause</button>
+                    <button class="btn btn-quiet" type="button" id="tReset">Reset</button>
+                </div>
+                <div class="ctl" id="presets"></div>
+                <label>Custom timer in minutes<input class="fld" id="tMin" type="number" min="1" max="600"
+                        value="25"></label>
+                <button class="btn btn-quiet" type="button" id="tSet">Set timer</button>
+            </section>
+            <section class="panel">
+                <h2>Reminders</h2>
+                <div class="list" id="reminders"></div>
+            </section>
+            <section class="panel">
+                <h2>Achievements</h2>
+                <ul class="awards" id="awards"></ul>
+            </section>
+        </div>
+    </div>
+</div>
+
+<dialog id="focusDlg">
+    <div class="body">
+        <div class="head">
+            <h2>Focus mode</h2><button class="btn btn-quiet sm" type="button" id="focusClose">Close</button>
+        </div>
+        <p class="desc">One task at a time, so nothing else competes for your attention.</p>
+        <div id="focusBody"></div>
+    </div>
+</dialog>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<script>
+    (() => {
+        'use strict';
+
+        const KEY = 'task-manager:v2';
+        const SKEY = 'task-manager:settings';
+        const TKEY = 'task-manager:timer';
+        const PRI = { high: 'High priority', medium: 'Medium priority', low: 'Low priority' };
+        const WEIGHT = { high: 3, medium: 2, low: 1 };
+        const AWARDS = [
+            ['first', 'First task', 'done', 1, 'tasks completed'],
+            ['streak3', '3 day streak', 'streak', 3, 'day streak'],
+            ['ten', 'Task master', 'done', 10, 'tasks completed'],
+            ['timers', 'Timer user', 'timers', 5, 'timers started'],
+            ['pro', 'Productivity pro', 'done', 25, 'tasks completed'],
+            ['week', 'Week warrior', 'streak', 7, 'day streak'],
+            ['steps', 'Step master', 'steps', 50, 'steps ticked off'],
+            ['high', 'Priority finisher', 'high', 5, 'high priority tasks']
+        ];
+        const TEMPLATES = [
+            { title: 'Morning routine', description: 'Start your day right', steps: ['Make bed', 'Brush teeth', 'Drink water', 'Eat breakfast'], priority: 'medium', timer: 30 },
+            { title: 'Work session', description: 'Focused work time', steps: ['Check emails', 'Prioritise tasks', 'Work on main project', 'Take short breaks'], priority: 'high', timer: 45 },
+            { title: 'Exercise', description: 'Get moving and stay healthy', steps: ['Warm up stretches', 'Cardio exercise', 'Strength training', 'Cool down'], priority: 'medium', timer: 60 },
+            { title: 'Study session', description: 'Learning and knowledge building', steps: ['Review previous notes', 'Read new material', 'Take notes', 'Practise problems'], priority: 'high', timer: 25 },
+            { title: 'Evening wind-down', description: 'Prepare for restful sleep', steps: ['Tidy living space', 'Prepare for tomorrow', 'Relaxation activity', 'Turn off devices'], priority: 'low', timer: 20 },
+            { title: 'Creative time', description: 'Express yourself creatively', steps: ['Gather materials', 'Warm up exercise', 'Main creative work', 'Clean up'], priority: 'medium', timer: 40 }
+        ];
+
+        const $ = (s) => document.querySelector(s);
+        const pad = (n) => String(n).padStart(2, '0');
+        const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        const daysAgo = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d; };
+        const dayOf = (iso) => { const d = new Date(iso); return iso && !isNaN(d) ? ymd(d) : null; };
+        const mmss = (s) => `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
+        let lastId = 0;
+        const nid = () => (lastId = Math.max(Date.now(), lastId + 1));
+
+        const h = (tag, attrs = {}, ...kids) => {
+            const el = document.createElement(tag);
+            for (const [k, v] of Object.entries(attrs)) {
+                if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+                else if (v === true) el.setAttribute(k, '');
+                else if (v !== false && v != null) el.setAttribute(k, v);
+            }
+            el.append(...kids.flat().filter((c) => c != null && c !== false));
+            return el;
+        };
+
+        const store = {
+            get(key, fallback) {
+                try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
+            },
+            set(key, value) {
+                try { localStorage.setItem(key, JSON.stringify(value)); } catch { toast('Could not save. Storage may be full or blocked.'); }
+            }
+        };
+
+        const toast = (msg, undo) => {
+            const el = h('div', { class: 'toast' }, h('span', {}, msg));
+            let timer;
+            const close = () => { clearTimeout(timer); el.remove(); };
+            if (undo) el.append(h('button', { class: 'btn btn-quiet sm', type: 'button', onclick: () => { close(); undo(); } }, 'Undo'));
+            $('#toasts').append(el);
+            timer = setTimeout(close, undo ? 8000 : 3500);
+        };
+
+        const mk = (t, done) => {
+            if (!t || typeof t.title !== 'string' || !t.title.trim()) return null;
+            return {
+                id: Number.isFinite(+t.id) && +t.id > 0 ? +t.id : nid(),
+                title: t.title.trim(),
+                description: String(t.description ?? '').trim(),
+                priority: WEIGHT[t.priority] ? t.priority : 'medium',
+                steps: (Array.isArray(t.steps) ? t.steps : []).map((s) => ({ text: String(s?.text ?? '').trim(), completed: !!s?.completed, rewarded: s?.rewarded ?? !!s?.completed })).filter((s) => s.text),
+                timer: Math.min(600, Math.max(1, parseInt(t.timer, 10) || 25)),
+                reminder: typeof t.reminder === 'string' ? t.reminder : '',
+                notified: !!t.notified,
+                completedAt: done ? (t.completedAt || new Date().toISOString()) : null
+            };
+        };
+
+        const fromRaw = (r) => {
+            if (!r || !Array.isArray(r.tasks)) return null;
+            const rem = Array.isArray(r.reminders) ? r.reminders : [];
+            const tasks = r.tasks.map((t) => mk(t && { ...t, notified: t.notified ?? rem.some((x) => x.taskId === t.id && x.notified) }, false)).filter(Boolean);
+            const done = (r.done ?? r.completedTasks ?? []).map((t) => mk(t, true)).filter(Boolean);
+            const s = r.stats ?? r.userStats ?? {};
+            const stats = {
+                points: +s.points || 0,
+                streak: +s.streak || 0,
+                done: +(s.done ?? s.tasksCompleted) || 0,
+                timers: +(s.timers ?? r.timerUses) || 0,
+                steps: +s.steps || done.reduce((n, t) => n + t.steps.filter((x) => x.completed).length, 0),
+                high: +s.high || done.filter((t) => t.priority === 'high').length,
+                lastDay: s.lastDay || dayOf(s.lastCompletion),
+                awards: Array.isArray(s.awards) ? s.awards : null
+            };
+            if (!stats.awards) stats.awards = AWARDS.filter((a) => stats[a[2]] >= a[3]).map((a) => a[0]);
+            return { tasks, done, stats };
+        };
+
+        const load = () => {
+            const saved = fromRaw(store.get(KEY, null));
+            if (saved) return saved;
+            const legacy = fromRaw({ tasks: store.get('tasks', []), completedTasks: store.get('completedTasks', []), reminders: store.get('reminders', []), userStats: store.get('userStats', null), timerUses: store.get('timerUses', 0) });
+            return legacy || fromRaw({ tasks: [] });
+        };
+
+        let state = load();
+        const settings = { sound: true, notify: false, sort: 'newest', ...store.get(SKEY, {}) };
+        const baseTitle = document.title;
+        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let editing = null;
+
+        const save = () => store.set(KEY, state);
+        const saveSettings = () => store.set(SKEY, settings);
+
+        const streakNow = () => (state.stats.lastDay === ymd(new Date()) || state.stats.lastDay === ymd(daysAgo(1)) ? state.stats.streak : 0);
+
+        const chime = () => {
+            if (!settings.sound) return;
+            try {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (!Ctx) return;
+                const ctx = new Ctx();
+                [660, 880].forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    const t = ctx.currentTime + i * 0.18;
+                    osc.frequency.value = freq;
+                    gain.gain.setValueAtTime(0.0001, t);
+                    gain.gain.exponentialRampToValueAtTime(0.2, t + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.4);
+                });
+                setTimeout(() => ctx.close(), 1000);
+            } catch { }
+        };
+
+        const alertUser = (title, body) => {
+            chime();
+            toast(body ? `${title}: ${body}` : title);
+            if (settings.notify && 'Notification' in window && Notification.permission === 'granted') {
+                try { new Notification(title, { body }); } catch { }
+            }
+        };
+
+        const awards = () => {
+            for (const [id, name, key, goal] of AWARDS) {
+                const s = state.stats;
+                if (!s.awards.includes(id) && s[key] >= goal) {
+                    s.awards.push(id);
+                    toast(`Achievement unlocked: ${name}`);
+                }
+            }
+        };
+
+        const sorted = (list) => {
+            const by = { newest: (a, b) => b.id - a.id, oldest: (a, b) => a.id - b.id, high: (a, b) => WEIGHT[b.priority] - WEIGHT[a.priority], low: (a, b) => WEIGHT[a.priority] - WEIGHT[b.priority], reminder: (a, b) => (a.reminder ? (b.reminder ? new Date(a.reminder) - new Date(b.reminder) : -1) : b.reminder ? 1 : 0) };
+            return [...list].sort(by[settings.sort] || by.newest);
+        };
+
+        const T = { dur: 1500, left: 1500, end: null, run: false, task: null };
+        let iv = null;
+        const saveTimer = () => store.set(TKEY, { dur: T.dur, left: T.left, end: T.end, run: T.run, task: T.task });
+
+        const paintTimer = () => {
+            $('#clock').textContent = mmss(T.left);
+            $('#ring').style.setProperty('--p', `${T.dur ? ((T.dur - T.left) / T.dur) * 100 : 0}%`);
+            $('#tStart').disabled = T.run;
+            $('#tPause').disabled = !T.run;
+            paintTitle();
+        };
+
+        const paintTitle = () => {
+            const pending = state.tasks.length;
+            document.title = (T.run ? `${mmss(T.left)} - ` : '') + (pending ? `(${pending}) ` : '') + baseTitle;
+        };
+
+        const tick = () => {
+            const left = Math.max(0, Math.ceil((T.end - Date.now()) / 1000));
+            if (left !== T.left) { T.left = left; paintTimer(); }
+            if (left > 0) return;
+            clearInterval(iv);
+            iv = null;
+            T.run = false;
+            T.end = null;
+            const task = state.tasks.find((t) => t.id === T.task);
+            T.task = null;
+            saveTimer();
+            paintTimer();
+            renderTasks();
+            alertUser('Timer finished', task ? task.title : 'Time to take a break.');
+        };
+
+        const startTimer = () => {
+            if (T.run) return;
+            if (T.left <= 0) T.left = T.dur;
+            T.run = true;
+            T.end = Date.now() + T.left * 1000;
+            saveTimer();
+            clearInterval(iv);
+            iv = setInterval(tick, 250);
+            paintTimer();
+        };
+
+        const pauseTimer = () => {
+            if (!T.run) return;
+            clearInterval(iv);
+            iv = null;
+            T.left = Math.max(0, Math.ceil((T.end - Date.now()) / 1000));
+            T.run = false;
+            T.end = null;
+            saveTimer();
+            paintTimer();
+        };
+
+        const setTimer = (minutes) => {
+            clearInterval(iv);
+            iv = null;
+            T.run = false;
+            T.end = null;
+            T.task = null;
+            T.dur = T.left = Math.min(600, Math.max(1, minutes || 25)) * 60;
+            $('#tMin').value = T.dur / 60;
+            saveTimer();
+            paintTimer();
+            renderTasks();
+        };
+
+        const timerFor = (t) => {
+            setTimer(t.timer);
+            T.task = t.id;
+            state.stats.timers++;
+            awards();
+            startTimer();
+            commit();
+            toast(`Timer started for ${t.title}`);
+        };
+
+        const restoreTimer = () => {
+            const s = store.get(TKEY, null);
+            if (!s) return;
+            T.dur = s.dur || 1500;
+            T.left = s.left ?? T.dur;
+            T.task = s.task || null;
+            $('#tMin').value = Math.round(T.dur / 60);
+            if (!s.run) return;
+            if (s.end > Date.now()) {
+                T.run = true;
+                T.end = s.end;
+                T.left = Math.ceil((s.end - Date.now()) / 1000);
+                iv = setInterval(tick, 250);
+            } else {
+                T.left = T.dur;
+                T.task = null;
+                saveTimer();
+                toast('Your timer finished while you were away.');
+            }
+        };
+
+        const undoable = (msg, fn) => {
+            const prev = structuredClone(state);
+            fn();
+            commit();
+            toast(msg, () => { state = prev; commit(); });
+        };
+
+        const commit = (focusKey) => {
+            save();
+            renderAll();
+            if (focusKey) document.querySelector(`[data-k="${focusKey}"]`)?.focus();
+        };
+
+        const tickStep = (t, i, v) => {
+            const s = t.steps[i];
+            s.completed = v;
+            if (v && !s.rewarded) { s.rewarded = true; state.stats.points += 5; state.stats.steps++; awards(); }
+            commit(`s${t.id}-${i}`);
+        };
+
+        const complete = (t) => undoable(`Completed ${t.title}.`, () => {
+            const s = state.stats;
+            state.tasks = state.tasks.filter((x) => x !== t);
+            t.completedAt = new Date().toISOString();
+            state.done.push(t);
+            s.done++;
+            if (t.priority === 'high') s.high++;
+            s.points += 10 + { high: 10, medium: 5, low: 0 }[t.priority] + t.steps.length * 2;
+            const day = ymd(new Date());
+            if (s.lastDay !== day) { s.streak = s.lastDay === ymd(daysAgo(1)) ? s.streak + 1 : 1; s.lastDay = day; }
+            awards();
+            chime();
+        });
+
+        const remove = (t) => undoable(`Deleted ${t.title}.`, () => { state.tasks = state.tasks.filter((x) => x !== t); });
+
+        const taskEl = (t) => {
+            const next = t.steps.findIndex((s) => !s.completed);
+            const total = t.steps.length;
+            const ticked = t.steps.filter((s) => s.completed).length;
+            const due = t.reminder && new Date(t.reminder) < new Date();
+            return h('article', { class: `task p-${t.priority}` + (T.task === t.id ? ' live' : '') },
+                h('header', {}, h('h3', {}, t.title), h('span', { class: 'tag' }, PRI[t.priority])),
+                t.description ? h('p', { class: 'desc' }, t.description) : null,
+                due ? h('p', { class: 'due' }, 'Reminder time has passed') : null,
+                total ? h('ul', { class: 'steps' }, t.steps.map((s, i) => h('li', { class: (s.completed ? 'ok ' : '') + (i === next ? 'next' : '') },
+                    h('label', {},
+                        h('input', { type: 'checkbox', checked: s.completed, 'data-k': `s${t.id}-${i}`, onchange: (e) => tickStep(t, i, e.target.checked) }),
+                        s.text,
+                        i === next ? h('span', { class: 'flag' }, 'Next step') : null)))) : null,
+                total ? h('div', { class: 'meter', role: 'progressbar', 'aria-label': 'Steps done', 'aria-valuemin': 0, 'aria-valuemax': total, 'aria-valuenow': ticked }, h('span', { style: `width:${(ticked / total) * 100}%` })) : null,
+                h('p', { class: 'sub' }, (total ? `${ticked} of ${total} steps, ` : '') + `${t.timer} minute timer`),
+                h('div', { class: 'end', style: 'margin-top:.7rem' },
+                    h('button', { class: 'btn sm', type: 'button', onclick: () => complete(t) }, 'Complete'),
+                    h('button', { class: 'btn btn-quiet sm', type: 'button', onclick: () => timerFor(t) }, 'Start timer'),
+                    h('button', { class: 'btn btn-quiet sm', type: 'button', onclick: () => edit(t) }, 'Edit'),
+                    h('button', { class: 'btn btn-quiet sm', type: 'button', onclick: () => remove(t) }, 'Delete')));
+        };
+
+        const renderTasks = () => {
+            const list = sorted(state.tasks);
+            $('#tasks').replaceChildren(...(list.length ? list.map(taskEl) : [h('p', { class: 'empty' }, 'No tasks yet. Create one, or start from a template.')]));
+            if ($('#focusDlg').open) {
+                const [first] = list;
+                $('#focusBody').replaceChildren(first ? taskEl(first) : h('p', { class: 'empty' }, 'No tasks left. Nice work, take a break.'));
+            }
+        };
+
+        const renderAll = () => {
+            const s = state.stats;
+            $('#stats').replaceChildren(...[[s.points, 'Points'], [streakNow(), 'Day streak'], [s.done, 'Tasks done']].map(([v, l]) => h('div', { class: 'stat' }, h('b', {}, String(v)), h('span', {}, l))));
+            renderTasks();
+            const recent = [...state.done].reverse().slice(0, 5);
+            $('#done').replaceChildren(...(recent.length ? recent.map((t) => h('article', { class: 'task' },
+                h('header', {}, h('h3', {}, t.title), h('span', { class: 'tag' }, PRI[t.priority])),
+                h('p', { class: 'sub' }, `Completed on ${new Date(t.completedAt).toLocaleDateString('en-NZ', { day: 'numeric', month: 'long', year: 'numeric' })}`),
+                h('div', { class: 'end', style: 'margin-top:.5rem' }, h('button', { class: 'btn btn-quiet sm', type: 'button', onclick: () => undoable(`Deleted ${t.title}.`, () => { state.done = state.done.filter((x) => x !== t); }) }, 'Delete')))) : [h('p', { class: 'empty' }, 'No completed tasks yet.')]));
+            const withRem = sorted(state.tasks.filter((t) => t.reminder)).sort((a, b) => new Date(a.reminder) - new Date(b.reminder));
+            $('#reminders').replaceChildren(...(withRem.length ? withRem.map((t) => h('article', { class: 'task' }, h('h3', {}, t.title), h('p', { class: new Date(t.reminder) < new Date() ? 'due' : 'sub' }, (new Date(t.reminder) < new Date() ? 'Passed: ' : '') + new Date(t.reminder).toLocaleString('en-NZ', { dateStyle: 'medium', timeStyle: 'short' })))) : [h('p', { class: 'empty' }, 'No reminders set.')]));
+            $('#awards').replaceChildren(...AWARDS.map(([id, name, key, goal, unit]) => h('li', { class: s.awards.includes(id) ? 'won' : '' },
+                h('strong', {}, name + (s.awards.includes(id) ? ' (unlocked)' : '')),
+                h('small', {}, `${Math.min(key === 'streak' ? Math.max(streakNow(), s.awards.includes(id) ? goal : 0) : s[key], goal)} of ${goal} ${unit}`))));
+            paintTitle();
+        };
+
+        const checkReminders = () => {
+            let changed = false;
+            for (const t of state.tasks) {
+                if (t.reminder && !t.notified && new Date(t.reminder) <= new Date()) {
+                    t.notified = true;
+                    changed = true;
+                    alertUser('Reminder', t.title);
+                }
+            }
+            if (changed) commit();
+        };
+
+        const addStep = (value = '', focus = false) => {
+            const input = h('input', { class: 'fld', type: 'text', placeholder: 'Step', 'aria-label': 'Step', value, onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); if (input.value.trim()) addStep('', true); } } });
+            const row = h('div', { class: 'step-row' }, input, h('button', { class: 'btn btn-quiet sm', type: 'button', onclick: () => { row.remove(); if (!$('#steps').children.length) addStep(); } }, 'Remove'));
+            $('#steps').append(row);
+            if (focus) input.focus();
+        };
+
+        const clearForm = () => {
+            editing = null;
+            $('#form').reset();
+            $('#steps').replaceChildren();
+            addStep();
+            $('#formTitle').textContent = 'New task';
+            $('#saveBtn').textContent = 'Create task';
+            $('#cancelBtn').hidden = true;
+        };
+
+        const fillForm = (o) => {
+            $('#fTitle').value = o.title;
+            $('#fDesc').value = o.description || '';
+            $('#fPri').value = o.priority;
+            $('#fTimer').value = o.timer;
+            $('#fRem').value = o.reminder || '';
+            $('#steps').replaceChildren();
+            (o.steps.length ? o.steps : ['']).forEach((s) => addStep(typeof s === 'string' ? s : s.text));
+        };
+
+        const edit = (t) => {
+            if ($('#focusDlg').open) $('#focusDlg').close();
+            editing = t;
+            fillForm(t);
+            $('#formTitle').textContent = 'Edit task';
+            $('#saveBtn').textContent = 'Save changes';
+            $('#cancelBtn').hidden = false;
+            $('#form').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+            $('#fTitle').focus();
+        };
+
+        $('#form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const texts = [...document.querySelectorAll('#steps input')].map((i) => i.value.trim()).filter(Boolean);
+            const o = { title: $('#fTitle').value, description: $('#fDesc').value, priority: $('#fPri').value, timer: $('#fTimer').value, reminder: $('#fRem').value };
+            if (editing) {
+                const prev = new Map(editing.steps.map((s) => [s.text, s]));
+                const t = mk({ ...editing, ...o, steps: texts.map((text) => ({ text, completed: !!prev.get(text)?.completed, rewarded: !!prev.get(text)?.rewarded })), notified: o.reminder === editing.reminder ? editing.notified : false }, false);
+                if (!t) return;
+                Object.assign(editing, t);
+                toast('Task updated.');
+            } else {
+                const t = mk({ ...o, id: nid(), steps: texts.map((text) => ({ text })) }, false);
+                if (!t) return;
+                state.tasks.push(t);
+                toast('Task created.');
+            }
+            clearForm();
+            commit();
+        });
+
+        $('#cancelBtn').addEventListener('click', clearForm);
+        $('#addStep').addEventListener('click', () => addStep('', true));
+
+        $('#tpl').replaceChildren(h('option', { value: '' }, 'Select a template'), ...TEMPLATES.map((t, i) => h('option', { value: i }, `${t.title} (${t.steps.length} steps)`)));
+        $('#useTpl').addEventListener('click', () => {
+            const t = TEMPLATES[$('#tpl').value];
+            if (!t) return toast('Choose a template first.');
+            editing = null;
+            $('#formTitle').textContent = 'New task';
+            $('#saveBtn').textContent = 'Create task';
+            $('#cancelBtn').hidden = true;
+            fillForm(t);
+            toast(`${t.title} template loaded. Adjust it, then create the task.`);
+        });
+
+        $('#sort').value = settings.sort;
+        $('#sort').addEventListener('change', (e) => { settings.sort = e.target.value; saveSettings(); renderTasks(); });
+
+        $('#clearDone').addEventListener('click', () => {
+            if (!state.done.length) return toast('There are no completed tasks to clear.');
+            undoable('Cleared completed tasks.', () => { state.done = []; });
+        });
+
+        $('#presets').replaceChildren(...[5, 15, 25, 45].map((m) => h('button', { class: 'btn btn-quiet sm', type: 'button', onclick: () => setTimer(m) }, `${m} min`)));
+        $('#tStart').addEventListener('click', startTimer);
+        $('#tPause').addEventListener('click', pauseTimer);
+        $('#tReset').addEventListener('click', () => setTimer(T.dur / 60));
+        $('#tSet').addEventListener('click', () => {
+            const m = parseInt($('#tMin').value, 10);
+            if (!(m >= 1)) return toast('Enter a timer length of at least 1 minute.');
+            setTimer(m);
+            toast(`Timer set to ${m} minutes.`);
+        });
+
+        $('#sound').checked = settings.sound;
+        $('#sound').addEventListener('change', (e) => { settings.sound = e.target.checked; saveSettings(); });
+        $('#notify').checked = settings.notify && 'Notification' in window && Notification.permission === 'granted';
+        $('#notify').addEventListener('change', async (e) => {
+            if (!e.target.checked) { settings.notify = false; return saveSettings(); }
+            if (!('Notification' in window)) { e.target.checked = false; return toast('This browser does not support notifications.'); }
+            settings.notify = (await Notification.requestPermission()) === 'granted';
+            e.target.checked = settings.notify;
+            if (!settings.notify) toast('Notifications were blocked. You will still see alerts in the app.');
+            saveSettings();
+        });
+
+        const focusDlg = $('#focusDlg');
+        $('#focusBtn').addEventListener('click', () => { focusDlg.showModal(); renderTasks(); });
+        $('#focusClose').addEventListener('click', () => focusDlg.close());
+        focusDlg.addEventListener('click', (e) => { if (e.target === focusDlg) focusDlg.close(); });
+
+        $('#exportBtn').addEventListener('click', () => {
+            const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), ...state }, null, 2)], { type: 'application/json' })), download: `task-manager-backup-${ymd(new Date())}.json` });
+            document.body.append(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            toast('Backup downloaded.');
+        });
+
+        $('#importBtn').addEventListener('click', () => $('#file').click());
+        $('#file').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            e.target.value = '';
+            if (!file) return;
+            let parsed = null;
+            try { parsed = fromRaw(JSON.parse(await file.text())); } catch { parsed = null; }
+            if (!parsed) return toast('That file is not a task manager backup.');
+            undoable('Backup restored. Your previous data was replaced.', () => { state = parsed; });
+        });
+
+        restoreTimer();
+        clearForm();
+        save();
+        renderAll();
+        paintTimer();
+        checkReminders();
+        setInterval(checkReminders, 30000);
+    })();
+</script>
