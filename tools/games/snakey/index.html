@@ -1,13 +1,65 @@
 ---
 layout: app
 title: "Snakey"
-description: "Fast. Fancy. Frenetic.
-  <strong>NOTE: This app is currently being rewritten for compatibility of the new website
-    architecture, and may contain bugs!</strong>"
+description: "Fast. Fancy. Frenetic. A snake game with powerups, portals and four modes."
 permalink: /tools/games/snakey/
 ---
 
 <style>
+    .app-main>* {
+        width: 100%;
+        max-width: 46rem;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .btn {
+        font: inherit;
+        font-weight: 600;
+        line-height: 1.2;
+    }
+
+    .btn-secondary {
+        background: transparent;
+        color: var(--accent);
+    }
+
+    .btn-secondary:hover {
+        background: var(--accent);
+        color: var(--on-accent);
+        opacity: 1;
+    }
+
+    #game-container {
+        --accent: #5cc3cb;
+        --on-accent: #0b1418;
+        --warn: #f2a93b;
+        --ink: #e6ebf0;
+        --muted: #9aa6b2;
+        --line: #2a3541;
+        --field: #1b232c;
+        color: var(--ink);
+    }
+
+    .win-message {
+        color: #f2a93b;
+    }
+
+    .tie-message {
+        color: #9aa6b2;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+
     #game-settings {
         margin-bottom: 1.5rem;
         display: flex;
@@ -22,7 +74,7 @@ permalink: /tools/games/snakey/
         flex-direction: row;
         align-items: center;
         gap: 0.5rem;
-        color: var(--dark);
+        color: var(--ink);
         font-weight: 500;
         font-size: 0.9rem;
         white-space: nowrap;
@@ -30,11 +82,11 @@ permalink: /tools/games/snakey/
 
     #game-settings select {
         padding: 0.5rem 0.75rem;
-        border: 1px solid var(--gray-light);
-        border-radius: var(--radius);
-        background: white;
-        color: var(--dark);
-        font-family: var(--font-primary);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--field);
+        color: var(--ink);
+        font-family: var(--sans);
         min-width: 120px;
     }
 
@@ -45,8 +97,8 @@ permalink: /tools/games/snakey/
         flex-direction: column;
         align-items: center;
         gap: 0.85rem;
-        background: var(--darker);
-        border-radius: var(--radius);
+        background: #131a21;
+        border-radius: 8px;
         padding: 1rem 0.75rem;
     }
 
@@ -86,7 +138,7 @@ permalink: /tools/games/snakey/
     }
 
     .stat-block .score {
-        font-family: var(--font-mono);
+        font-family: var(--mono);
         font-weight: 700;
         font-size: 1.4rem;
         line-height: 1;
@@ -129,7 +181,7 @@ permalink: /tools/games/snakey/
         max-width: 640px;
         height: auto;
         background: #050810;
-        border-radius: var(--radius-sm);
+        border-radius: 4px;
         touch-action: none;
         -webkit-tap-highlight-color: transparent;
         user-select: none;
@@ -152,7 +204,7 @@ permalink: /tools/games/snakey/
         background: rgba(0, 0, 0, 0.8);
         color: var(--accent);
         padding: 0.6rem 1.25rem;
-        border-radius: var(--radius);
+        border-radius: 8px;
         font-weight: 600;
         font-size: 0.9rem;
         z-index: 1000;
@@ -182,7 +234,7 @@ permalink: /tools/games/snakey/
         align-items: center;
         justify-content: center;
         background: rgba(0, 0, 0, 0.78);
-        border-radius: var(--radius-sm);
+        border-radius: 4px;
         opacity: 0;
         pointer-events: none;
         transition: opacity 0.35s ease;
@@ -214,7 +266,7 @@ permalink: /tools/games/snakey/
     }
 
     .game-over-score {
-        font-family: var(--font-mono);
+        font-family: var(--mono);
         font-weight: 600;
         font-size: 1rem;
         color: rgba(255, 255, 255, 0.85);
@@ -231,7 +283,7 @@ permalink: /tools/games/snakey/
     .smallprint {
         color: rgba(255, 255, 255, 0.5);
         font-size: 0.75rem;
-        font-family: var(--font-mono);
+        font-family: var(--mono);
         max-width: 320px;
         line-height: 1.4;
     }
@@ -365,6 +417,22 @@ permalink: /tools/games/snakey/
             margin-top: 0.15rem;
         }
     }
+
+    .btn-round svg {
+        display: block;
+    }
+
+    .btn-round[data-dir="left"] svg {
+        transform: rotate(-90deg);
+    }
+
+    .btn-round[data-dir="down"] svg {
+        transform: rotate(180deg);
+    }
+
+    .btn-round[data-dir="right"] svg {
+        transform: rotate(90deg);
+    }
 </style>
 
 <div id="game-settings">
@@ -453,20 +521,32 @@ permalink: /tools/games/snakey/
 
     <div class="touch-controls hidden" id="touch-controls">
         <div class="dpad">
-            <button class="tc btn-round" data-dir="up">▲</button>
+            <button class="tc btn-round" data-dir="up" aria-label="Up"><svg viewBox="0 0 10 10" width="14" height="14"
+                    aria-hidden="true">
+                    <path d="M5 1.5 9 8.5H1z" fill="currentColor" />
+                </svg></button>
             <div class="tc-row">
-                <button class="tc btn-round" data-dir="left">◄</button>
-                <button class="tc btn-round" data-dir="down">▼</button>
-                <button class="tc btn-round" data-dir="right">►</button>
+                <button class="tc btn-round" data-dir="left" aria-label="Left"><svg viewBox="0 0 10 10" width="14"
+                        height="14" aria-hidden="true">
+                        <path d="M5 1.5 9 8.5H1z" fill="currentColor" />
+                    </svg></button>
+                <button class="tc btn-round" data-dir="down" aria-label="Down"><svg viewBox="0 0 10 10" width="14"
+                        height="14" aria-hidden="true">
+                        <path d="M5 1.5 9 8.5H1z" fill="currentColor" />
+                    </svg></button>
+                <button class="tc btn-round" data-dir="right" aria-label="Right"><svg viewBox="0 0 10 10" width="14"
+                        height="14" aria-hidden="true">
+                        <path d="M5 1.5 9 8.5H1z" fill="currentColor" />
+                    </svg></button>
             </div>
         </div>
     </div>
 
     <div class="game-buttons">
         <button class="btn btn-secondary" id="btn-pause">
-            <i class="fas fa-pause"></i> Pause
+            Pause
         </button>
-        <button class="btn btn-secondary" id="btn-sound">🔊</button>
+        <button class="btn btn-secondary" id="btn-sound">Sound on</button>
     </div>
 </div>
 
@@ -504,7 +584,10 @@ permalink: /tools/games/snakey/
     }
 
     function saveStats(stats) {
-        localStorage.setItem(CONFIG.storageKey, JSON.stringify(stats));
+        try {
+            localStorage.setItem(CONFIG.storageKey, JSON.stringify(stats));
+        } catch {
+        }
     }
 
     class SFX {
@@ -690,6 +773,8 @@ permalink: /tools/games/snakey/
             const startY = Math.floor(this.grid.rows / 2);
             this.snake = new Snake(startX, startY);
             this.snake.grow(3);
+            Object.values(this.powerTimers).forEach(clearTimeout);
+            this.powerTimers = {};
             this.entities.clear();
             this.score = 0;
             this.level = 1;
@@ -728,11 +813,15 @@ permalink: /tools/games/snakey/
                 p: () => this.togglePause(),
             };
             window.addEventListener('keydown', (e) => {
-                if (this.state !== 'playing' && e.key === ' ') {
-                    e.preventDefault();
-                    if (this.state === 'menu') $('btn-start').click();
+                if (e.target.closest && e.target.closest('select, input, textarea')) return;
+                if (this.state === 'menu') {
+                    if (e.key === ' ') {
+                        e.preventDefault();
+                        $('btn-start').click();
+                    }
                     return;
                 }
+                if (this.state !== 'playing' && this.state !== 'paused') return;
                 const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
                 if (this.controlScheme === 'arrows') {
                     if (this.keyMap[e.key]) {
@@ -753,9 +842,10 @@ permalink: /tools/games/snakey/
             $('btn-pause').addEventListener('click', () => this.togglePause());
             $('btn-sound').addEventListener('click', () => {
                 this.sfx.toggle(!this.sfx.enabled);
-                $('btn-sound').textContent = this.sfx.enabled ? '🔊' : '🔈';
+                $('btn-sound').textContent = this.sfx.enabled ? 'Sound on' : 'Sound off';
             });
             $('btn-restart').addEventListener('click', () => {
+                this.canvas.focus({ preventScroll: true });
                 this.resetGame();
                 this.state = 'playing';
                 this.lastTick = now();
@@ -787,6 +877,7 @@ permalink: /tools/games/snakey/
         }
 
         startFromMenu() {
+            this.canvas.focus({ preventScroll: true });
             this.resetGame(false);
             this.state = 'playing';
             this.lastTick = now();
@@ -840,11 +931,7 @@ permalink: /tools/games/snakey/
             $('best').textContent = this.stats.best;
 
             const pauseBtn = $('btn-pause');
-            if (this.state === 'playing') {
-                pauseBtn.innerHTML = '<i class="fas fa-pause"></i> Pause';
-            } else {
-                pauseBtn.innerHTML = '<i class="fas fa-play"></i> Resume';
-            }
+            pauseBtn.textContent = this.state === 'paused' ? 'Resume' : 'Pause';
 
             const statusEl = $('status');
             if (this.state === 'menu') statusEl.textContent = 'Press Start';
@@ -1011,7 +1098,7 @@ permalink: /tools/games/snakey/
             }
 
             this.accumulator += elapsed;
-            while (this.accumulator >= this.tickInterval) {
+            while (this.accumulator >= this.tickInterval && this.state === 'playing') {
                 this.tick();
                 this.accumulator -= this.tickInterval;
             }
@@ -1036,6 +1123,7 @@ permalink: /tools/games/snakey/
 
             if (!this.snake.invulnerable && this.entities.obstacles.some(o => o.x === h.x && o.y === h.y)) {
                 this.killSnake();
+                return;
             }
 
             if (this.entities.portals.length >= 2) {
@@ -1086,6 +1174,7 @@ permalink: /tools/games/snakey/
 
             if (!this.snake.invulnerable && this.snake.collidesWithSelf()) {
                 this.killSnake();
+                return;
             }
 
             const nowMs = now();
@@ -1105,13 +1194,11 @@ permalink: /tools/games/snakey/
                 if (c) this.entities.obstacles.push(c);
             }
 
-            if (this.score > 0 && this.score % 200 === 0) {
-                if (Math.random() < 0.08) {
-                    this.level++;
-                    this.sfx.beep(1200 + this.level * 30, 0.06);
-                    this.tickRate *= 1.05;
-                    this.tickInterval = 1000 / this.tickRate;
-                }
+            if (this.score >= this.level * 200) {
+                this.level++;
+                this.sfx.beep(1200 + this.level * 30, 0.06);
+                this.tickRate *= 1.05;
+                this.tickInterval = 1000 / this.tickRate;
             }
 
             this.updateUI();
@@ -1244,7 +1331,7 @@ permalink: /tools/games/snakey/
         const canvas = $('gameCanvas');
         canvas.tabIndex = 0;
         const game = new Game(canvas);
-        window.__snakeGame = game;
+
 
         ['modeSelect', 'difficultySelect', 'controlSelect'].forEach(id => {
             const el = $(id);

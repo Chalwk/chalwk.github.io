@@ -1,13 +1,65 @@
 ---
 layout: app
 title: "Knot Again!"
-description: "Untangle the ropes by dragging the dots. Clear all red crossings to win!
-  <strong>NOTE: This app is currently being rewritten for compatibility of the new website
-    architecture, and may contain bugs!</strong>"
+description: "Untangle the ropes by dragging the dots. Clear every red crossing to win."
 permalink: /tools/games/knot-again/
 ---
 
 <style>
+    .app-main>* {
+        width: 100%;
+        max-width: 46rem;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .btn {
+        font: inherit;
+        font-weight: 600;
+        line-height: 1.2;
+    }
+
+    .btn-secondary {
+        background: transparent;
+        color: var(--accent);
+    }
+
+    .btn-secondary:hover {
+        background: var(--accent);
+        color: var(--on-accent);
+        opacity: 1;
+    }
+
+    #game-container {
+        --accent: #5cc3cb;
+        --on-accent: #0b1418;
+        --warn: #f2a93b;
+        --ink: #e6ebf0;
+        --muted: #9aa6b2;
+        --line: #2a3541;
+        --field: #1b232c;
+        color: var(--ink);
+    }
+
+    .win-message {
+        color: #f2a93b;
+    }
+
+    .tie-message {
+        color: #9aa6b2;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+
     #game-container {
         position: relative;
         margin-bottom: 1.5rem;
@@ -15,8 +67,8 @@ permalink: /tools/games/knot-again/
         flex-direction: column;
         align-items: center;
         gap: 0.75rem;
-        background: var(--darker);
-        border-radius: var(--radius);
+        background: #131a21;
+        border-radius: 8px;
         padding: 0.75rem 0.5rem;
     }
 
@@ -56,7 +108,7 @@ permalink: /tools/games/knot-again/
     }
 
     .stat-block .score {
-        font-family: var(--font-mono);
+        font-family: var(--mono);
         font-weight: 700;
         font-size: 1.2rem;
     }
@@ -115,8 +167,8 @@ permalink: /tools/games/knot-again/
     }
 
     .knot-node-circle {
-        fill: var(--light);
-        stroke: var(--primary);
+        fill: #e6ebf0;
+        stroke: var(--accent);
         stroke-width: 2;
         transition: fill 0.15s ease;
         filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
@@ -132,10 +184,10 @@ permalink: /tools/games/knot-again/
     }
 
     .knot-node-label {
-        font-family: var(--font-mono);
+        font-family: var(--mono);
         font-weight: 700;
         font-size: 10px;
-        fill: #fff;
+        fill: #0b1418;
         text-anchor: middle;
         dominant-baseline: middle;
         pointer-events: none;
@@ -161,7 +213,7 @@ permalink: /tools/games/knot-again/
         align-items: center;
         justify-content: center;
         background: rgba(0, 0, 0, 0.7);
-        border-radius: var(--radius);
+        border-radius: 8px;
         opacity: 0;
         pointer-events: none;
         transition: opacity 0.35s ease;
@@ -192,7 +244,7 @@ permalink: /tools/games/knot-again/
     }
 
     .game-over-detail {
-        font-family: var(--font-mono);
+        font-family: var(--mono);
         font-weight: 600;
         font-size: 0.95rem;
         color: rgba(255, 255, 255, 0.85);
@@ -293,7 +345,7 @@ permalink: /tools/games/knot-again/
     }
 
     .score-meta {
-        font-family: var(--font-mono);
+        font-family: var(--mono);
         font-weight: 700;
         font-size: 0.95rem;
         color: #6ea8fe;
@@ -388,24 +440,22 @@ permalink: /tools/games/knot-again/
 
     <div class="action-row">
         <button class="btn btn-secondary" id="undoBtn" disabled aria-label="Undo last move">
-            <i class="fas fa-undo"></i> Undo
+            Undo
         </button>
         <button class="btn btn-secondary" id="hintBtn" aria-label="Show a hint">
-            <i class="fas fa-lightbulb"></i> Hint
+            Hint
         </button>
-        <button class="btn btn-secondary" id="muteBtn" aria-label="Mute sound">
-            <i class="fas fa-volume-up"></i>
-        </button>
+        <button class="btn btn-secondary" id="muteBtn" aria-label="Mute sound">Sound on</button>
     </div>
     <div class="action-row">
         <button class="btn btn-secondary" id="resetBtn">
-            <i class="fas fa-redo"></i> New Puzzle
+            New Puzzle
         </button>
         <button class="btn btn-secondary" id="shuffleBtn">
-            <i class="fas fa-random"></i> Shuffle
+            Shuffle
         </button>
         <button class="btn" id="nextBtn">
-            <i class="fas fa-forward"></i> Next Level
+            Next Level
         </button>
     </div>
 </div>
@@ -433,7 +483,8 @@ permalink: /tools/games/knot-again/
 
         const Sound = (() => {
             let ctx = null;
-            let muted = localStorage.getItem(STORAGE_KEY + ':muted') === '1';
+            let muted = false;
+            try { muted = localStorage.getItem(STORAGE_KEY + ':muted') === '1'; } catch (err) { }
 
             function ensureCtx() {
                 if (!ctx) {
@@ -476,7 +527,7 @@ permalink: /tools/games/knot-again/
                 unlock() { ensureCtx(); },
                 toggleMute() {
                     muted = !muted;
-                    localStorage.setItem(STORAGE_KEY + ':muted', muted ? '1' : '0');
+                    try { localStorage.setItem(STORAGE_KEY + ':muted', muted ? '1' : '0'); } catch (err) { }
                     if (!muted) ensureCtx();
                     return muted;
                 },
@@ -539,7 +590,27 @@ permalink: /tools/games/knot-again/
             return `${m}:${s}`;
         }
 
+        function hasCrossing(spec) {
+            for (let i = 0; i < spec.edges.length; i++) {
+                for (let j = i + 1; j < spec.edges.length; j++) {
+                    const e1 = spec.edges[i];
+                    const e2 = spec.edges[j];
+                    if (e1.a === e2.a || e1.a === e2.b || e1.b === e2.a || e1.b === e2.b) continue;
+                    if (segmentsIntersect(spec.nodes[e1.a], spec.nodes[e1.b], spec.nodes[e2.a], spec.nodes[e2.b])) return true;
+                }
+            }
+            return false;
+        }
+
         function generateLevel(level) {
+            for (let attempt = 0; attempt < 40; attempt++) {
+                const spec = buildSpec(level);
+                if (hasCrossing(spec)) return spec;
+            }
+            return buildSpec(level);
+        }
+
+        function buildSpec(level) {
             const nodeCount = Math.min(8 + level, 16);
             const maxEdges = Math.floor(nodeCount * 1.6);
 
@@ -696,7 +767,7 @@ permalink: /tools/games/knot-again/
             node.y = clamp(p.y + activeDrag.offsetY, padding, state.h - padding);
             node.group.setAttribute('transform', `translate(${node.x}, ${node.y})`);
             updateAllEdges();
-            checkCrossings();
+            checkCrossings(false);
         }
 
         function endDrag() {
@@ -741,10 +812,10 @@ permalink: /tools/games/knot-again/
             node.y = clamp(node.y + dy, padding, state.h - padding);
             node.group.setAttribute('transform', `translate(${node.x}, ${node.y})`);
             updateAllEdges();
-            const newCount = checkCrossings();
             pushUndo([{ id: node.id, x: startX, y: startY }]);
             incrementMoves();
             startTimerIfNeeded();
+            const newCount = checkCrossings();
             if (newCount < startCrossCount) Sound.crossingCleared();
         }
 
@@ -779,7 +850,7 @@ permalink: /tools/games/knot-again/
             return crossings;
         }
 
-        function checkCrossings() {
+        function checkCrossings(final = true) {
             const crossings = computeCrossingIndices();
 
             for (let i = 0; i < state.edges.length; i++) {
@@ -797,13 +868,13 @@ permalink: /tools/games/knot-again/
             if (crossCount === 0) {
                 statusEl.textContent = 'Puzzle solved!';
                 statusEl.classList.add('win-message');
-                onWin();
+                if (final) onWin();
             } else {
                 statusEl.textContent = crossCount === 1
                     ? '1 crossing left'
                     : `${crossCount} crossings left`;
                 statusEl.classList.remove('win-message');
-                hideWin();
+                if (final) hideWin();
             }
             return crossCount;
         }
@@ -897,9 +968,7 @@ permalink: /tools/games/knot-again/
         });
 
         function refreshMuteButton() {
-            muteBtn.innerHTML = Sound.isMuted()
-                ? '<i class="fas fa-volume-mute"></i>'
-                : '<i class="fas fa-volume-up"></i>';
+            muteBtn.textContent = Sound.isMuted() ? 'Sound off' : 'Sound on';
             muteBtn.setAttribute('aria-label', Sound.isMuted() ? 'Unmute sound' : 'Mute sound');
         }
 
@@ -924,6 +993,7 @@ permalink: /tools/games/knot-again/
         }
 
         function burstConfetti() {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
             const colors = ['#7ee7c7', '#6ea8fe', '#ffd166', '#ef4444', '#4ade80', '#c1a7ff'];
             for (let i = 0; i < 28; i++) {
                 const c = document.createElement('div');

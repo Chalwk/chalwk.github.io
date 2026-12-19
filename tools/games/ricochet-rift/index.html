@@ -1,13 +1,65 @@
 ---
 layout: app
 title: "Ricochet Rift"
-description: "Deflect the orb, grab rift power-ups, and outlast your rival.
-  <strong>NOTE: This app is currently being rewritten for compatibility of the new website
-    architecture, and may contain bugs!</strong>"
+description: "Deflect the orb, grab rift power-ups, and outlast your rival."
 permalink: /tools/games/ricochet-rift/
 ---
 
 <style>
+    .app-main>* {
+        width: 100%;
+        max-width: 46rem;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .btn {
+        font: inherit;
+        font-weight: 600;
+        line-height: 1.2;
+    }
+
+    .btn-secondary {
+        background: transparent;
+        color: var(--accent);
+    }
+
+    .btn-secondary:hover {
+        background: var(--accent);
+        color: var(--on-accent);
+        opacity: 1;
+    }
+
+    #game-container {
+        --accent: #5cc3cb;
+        --on-accent: #0b1418;
+        --warn: #f2a93b;
+        --ink: #e6ebf0;
+        --muted: #9aa6b2;
+        --line: #2a3541;
+        --field: #1b232c;
+        color: var(--ink);
+    }
+
+    .win-message {
+        color: #f2a93b;
+    }
+
+    .tie-message {
+        color: #9aa6b2;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+
     #game-settings {
         margin-bottom: 1.5rem;
         display: flex;
@@ -22,7 +74,7 @@ permalink: /tools/games/ricochet-rift/
         flex-direction: row;
         align-items: center;
         gap: 0.5rem;
-        color: var(--dark);
+        color: var(--ink);
         font-weight: 500;
         font-size: 0.9rem;
         white-space: nowrap;
@@ -30,11 +82,11 @@ permalink: /tools/games/ricochet-rift/
 
     #game-settings select {
         padding: 0.5rem 0.75rem;
-        border: 1px solid var(--gray-light);
-        border-radius: var(--radius);
-        background: white;
-        color: var(--dark);
-        font-family: var(--font-primary);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--field);
+        color: var(--ink);
+        font-family: var(--sans);
         min-width: 120px;
     }
 
@@ -45,8 +97,8 @@ permalink: /tools/games/ricochet-rift/
         flex-direction: column;
         align-items: center;
         gap: 0.85rem;
-        background: var(--darker);
-        border-radius: var(--radius);
+        background: #131a21;
+        border-radius: 8px;
         padding: 1rem 0.75rem;
     }
 
@@ -86,7 +138,7 @@ permalink: /tools/games/ricochet-rift/
     }
 
     .stat-block .score {
-        font-family: var(--font-mono);
+        font-family: var(--mono);
         font-weight: 700;
         font-size: 1.6rem;
         line-height: 1;
@@ -129,14 +181,14 @@ permalink: /tools/games/ricochet-rift/
     }
 
     .rally {
-        font-family: var(--font-mono);
+        font-family: var(--mono);
         font-size: 0.7rem;
         color: rgba(255, 255, 255, 0.5);
         letter-spacing: 0.05em;
     }
 
     .win-message {
-        color: var(--warning);
+        color: var(--warn);
         font-size: 1.2rem;
         animation: celebrate 0.5s ease;
     }
@@ -153,7 +205,7 @@ permalink: /tools/games/ricochet-rift/
         max-width: 720px;
         height: auto;
         display: block;
-        border-radius: var(--radius-sm);
+        border-radius: 4px;
         touch-action: none;
         -webkit-tap-highlight-color: transparent;
         background: #050810;
@@ -162,7 +214,7 @@ permalink: /tools/games/ricochet-rift/
     }
 
     .controls-hint {
-        font-family: var(--font-mono);
+        font-family: var(--mono);
         font-size: 0.75rem;
         color: rgba(255, 255, 255, 0.55);
         text-align: center;
@@ -182,7 +234,7 @@ permalink: /tools/games/ricochet-rift/
         display: inline-flex;
         align-items: center;
         gap: 0.35rem;
-        font-family: var(--font-mono);
+        font-family: var(--mono);
         font-size: 0.7rem;
         font-weight: 600;
         text-transform: uppercase;
@@ -209,7 +261,7 @@ permalink: /tools/games/ricochet-rift/
         align-items: center;
         justify-content: center;
         background: rgba(0, 0, 0, 0.75);
-        border-radius: var(--radius);
+        border-radius: 8px;
         opacity: 0;
         pointer-events: none;
         transition: opacity 0.35s ease;
@@ -240,7 +292,7 @@ permalink: /tools/games/ricochet-rift/
     }
 
     .game-over-score {
-        font-family: var(--font-mono);
+        font-family: var(--mono);
         font-weight: 600;
         font-size: 1.1rem;
         color: rgba(255, 255, 255, 0.85);
@@ -380,7 +432,7 @@ permalink: /tools/games/ricochet-rift/
     </div>
 
     <button class="btn btn-secondary" id="reset">
-        <i class="fas fa-redo"></i> New Game
+        New Game
     </button>
 </div>
 
@@ -744,7 +796,7 @@ permalink: /tools/games/ricochet-rift/
         state.gameOver = true;
         const name = winner === 1 ? 'Player 1' : 'AI';
         overlayMessage.textContent = `${name} Wins!`;
-        overlayScore.textContent = `${state.scores[1]} - ${state.scores[2]}`;
+        overlayScore.textContent = `${state.scores[1]} to ${state.scores[2]}`;
         overlay.classList.add('show');
         statusEl.textContent = `${name} Wins!`;
         statusEl.className = 'win-message';
@@ -1102,8 +1154,8 @@ permalink: /tools/games/ricochet-rift/
         const p2 = state.paddles[2];
         const parts = (p) => {
             const out = [];
-            if (p.shield > 0) out.push('🛡'.repeat(p.shield));
-            if (p.wideTimer > 0) out.push('↔');
+            if (p.shield > 0) out.push(p.shield > 1 ? `Shield x${p.shield}` : 'Shield');
+            if (p.wideTimer > 0) out.push('Wide');
             return out.join(' ');
         };
         badge1El.textContent = parts(p1);
@@ -1111,7 +1163,7 @@ permalink: /tools/games/ricochet-rift/
     }
 
     function updateControlsHint() {
-        controlsHint.textContent = 'Move: W / S or ↑ / ↓  •  Or drag on the left half of the board';
+        controlsHint.textContent = 'Move: W / S or the Up / Down arrow keys. You can also drag on the left half of the board.';
     }
 
     function updateStatus() {
@@ -1142,6 +1194,7 @@ permalink: /tools/games/ricochet-rift/
     }
 
     document.addEventListener('keydown', (e) => {
+        if (e.target.closest && e.target.closest('select, input, textarea')) return;
         keys[e.key] = true;
         if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
             e.preventDefault();

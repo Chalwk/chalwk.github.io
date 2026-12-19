@@ -1,13 +1,65 @@
 ---
 layout: app
 title: "Recall"
-description: "Flip two cards, find the match. Most pairs wins.
-  <strong>NOTE: This app is currently being rewritten for compatibility of the new website
-    architecture, and may contain bugs!</strong>"
+description: "Flip two cards, find the match. Most pairs wins."
 permalink: /tools/games/recall/
 ---
 
 <style>
+    .app-main>* {
+        width: 100%;
+        max-width: 46rem;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .btn {
+        font: inherit;
+        font-weight: 600;
+        line-height: 1.2;
+    }
+
+    .btn-secondary {
+        background: transparent;
+        color: var(--accent);
+    }
+
+    .btn-secondary:hover {
+        background: var(--accent);
+        color: var(--on-accent);
+        opacity: 1;
+    }
+
+    #game-container {
+        --accent: #5cc3cb;
+        --on-accent: #0b1418;
+        --warn: #f2a93b;
+        --ink: #e6ebf0;
+        --muted: #9aa6b2;
+        --line: #2a3541;
+        --field: #1b232c;
+        color: var(--ink);
+    }
+
+    .win-message {
+        color: #f2a93b;
+    }
+
+    .tie-message {
+        color: #9aa6b2;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+
     #mode-selection {
         margin-bottom: 1rem;
         display: flex;
@@ -29,7 +81,7 @@ permalink: /tools/games/recall/
         flex-direction: row;
         align-items: center;
         gap: 0.5rem;
-        color: var(--dark);
+        color: var(--ink);
         font-weight: 500;
         font-size: 0.9rem;
         white-space: nowrap;
@@ -37,11 +89,11 @@ permalink: /tools/games/recall/
 
     #game-settings select {
         padding: 0.5rem 0.75rem;
-        border: 1px solid var(--gray-light);
-        border-radius: var(--radius);
-        background: white;
-        color: var(--dark);
-        font-family: var(--font-primary);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--field);
+        color: var(--ink);
+        font-family: var(--sans);
         min-width: 140px;
     }
 
@@ -56,8 +108,8 @@ permalink: /tools/games/recall/
         flex-direction: column;
         align-items: center;
         gap: 0.85rem;
-        background: var(--darker);
-        border-radius: var(--radius);
+        background: #131a21;
+        border-radius: 8px;
         padding: 1rem 0.75rem;
     }
 
@@ -97,13 +149,13 @@ permalink: /tools/games/recall/
     }
 
     .stat-block .score {
-        font-family: var(--font-mono);
+        font-family: var(--mono);
         font-weight: 700;
         font-size: 1.2rem;
     }
 
     .stat-block .moves {
-        font-family: var(--font-mono);
+        font-family: var(--mono);
         font-size: 0.7rem;
         font-weight: 600;
         color: rgba(255, 255, 255, 0.5);
@@ -143,10 +195,10 @@ permalink: /tools/games/recall/
         display: grid;
         gap: 0.45rem;
         width: 100%;
-        max-width: 320px;
+        max-width: min(100%, calc(var(--cols, 4) * 5.5rem));
     }
 
-    .card {
+    .mcard {
         aspect-ratio: 3 / 4;
         cursor: pointer;
         perspective: 800px;
@@ -160,12 +212,12 @@ permalink: /tools/games/recall/
         transform-style: preserve-3d;
     }
 
-    .card.flipped .card-inner,
-    .card.matched .card-inner {
+    .mcard.flipped .card-inner,
+    .mcard.matched .card-inner {
         transform: rotateY(180deg);
     }
 
-    .card.matched {
+    .mcard.matched {
         cursor: default;
     }
 
@@ -175,30 +227,32 @@ permalink: /tools/games/recall/
         display: flex;
         align-items: center;
         justify-content: center;
-        border-radius: var(--radius-sm);
+        border-radius: 4px;
         backface-visibility: hidden;
         font-size: 1.1rem;
     }
 
     .card-front {
-        background: var(--primary);
-        color: rgba(255, 255, 255, 0.8);
+        background: #0d6b72;
+        color: #fff;
+        font-size: 1.4rem;
+        font-weight: 700;
         border: 2px solid rgba(255, 255, 255, 0.15);
         transition: background 0.2s ease;
     }
 
-    .card:not(.flipped):not(.matched):hover .card-front {
-        background: var(--accent);
+    .mcard:not(.flipped):not(.matched):hover .card-front {
+        background: #128a93;
     }
 
     .card-back {
-        background: var(--light);
-        color: var(--dark);
-        border: 2px solid var(--gray-light);
+        background: #e6ebf0;
+        color: #16202a;
+        border: 2px solid #cfd6dd;
         transform: rotateY(180deg);
     }
 
-    .card.mismatch .card-front {
+    .mcard.mismatch .card-front {
         background: #ef4444;
         animation: cardShake 0.4s ease;
     }
@@ -219,13 +273,13 @@ permalink: /tools/games/recall/
         }
     }
 
-    .card.matched.owner-1 .card-back {
+    .mcard.matched.owner-1 .card-back {
         border-color: #ef4444;
         box-shadow: 0 0 10px rgba(239, 68, 68, 0.45);
         color: #ef4444;
     }
 
-    .card.matched.owner-2 .card-back {
+    .mcard.matched.owner-2 .card-back {
         border-color: #4ade80;
         box-shadow: 0 0 10px rgba(74, 222, 128, 0.45);
         color: #4ade80;
@@ -238,7 +292,7 @@ permalink: /tools/games/recall/
         align-items: center;
         justify-content: center;
         background: rgba(0, 0, 0, 0.7);
-        border-radius: var(--radius);
+        border-radius: 8px;
         opacity: 0;
         pointer-events: none;
         transition: opacity 0.35s ease;
@@ -268,7 +322,7 @@ permalink: /tools/games/recall/
     }
 
     .game-over-score {
-        font-family: var(--font-mono);
+        font-family: var(--mono);
         font-weight: 600;
         font-size: 0.95rem;
         color: rgba(255, 255, 255, 0.85);
@@ -347,6 +401,23 @@ permalink: /tools/games/recall/
             font-size: 1.3rem;
         }
     }
+
+    .mcard {
+        padding: 0;
+        border: 0;
+        background: none;
+        font: inherit;
+    }
+
+    .shape {
+        width: 55%;
+        height: 55%;
+        fill: var(--shape);
+    }
+
+    .mcard.matched .shape {
+        fill: currentColor;
+    }
 </style>
 
 <div id="mode-selection">
@@ -357,9 +428,9 @@ permalink: /tools/games/recall/
 <div id="game-settings">
     <label for="board-size">Board Size
         <select id="board-size">
-            <option value="12">4 &times; 3 (6 pairs)</option>
-            <option value="16" selected>4 &times; 4 (8 pairs)</option>
-            <option value="24">6 &times; 4 (12 pairs)</option>
+            <option value="12">4 x 3 (6 pairs)</option>
+            <option value="16" selected>4 x 4 (8 pairs)</option>
+            <option value="24">6 x 4 (12 pairs)</option>
         </select>
     </label>
     <label for="difficulty" id="difficulty-label">AI Memory
@@ -401,7 +472,7 @@ permalink: /tools/games/recall/
     </div>
 
     <button class="btn btn-secondary" id="reset">
-        <i class="fas fa-redo"></i> New Game
+        New Game
     </button>
 </div>
 
@@ -424,115 +495,41 @@ permalink: /tools/games/recall/
     const overlayMessage = document.getElementById('game-over-message');
     const overlayScore = document.getElementById('game-over-score');
 
-    const ICONS = [
-        'fa-heart', 'fa-star', 'fa-star-half-stroke', 'fa-bolt', 'fa-moon', 'fa-sun',
-        'fa-snowflake', 'fa-icicles', 'fa-snowman', 'fa-fire', 'fa-fire-flame-curved',
-        'fa-fire-flame-simple', 'fa-leaf', 'fa-tree', 'fa-seedling', 'fa-clover',
-        'fa-feather', 'fa-feather-pointed', 'fa-wind', 'fa-water', 'fa-droplet',
-        'fa-cloud', 'fa-cloud-sun', 'fa-cloud-moon', 'fa-cloud-rain',
-        'fa-cloud-showers-heavy', 'fa-cloud-bolt', 'fa-cloud-sun-rain', 'fa-smog',
-        'fa-umbrella', 'fa-umbrella-beach', 'fa-mountain', 'fa-mountain-sun',
-        'fa-meteor', 'fa-rainbow', 'fa-temperature-high', 'fa-temperature-low',
+    const SHAPES = {
+        circle: '<circle cx="12" cy="12" r="8"/>',
+        square: '<rect x="4" y="4" width="16" height="16" rx="2"/>',
+        triangle: '<path d="M12 3 22 20H2z"/>',
+        diamond: '<path d="M12 2 22 12 12 22 2 12z"/>',
+        star: '<path d="M12 2 15 9 22 9.5 16.5 14.3 18.2 21.5 12 17.7 5.8 21.5 7.5 14.3 2 9.5 9 9z"/>',
+        hexagon: '<path d="M12 2 20.7 7v10L12 22 3.3 17V7z"/>',
+        plus: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
+        heart: '<path d="M12 21C5 15 2 11.5 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 3.5-3 7-10 13z"/>',
+        moon: '<path d="M20 14.5A9 9 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
+        bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+        ring: '<path fill-rule="evenodd" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 5a4 4 0 1 1 0 8 4 4 0 0 1 0-8z"/>',
+        cross: '<path d="M5 3 12 10 19 3 21 5 14 12 21 19 19 21 12 14 5 21 3 19 10 12 3 5z"/>',
+        drop: '<path d="M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-3-7-7-13z"/>',
+        shield: '<path d="M12 2 21 9 17.5 21h-11L3 9z"/>',
+        arrow: '<path d="M12 3 21 12h-6v9H9v-9H3z"/>',
+        bar: '<rect x="3" y="9" width="18" height="6" rx="1"/>'
+    };
 
-        'fa-paw', 'fa-bone', 'fa-bug', 'fa-spider', 'fa-mosquito', 'fa-worm',
-        'fa-cat', 'fa-dog', 'fa-fish', 'fa-fish-fins', 'fa-shrimp', 'fa-frog',
-        'fa-otter', 'fa-hippo', 'fa-cow', 'fa-horse', 'fa-horse-head',
-        'fa-kiwi-bird', 'fa-dove', 'fa-crow', 'fa-dragon', 'fa-egg',
+    const ICONS = Object.keys(SHAPES);
 
-        'fa-rocket', 'fa-shuttle-space', 'fa-plane', 'fa-plane-departure',
-        'fa-plane-arrival', 'fa-jet-fighter', 'fa-helicopter', 'fa-car',
-        'fa-car-side', 'fa-taxi', 'fa-truck', 'fa-truck-fast', 'fa-truck-pickup',
-        'fa-tractor', 'fa-trailer', 'fa-bicycle', 'fa-motorcycle', 'fa-train',
-        'fa-train-subway', 'fa-train-tram', 'fa-bus', 'fa-bus-simple', 'fa-ship',
-        'fa-sailboat', 'fa-ferry', 'fa-anchor',
-
-        'fa-pizza-slice', 'fa-ice-cream', 'fa-cookie', 'fa-cookie-bite',
-        'fa-cake-candles', 'fa-birthday-cake', 'fa-candy-cane', 'fa-carrot',
-        'fa-lemon', 'fa-apple-whole', 'fa-pepper-hot', 'fa-mug-hot',
-        'fa-mug-saucer', 'fa-burger', 'fa-bacon', 'fa-cheese', 'fa-bread-slice',
-        'fa-drumstick-bite', 'fa-champagne-glasses', 'fa-wine-glass',
-        'fa-beer-mug-empty', 'fa-martini-glass', 'fa-martini-glass-citrus',
-        'fa-bottle-water', 'fa-whiskey-glass', 'fa-utensils',
-
-        'fa-gem', 'fa-ring', 'fa-crown', 'fa-key', 'fa-lock', 'fa-unlock',
-        'fa-unlock-keyhole', 'fa-lock-open', 'fa-gift', 'fa-trophy', 'fa-medal',
-        'fa-award', 'fa-certificate', 'fa-ribbon', 'fa-bomb', 'fa-skull',
-        'fa-skull-crossbones', 'fa-lightbulb', 'fa-flask', 'fa-flask-vial',
-        'fa-vial', 'fa-vials', 'fa-atom', 'fa-brain', 'fa-magnet',
-        'fa-puzzle-piece', 'fa-cube', 'fa-cubes', 'fa-shapes', 'fa-dumbbell',
-        'fa-wifi', 'fa-coins', 'fa-sack-dollar', 'fa-sack-xmark', 'fa-money-bill',
-        'fa-money-bill-wave', 'fa-credit-card', 'fa-wallet', 'fa-scale-balanced',
-        'fa-scale-unbalanced', 'fa-gavel', 'fa-hammer', 'fa-wrench',
-        'fa-screwdriver', 'fa-screwdriver-wrench', 'fa-toolbox', 'fa-gear',
-        'fa-gears', 'fa-compass-drafting', 'fa-ruler', 'fa-ruler-combined',
-        'fa-scissors', 'fa-paintbrush', 'fa-paint-roller', 'fa-brush', 'fa-eraser',
-        'fa-pencil', 'fa-pen', 'fa-pen-nib', 'fa-pen-fancy', 'fa-marker',
-        'fa-highlighter', 'fa-paperclip', 'fa-thumbtack', 'fa-bell',
-        'fa-bell-concierge', 'fa-hourglass', 'fa-hourglass-half', 'fa-stopwatch',
-        'fa-clock', 'fa-compass', 'fa-globe', 'fa-map', 'fa-map-pin',
-        'fa-location-dot', 'fa-location-arrow', 'fa-route', 'fa-signs-post',
-        'fa-road', 'fa-traffic-light', 'fa-ticket', 'fa-passport', 'fa-suitcase',
-        'fa-suitcase-rolling', 'fa-chair', 'fa-couch', 'fa-bed', 'fa-door-open',
-        'fa-door-closed', 'fa-house', 'fa-hotel', 'fa-store', 'fa-hospital',
-        'fa-school', 'fa-church', 'fa-landmark', 'fa-city', 'fa-building',
-        'fa-warehouse', 'fa-industry', 'fa-campground', 'fa-tent', 'fa-binoculars',
-        'fa-fire-extinguisher', 'fa-bullhorn', 'fa-megaphone', 'fa-bullseye',
-        'fa-crosshairs', 'fa-trash', 'fa-trash-can', 'fa-recycle', 'fa-box',
-        'fa-box-open', 'fa-boxes-stacked', 'fa-archive', 'fa-folder',
-        'fa-folder-open', 'fa-file', 'fa-file-lines', 'fa-copy', 'fa-clipboard',
-        'fa-clipboard-check', 'fa-clipboard-list', 'fa-book', 'fa-book-open',
-        'fa-bookmark', 'fa-newspaper', 'fa-scroll', 'fa-barcode', 'fa-qrcode',
-        'fa-fingerprint', 'fa-signature', 'fa-stamp', 'fa-id-card', 'fa-id-badge',
-        'fa-address-book', 'fa-address-card', 'fa-envelope', 'fa-envelope-open',
-        'fa-paper-plane', 'fa-basket-shopping', 'fa-cart-shopping',
-        'fa-bag-shopping', 'fa-tags', 'fa-tag', 'fa-receipt', 'fa-cash-register',
-        'fa-percent', 'fa-star-of-life', 'fa-shield', 'fa-shield-halved',
-        'fa-shield-heart', 'fa-flag', 'fa-flag-checkered', 'fa-infinity',
-        'fa-hashtag', 'fa-link', 'fa-share', 'fa-download', 'fa-upload',
-        'fa-print', 'fa-calculator',
-
-        'fa-keyboard', 'fa-desktop', 'fa-laptop', 'fa-tv', 'fa-camera',
-        'fa-camera-retro', 'fa-video', 'fa-phone', 'fa-mobile-screen',
-        'fa-hard-drive', 'fa-database', 'fa-server', 'fa-sd-card', 'fa-usb',
-        'fa-plug', 'fa-battery-full', 'fa-satellite', 'fa-satellite-dish',
-        'fa-tower-broadcast', 'fa-tower-cell', 'fa-rss', 'fa-bluetooth',
-        'fa-sim-card', 'fa-radio', 'fa-microchip', 'fa-memory', 'fa-headphones',
-        'fa-headphones-simple', 'fa-microphone', 'fa-microphone-lines', 'fa-music',
-        'fa-guitar', 'fa-palette', 'fa-swatchbook', 'fa-vector-square',
-        'fa-layer-group', 'fa-ghost', 'fa-robot', 'fa-gamepad', 'fa-alien',
-
-        'fa-dice', 'fa-dice-d20', 'fa-dice-d6', 'fa-chess', 'fa-chess-knight',
-        'fa-chess-rook', 'fa-chess-queen', 'fa-chess-king', 'fa-chess-bishop',
-        'fa-chess-pawn', 'fa-chess-board', 'fa-hat-wizard', 'fa-hat-cowboy',
-        'fa-hat-cowboy-side', 'fa-wand-magic', 'fa-wand-sparkles', 'fa-broom',
-        'fa-graduation-cap',
-
-        'fa-thumbs-up', 'fa-thumbs-down', 'fa-eye', 'fa-eye-slash',
-        'fa-hand-spock', 'fa-hand-peace', 'fa-handshake', 'fa-hands-clapping',
-        'fa-hand-fist', 'fa-hand-pointer', 'fa-hand-scissors', 'fa-hand-lizard',
-        'fa-heart-pulse', 'fa-heart-crack', 'fa-face-smile', 'fa-face-laugh',
-        'fa-face-grin-stars', 'fa-face-grin-hearts', 'fa-face-surprise',
-        'fa-face-angry', 'fa-face-sad-tear', 'fa-face-meh',
-        'fa-face-grin-tongue-wink', 'fa-face-kiss-wink-heart', 'fa-poo',
-        'fa-user', 'fa-user-ninja', 'fa-user-astronaut', 'fa-user-secret',
-        'fa-user-doctor', 'fa-user-nurse', 'fa-user-shield', 'fa-user-lock',
-        'fa-user-tag', 'fa-user-gear', 'fa-people-group', 'fa-child',
-        'fa-person-running', 'fa-person-biking', 'fa-person-swimming',
-        'fa-person-hiking', 'fa-person-skiing', 'fa-person-skating',
-        'fa-person-snowboarding', 'fa-person-walking', 'fa-mask', 'fa-glasses',
-        'fa-sunglasses', 'fa-shirt', 'fa-vest', 'fa-shoe-prints', 'fa-socks',
-        'fa-mitten',
-
-        'fa-tooth', 'fa-pills', 'fa-syringe', 'fa-stethoscope', 'fa-virus',
-        'fa-bacteria', 'fa-dna', 'fa-microscope', 'fa-prescription-bottle',
-        'fa-capsules', 'fa-tablets', 'fa-bandage',
-
-        'fa-holly-berry', 'fa-stocking'
-    ];
+    const shapeColor = (name) => `hsl(${(ICONS.indexOf(name) * 137) % 360} 65% 38%)`;
 
     const COLUMN_MAP = { 12: 4, 16: 4, 24: 6 };
 
     const FORGET_CHANCE = { forgetful: 0.65, sharp: 0.25, perfect: 0 };
+
+    const timers = new Set();
+    const later = (fn, ms) => {
+        const id = window.setTimeout(() => {
+            timers.delete(id);
+            fn();
+        }, ms);
+        timers.add(id);
+    };
 
     let deck = [];
     let cardEls = [];
@@ -573,15 +570,18 @@ permalink: /tools/games/recall/
     function renderBoard() {
         gameBoard.innerHTML = '';
         gameBoard.style.gridTemplateColumns = `repeat(${COLUMN_MAP[boardSize]}, 1fr)`;
+        gameBoard.style.setProperty('--cols', COLUMN_MAP[boardSize]);
 
         cardEls = deck.map((icon, index) => {
-            const card = document.createElement('div');
-            card.className = 'card';
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.setAttribute('aria-label', `Card ${index + 1}`);
+            card.className = 'mcard';
             card.dataset.index = index;
             card.dataset.icon = icon;
             card.innerHTML = `
             <div class="card-inner">
-                <div class="card-face card-front"><i class="fas fa-question"></i></div>
+                <div class="card-face card-front"></div>
                 <div class="card-face card-back"><i class="fas ${icon}"></i></div>
             </div>`;
             card.addEventListener('click', () => handleCardClick(index));
@@ -612,7 +612,7 @@ permalink: /tools/games/recall/
             moves[currentPlayer]++;
             updateMoves();
             lockBoard = true;
-            setTimeout(evaluateMatch, 600);
+            later(evaluateMatch, 600);
         }
     }
 
@@ -641,13 +641,13 @@ permalink: /tools/games/recall/
 
             updateStatus();
             if (gameMode === 'pvai' && currentPlayer === 2 && gameActive) {
-                setTimeout(makeAIMove, 600);
+                later(makeAIMove, 600);
             }
         } else {
             card1.classList.add('mismatch');
             card2.classList.add('mismatch');
 
-            setTimeout(() => {
+            later(() => {
                 card1.classList.remove('flipped', 'mismatch');
                 card2.classList.remove('flipped', 'mismatch');
                 flippedIndices = [];
@@ -658,7 +658,7 @@ permalink: /tools/games/recall/
                 switchPlayer();
 
                 if (gameMode === 'pvai' && currentPlayer === 2 && gameActive) {
-                    setTimeout(makeAIMove, 500);
+                    later(makeAIMove, 500);
                 }
             }, 500);
         }
@@ -714,7 +714,7 @@ permalink: /tools/games/recall/
         const knownPair = findKnownPair();
         if (knownPair) {
             flipCard(knownPair[0]);
-            setTimeout(() => flipCard(knownPair[1]), 550);
+            later(() => flipCard(knownPair[1]), 550);
             return;
         }
 
@@ -725,7 +725,7 @@ permalink: /tools/games/recall/
         const first = available[Math.floor(Math.random() * available.length)];
         flipCard(first);
 
-        setTimeout(() => {
+        later(() => {
             const icon = cardEls[first].dataset.icon;
             const knownMatch = Object.entries(aiMemory).find(
                 ([idx, ic]) => Number(idx) !== first && ic === icon && !matchedIndices.has(Number(idx))
@@ -765,7 +765,7 @@ permalink: /tools/games/recall/
 
         overlayMessage.textContent = message;
         overlayScore.textContent =
-            `Player 1: ${scores[1]} pairs (${moves[1]} moves)  -  ` +
+            `Player 1: ${scores[1]} pairs (${moves[1]} moves), ` +
             `${opponentName}: ${scores[2]} pairs (${moves[2]} moves)`;
         overlay.classList.add('show');
     }
@@ -775,6 +775,8 @@ permalink: /tools/games/recall/
     }
 
     function resetGame() {
+        timers.forEach(clearTimeout);
+        timers.clear();
         hideOverlay();
         deck = buildDeck(boardSize);
         matchedIndices = new Set();

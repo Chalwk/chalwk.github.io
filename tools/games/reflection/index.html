@@ -1,13 +1,65 @@
 ---
 layout: app
 title: "Reflection"
-description: "Rotate mirrors and route a laser through a procedurally generated optical maze.
-  <strong>NOTE: This app is currently being rewritten for compatibility of the new website
-    architecture, and may contain bugs!</strong>"
+description: "Rotate mirrors and route a laser through a procedurally generated optical maze."
 permalink: /tools/games/reflection/
 ---
 
 <style>
+    .app-main>* {
+        width: 100%;
+        max-width: 46rem;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .btn {
+        font: inherit;
+        font-weight: 600;
+        line-height: 1.2;
+    }
+
+    .btn-secondary {
+        background: transparent;
+        color: var(--accent);
+    }
+
+    .btn-secondary:hover {
+        background: var(--accent);
+        color: var(--on-accent);
+        opacity: 1;
+    }
+
+    #game-container {
+        --accent: #5cc3cb;
+        --on-accent: #0b1418;
+        --warn: #f2a93b;
+        --ink: #e6ebf0;
+        --muted: #9aa6b2;
+        --line: #2a3541;
+        --field: #1b232c;
+        color: var(--ink);
+    }
+
+    .win-message {
+        color: #f2a93b;
+    }
+
+    .tie-message {
+        color: #9aa6b2;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+
     #game-settings {
         margin-bottom: 1.25rem;
         display: flex;
@@ -22,7 +74,7 @@ permalink: /tools/games/reflection/
         flex-direction: row;
         align-items: center;
         gap: 0.5rem;
-        color: var(--dark);
+        color: var(--ink);
         font-weight: 600;
         font-size: 0.9rem;
         white-space: nowrap;
@@ -30,15 +82,16 @@ permalink: /tools/games/reflection/
 
     #game-settings select {
         padding: 0.5rem 0.75rem;
-        border: 1px solid var(--gray-light);
-        border-radius: var(--radius);
-        background: white;
-        color: var(--dark);
-        font-family: var(--font-primary);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--field);
+        color: var(--ink);
+        font-family: var(--sans);
         min-width: 125px;
     }
 
     .btn-small {
+        margin: 0;
         padding: 0.4rem 0.7rem;
         font-size: 0.8rem;
     }
@@ -47,9 +100,9 @@ permalink: /tools/games/reflection/
         max-width: 680px;
         margin: 0 auto 1.25rem;
         padding: 0.75rem 1rem;
-        background: rgba(0, 0, 0, 0.04);
-        border: 1px solid var(--gray-light);
-        border-radius: var(--radius);
+        background: var(--field);
+        border: 1px solid var(--line);
+        border-radius: 8px;
         font-size: 0.78rem;
         line-height: 1.4;
         display: grid;
@@ -69,7 +122,7 @@ permalink: /tools/games/reflection/
         align-items: center;
         gap: 0.4rem;
         font-weight: 700;
-        color: var(--primary);
+        color: var(--accent);
         text-transform: uppercase;
         letter-spacing: 0.04em;
         font-size: 0.67rem;
@@ -77,7 +130,7 @@ permalink: /tools/games/reflection/
 
     #legend dd {
         margin: 0;
-        color: var(--dark);
+        color: var(--ink);
     }
 
     .legend-swatch {
@@ -130,8 +183,8 @@ permalink: /tools/games/reflection/
         flex-direction: column;
         align-items: center;
         gap: 0.75rem;
-        background: var(--darker);
-        border-radius: var(--radius);
+        background: #131a21;
+        border-radius: 8px;
         padding: 0.9rem 0.7rem 1rem;
         overflow: hidden;
     }
@@ -174,14 +227,14 @@ permalink: /tools/games/reflection/
     }
 
     .stat-block .score {
-        font-family: var(--font-mono);
+        font-family: var(--mono);
         font-weight: 700;
         font-size: 1.2rem;
         color: var(--accent);
     }
 
     .stat-block .meta {
-        font-family: var(--font-mono);
+        font-family: var(--mono);
         font-size: 0.66rem;
         color: rgba(255, 255, 255, 0.45);
         letter-spacing: 0.03em;
@@ -224,7 +277,7 @@ permalink: /tools/games/reflection/
         flex-wrap: wrap;
         gap: 0.5rem 1rem;
         color: rgba(255, 255, 255, 0.5);
-        font: 600 0.68rem/1 var(--font-mono);
+        font: 600 0.68rem/1 var(--mono);
         text-transform: uppercase;
         letter-spacing: 0.04em;
     }
@@ -288,7 +341,7 @@ permalink: /tools/games/reflection/
         opacity: 0.72;
     }
 
-    .g.mirror-group {
+    g.mirror-group {
         transform-box: fill-box;
         transform-origin: center;
     }
@@ -364,7 +417,7 @@ permalink: /tools/games/reflection/
 
     .portal-label {
         fill: #f9a8d4;
-        font: 700 9px var(--font-mono);
+        font: 700 9px var(--mono);
         text-anchor: middle;
         dominant-baseline: middle;
         pointer-events: none;
@@ -409,7 +462,7 @@ permalink: /tools/games/reflection/
         align-items: center;
         justify-content: center;
         background: rgba(0, 0, 0, 0.78);
-        border-radius: var(--radius);
+        border-radius: 8px;
         opacity: 0;
         pointer-events: none;
         transition: opacity 0.3s ease;
@@ -442,7 +495,7 @@ permalink: /tools/games/reflection/
     }
 
     .game-over-detail {
-        font-family: var(--font-mono);
+        font-family: var(--mono);
         font-weight: 600;
         font-size: 0.88rem;
         line-height: 1.5;
@@ -575,6 +628,19 @@ permalink: /tools/games/reflection/
             font-size: 1.3rem;
         }
     }
+
+    .star svg {
+        display: block;
+        width: 1em;
+        height: 1em;
+        fill: currentColor;
+    }
+
+    .target-label {
+        font-family: var(--mono);
+        font-weight: 700;
+        text-anchor: middle;
+    }
 </style>
 
 <div id="game-settings" aria-label="Puzzle settings">
@@ -587,11 +653,11 @@ permalink: /tools/games/reflection/
     </label>
     <button class="btn btn-secondary btn-small" id="new-puzzle-btn" type="button"
         title="Generate a brand new random puzzle">
-        <i class="fas fa-shuffle"></i> New Puzzle
+        New Puzzle
     </button>
 </div>
 
-<div id="legend" aria-label="Game legend">
+<dl id="legend" aria-label="Game legend">
     <div class="legend-row">
         <dt><span class="legend-swatch swatch-mirror"></span>Mirror</dt>
         <dd>Click to rotate 90&deg; and redirect the beam.</dd>
@@ -616,7 +682,7 @@ permalink: /tools/games/reflection/
         <dt><span class="legend-swatch swatch-target"></span>Targets</dt>
         <dd>Activate every target ring to solve the puzzle.</dd>
     </div>
-</div>
+</dl>
 
 <div id="game-container">
     <div class="game-stats">
@@ -636,7 +702,7 @@ permalink: /tools/games/reflection/
         <div class="mini-stats" aria-live="polite">
             <span id="level-counter">Puzzle 1</span>
             <span id="targets-status">Targets 0/1</span>
-            <span id="budget-status">Moves ∞</span>
+            <span id="budget-status">Moves unlimited</span>
         </div>
     </div>
 
@@ -658,7 +724,7 @@ permalink: /tools/games/reflection/
 
     <div class="action-row">
         <button class="btn btn-secondary" id="reset" type="button" title="Reset this puzzle (R)">
-            <i class="fas fa-redo"></i> Reset
+            Reset
         </button>
     </div>
 </div>
@@ -1186,7 +1252,7 @@ permalink: /tools/games/reflection/
             }));
             svg.appendChild(svgEl('text', {
                 x, y: y - cell * 0.33, fill: lit ? '#4ade80' : 'rgba(255,255,255,0.45)',
-                'font-size': Math.max(8, cell * 0.12), 'font-family': 'var(--font-mono)', 'font-weight': '700', 'text-anchor': 'middle',
+                class: 'target-label', 'font-size': Math.max(8, cell * 0.12),
             })).textContent = `${index + 1}`;
         });
     }
@@ -1301,7 +1367,7 @@ permalink: /tools/games/reflection/
         const hit = level._trace.hitTargets.size;
         const total = level.targets.length;
         if (targetsStatusEl) targetsStatusEl.textContent = `Targets ${hit}/${total}`;
-        if (budgetStatusEl) budgetStatusEl.textContent = Number.isFinite(level.budget) ? `Moves ${Math.max(0, level.budget - moves)} left` : 'Moves ∞';
+        if (budgetStatusEl) budgetStatusEl.textContent = Number.isFinite(level.budget) ? `Moves ${Math.max(0, level.budget - moves)} left` : 'Moves unlimited';
 
         if (solved) return;
         statusEl.classList.remove('blocked-message', 'win-message', 'lost-message', 'limit-message');
@@ -1351,7 +1417,7 @@ permalink: /tools/games/reflection/
         renderStars(stars);
         gameOverMessageEl.textContent = stars === 3 ? 'Perfect!' : stars === 2 ? 'Clean solve!' : 'Solved!';
         const targetText = `${level.targets.length} target${level.targets.length === 1 ? '' : 's'} lit`;
-        gameOverDetailEl.textContent = `${moves} move${moves === 1 ? '' : 's'} · par ${level.par} · ${formatTime(elapsedSeconds)} · ${targetText}`;
+        gameOverDetailEl.textContent = `${moves} move${moves === 1 ? '' : 's'} ,  par ${level.par} ,  ${formatTime(elapsedSeconds)} ,  ${targetText}`;
 
         saveBest(stars);
         updateStatsUI();
@@ -1374,12 +1440,14 @@ permalink: /tools/games/reflection/
         gameOverOverlay.classList.add('show');
     }
 
+    const STAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2 15,9 22,9.5 16.5,14.3 18.2,21.5 12,17.7 5.8,21.5 7.5,14.3 2,9.5 9,9"/></svg>';
+
     function renderStars(stars) {
         starRowEl.innerHTML = '';
         for (let i = 0; i < 3; i++) {
             const span = document.createElement('span');
             span.className = `star${i < stars ? ' filled' : ''}`;
-            span.textContent = '★';
+            span.innerHTML = STAR_SVG;
             span.style.animationDelay = `${i * 0.12}s`;
             starRowEl.appendChild(span);
         }
@@ -1410,7 +1478,7 @@ permalink: /tools/games/reflection/
 
     function updateBestDisplay() {
         const best = getBest();
-        bestEl.textContent = best ? `best ${best.moves} · ${formatTime(best.time)}` : 'best --';
+        bestEl.textContent = best ? `best ${best.moves} moves,  ${formatTime(best.time)}` : 'best --';
     }
 
     function randomSeed() {
@@ -1456,6 +1524,7 @@ permalink: /tools/games/reflection/
     document.addEventListener('keydown', e => {
         const tag = (e.target && e.target.tagName) || '';
         if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
         if (e.key === 'r' || e.key === 'R') { loadPuzzle(puzzleSeed); e.preventDefault(); }
         else if (e.key === 'n' || e.key === 'N') { newPuzzle(); e.preventDefault(); }
     });

@@ -1,13 +1,25 @@
 ---
 layout: app
 title: "Dots & Boxes - Edge of Victory"
-description: "Claim the last edge of a box to own it. Own the most boxes to win.
-  <strong>NOTE: This app is currently being rewritten for compatibility of the new website
-    architecture, and may contain bugs!</strong>"
+description: "Claim the last edge of a box to own it. Own the most boxes to win."
 permalink: /tools/games/dots-and-boxes/
+created: 2026-12-19 10:00
+updated: 2026-12-19 10:00
+pwa: true
 ---
 
 <style>
+    .app-main > * { width: 100%; max-width: 46rem; margin-left: auto; margin-right: auto; }
+    .btn { font: inherit; font-weight: 600; line-height: 1.2; }
+    .btn-secondary { background: transparent; color: var(--accent); }
+    .btn-secondary:hover { background: var(--accent); color: var(--on-accent); opacity: 1; }
+    #game-container { --accent: #5cc3cb; --on-accent: #0b1418; --warn: #f2a93b; --ink: #e6ebf0; --muted: #9aa6b2; --line: #2a3541; --field: #1b232c; color: var(--ink); }
+    .win-message { color: #f2a93b; }
+    .tie-message { color: #9aa6b2; }
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
+
     #mode-selection {
         margin-bottom: 1rem;
         display: flex;
@@ -29,7 +41,7 @@ permalink: /tools/games/dots-and-boxes/
         flex-direction: row;
         align-items: center;
         gap: 0.5rem;
-        color: var(--dark);
+        color: var(--ink);
         font-weight: 500;
         font-size: 0.9rem;
         white-space: nowrap;
@@ -37,11 +49,11 @@ permalink: /tools/games/dots-and-boxes/
 
     #game-settings select {
         padding: 0.5rem 0.75rem;
-        border: 1px solid var(--gray-light);
-        border-radius: var(--radius);
-        background: white;
-        color: var(--dark);
-        font-family: var(--font-primary);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--field);
+        color: var(--ink);
+        font-family: var(--sans);
         min-width: 120px;
     }
 
@@ -56,8 +68,8 @@ permalink: /tools/games/dots-and-boxes/
         flex-direction: column;
         align-items: center;
         gap: 0.75rem;
-        background: var(--darker);
-        border-radius: var(--radius);
+        background: #131a21;
+        border-radius: 8px;
         padding: 0.75rem 0.5rem;
     }
 
@@ -84,7 +96,7 @@ permalink: /tools/games/dots-and-boxes/
         align-items: center;
         justify-content: center;
         background: rgba(0, 0, 0, 0.65);
-        border-radius: var(--radius);
+        border-radius: 8px;
         opacity: 0;
         pointer-events: none;
         transition: opacity 0.35s ease;
@@ -111,7 +123,7 @@ permalink: /tools/games/dots-and-boxes/
 
     .game-over-score {
         margin-top: 0.5rem;
-        font-family: var(--font-mono);
+        font-family: var(--mono);
         font-weight: 600;
         font-size: 1.1rem;
         color: rgba(255, 255, 255, 0.85);
@@ -132,7 +144,7 @@ permalink: /tools/games/dots-and-boxes/
     }
 
     .db-line {
-        stroke: var(--gray-light);
+        stroke: rgba(255, 255, 255, 0.28);
         stroke-width: 6;
         stroke-linecap: round;
         fill: none;
@@ -189,7 +201,7 @@ permalink: /tools/games/dots-and-boxes/
     }
 
     .db-dot {
-        fill: var(--primary);
+        fill: var(--accent);
         pointer-events: none;
     }
 
@@ -211,7 +223,7 @@ permalink: /tools/games/dots-and-boxes/
     }
 
     .db-box-text {
-        font-family: var(--font-mono);
+        font-family: var(--mono);
         font-weight: 700;
         text-anchor: middle;
         dominant-baseline: central;
@@ -287,7 +299,7 @@ permalink: /tools/games/dots-and-boxes/
     }
 
     .stat-block .score {
-        font-family: var(--font-mono);
+        font-family: var(--mono);
         font-weight: 700;
         font-size: 1.2rem;
     }
@@ -315,13 +327,13 @@ permalink: /tools/games/dots-and-boxes/
     }
 
     .win-message {
-        color: var(--warning);
+        color: var(--warn);
         font-size: 1.2rem;
         animation: celebrate 0.5s ease;
     }
 
     .tie-message {
-        color: var(--gray);
+        color: var(--muted);
     }
 
     @keyframes celebrate {
@@ -394,9 +406,9 @@ permalink: /tools/games/dots-and-boxes/
 <div id="game-settings">
     <label for="board-size">Board Size
         <select id="board-size">
-            <option value="5" selected>5 &times; 5</option>
-            <option value="8">8 &times; 8</option>
-            <option value="10">10 &times; 10</option>
+            <option value="5" selected>5 x 5</option>
+            <option value="8">8 x 8</option>
+            <option value="10">10 x 10</option>
         </select>
     </label>
     <label for="difficulty" id="difficulty-label">Difficulty
@@ -435,7 +447,7 @@ permalink: /tools/games/dots-and-boxes/
     </div>
 
     <button class="btn btn-secondary" id="reset">
-        <i class="fas fa-redo"></i> New Game
+        New Game
     </button>
 </div>
 
@@ -462,6 +474,7 @@ permalink: /tools/games/dots-and-boxes/
     let mode = 'pvai';
     let difficulty = 'greedy';
     let aiBusy = false;
+    let aiTimer = null;
 
     let game = null;
 
@@ -783,7 +796,7 @@ permalink: /tools/games/dots-and-boxes/
             const text = document.getElementById(`boxtext-${b.r}-${b.c}`);
             rect.classList.add(`owner-${player}`);
             text.classList.add(`owner-${player}`);
-            text.textContent = player === 1 ? '\u25CF' : '\u25CB';
+            text.textContent = String(player);
         }
 
         if (viaAI) highlightAIMove(line);
@@ -832,10 +845,10 @@ permalink: /tools/games/dots-and-boxes/
 
         if (isAITurn()) {
             aiBusy = true;
-            setTimeout(() => {
-                const aiEdge = chooseAIEdge(game);
+            aiTimer = setTimeout(() => {
                 aiBusy = false;
-                playMove(aiEdge, true);
+                if (!isAITurn()) return;
+                playMove(chooseAIEdge(game), true);
             }, 450);
         }
     }
@@ -856,7 +869,7 @@ permalink: /tools/games/dots-and-boxes/
         statusEl.textContent = message;
 
         gameOverMessageEl.textContent = message;
-        gameOverScoreEl.textContent = `${scores[0]} - ${scores[1]}`;
+        gameOverScoreEl.textContent = `${scores[0]} to ${scores[1]}`;
         gameOverOverlay.classList.add('show');
     }
 
@@ -873,6 +886,8 @@ permalink: /tools/games/dots-and-boxes/
     }
 
     function resetGame() {
+        clearTimeout(aiTimer);
+        aiBusy = false;
         const n = parseInt(boardSizeSelect.value, 10);
         game = createState(n);
         currentPlayer = 1;

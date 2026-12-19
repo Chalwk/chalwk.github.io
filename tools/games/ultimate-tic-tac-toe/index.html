@@ -1,13 +1,65 @@
 ---
 layout: app
 title: "Ultimate Tic-Tac-Toe"
-description: "Win 3 small boards in a row. Next move is dictated by previous move's position.
-  <strong>NOTE: This app is currently being rewritten for compatibility of the new website
-    architecture, and may contain bugs!</strong>"
+description: "Win three small boards in a row. The cell you play decides which board your opponent plays in next."
 permalink: /tools/games/ultimate-tic-tac-toe/
 ---
 
 <style>
+    .app-main>* {
+        width: 100%;
+        max-width: 46rem;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .btn {
+        font: inherit;
+        font-weight: 600;
+        line-height: 1.2;
+    }
+
+    .btn-secondary {
+        background: transparent;
+        color: var(--accent);
+    }
+
+    .btn-secondary:hover {
+        background: var(--accent);
+        color: var(--on-accent);
+        opacity: 1;
+    }
+
+    #game-container {
+        --accent: #5cc3cb;
+        --on-accent: #0b1418;
+        --warn: #f2a93b;
+        --ink: #e6ebf0;
+        --muted: #9aa6b2;
+        --line: #2a3541;
+        --field: #1b232c;
+        color: var(--ink);
+    }
+
+    .win-message {
+        color: #f2a93b;
+    }
+
+    .tie-message {
+        color: #9aa6b2;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+
     #mode-selection {
         margin-bottom: 1rem;
         display: flex;
@@ -29,7 +81,7 @@ permalink: /tools/games/ultimate-tic-tac-toe/
         flex-direction: row;
         align-items: center;
         gap: 0.5rem;
-        color: var(--dark);
+        color: var(--ink);
         font-weight: 500;
         font-size: 0.9rem;
         white-space: nowrap;
@@ -37,11 +89,11 @@ permalink: /tools/games/ultimate-tic-tac-toe/
 
     #game-settings select {
         padding: 0.5rem 0.75rem;
-        border: 1px solid var(--gray-light);
-        border-radius: var(--radius);
-        background: white;
-        color: var(--dark);
-        font-family: var(--font-primary);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--field);
+        color: var(--ink);
+        font-family: var(--sans);
         min-width: 140px;
     }
 
@@ -53,9 +105,9 @@ permalink: /tools/games/ultimate-tic-tac-toe/
         max-width: 560px;
         margin: 0 auto 1.5rem;
         padding: 0.75rem 1rem;
-        background: rgba(0, 0, 0, 0.04);
-        border: 1px solid var(--gray-light);
-        border-radius: var(--radius);
+        background: var(--field);
+        border: 1px solid var(--line);
+        border-radius: 8px;
         font-size: 0.8rem;
         line-height: 1.4;
     }
@@ -73,7 +125,7 @@ permalink: /tools/games/ultimate-tic-tac-toe/
     #difficulty-legend dt {
         flex: 0 0 5rem;
         font-weight: 700;
-        color: var(--primary);
+        color: var(--accent);
         text-transform: uppercase;
         letter-spacing: 0.04em;
         font-size: 0.7rem;
@@ -81,7 +133,7 @@ permalink: /tools/games/ultimate-tic-tac-toe/
 
     #difficulty-legend dd {
         margin: 0;
-        color: var(--dark);
+        color: var(--ink);
     }
 
     #game-container {
@@ -91,8 +143,8 @@ permalink: /tools/games/ultimate-tic-tac-toe/
         flex-direction: column;
         align-items: center;
         gap: 0.85rem;
-        background: var(--darker);
-        border-radius: var(--radius);
+        background: #131a21;
+        border-radius: 8px;
         padding: 1rem 0.75rem;
     }
 
@@ -132,7 +184,7 @@ permalink: /tools/games/ultimate-tic-tac-toe/
     }
 
     .stat-block .score {
-        font-family: var(--font-mono);
+        font-family: var(--mono);
         font-weight: 700;
         font-size: 1.2rem;
     }
@@ -175,7 +227,7 @@ permalink: /tools/games/ultimate-tic-tac-toe/
         aspect-ratio: 1 / 1;
         background-color: rgba(0, 0, 0, 0.35);
         padding: 6px;
-        border-radius: var(--radius);
+        border-radius: 8px;
         border: 1px solid rgba(255, 255, 255, 0.06);
     }
 
@@ -186,7 +238,7 @@ permalink: /tools/games/ultimate-tic-tac-toe/
         grid-gap: 2px;
         background-color: rgba(255, 255, 255, 0.04);
         padding: 3px;
-        border-radius: var(--radius-sm);
+        border-radius: 4px;
         border: 2px solid transparent;
         transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
         aspect-ratio: 1 / 1;
@@ -224,7 +276,7 @@ permalink: /tools/games/ultimate-tic-tac-toe/
         cursor: pointer;
         transition: background 0.15s ease, transform 0.15s ease, color 0.15s ease;
         color: #fff;
-        font-family: var(--font-mono);
+        font-family: var(--mono);
         font-weight: 700;
         font-size: clamp(0.55rem, 1.6vw, 1rem);
         line-height: 1;
@@ -265,7 +317,7 @@ permalink: /tools/games/ultimate-tic-tac-toe/
     #winning-line {
         position: absolute;
         height: 8px;
-        background: linear-gradient(90deg, var(--warning), #ffed4e);
+        background: linear-gradient(90deg, var(--warn), #ffed4e);
         border-radius: 4px;
         display: none;
         transform-origin: 0 0;
@@ -281,7 +333,7 @@ permalink: /tools/games/ultimate-tic-tac-toe/
         align-items: center;
         justify-content: center;
         background: rgba(0, 0, 0, 0.7);
-        border-radius: var(--radius);
+        border-radius: 8px;
         opacity: 0;
         pointer-events: none;
         transition: opacity 0.35s ease;
@@ -312,7 +364,7 @@ permalink: /tools/games/ultimate-tic-tac-toe/
     }
 
     .game-over-score {
-        font-family: var(--font-mono);
+        font-family: var(--mono);
         font-weight: 600;
         font-size: 0.95rem;
         color: rgba(255, 255, 255, 0.85);
@@ -320,12 +372,12 @@ permalink: /tools/games/ultimate-tic-tac-toe/
     }
 
     .win-message {
-        color: var(--warning);
+        color: var(--warn);
         font-size: 1.05rem;
     }
 
     .tie-message {
-        color: var(--gray);
+        color: var(--muted);
         font-size: 1.05rem;
     }
 
@@ -438,7 +490,7 @@ permalink: /tools/games/ultimate-tic-tac-toe/
     </div>
     <div class="legend-row">
         <dt>Win</dt>
-        <dd>Win three small boards in a row - horizontally, vertically, or diagonally.</dd>
+        <dd>Win three small boards in a row: horizontally, vertically, or diagonally.</dd>
     </div>
 </dl>
 
@@ -486,7 +538,7 @@ permalink: /tools/games/ultimate-tic-tac-toe/
     </div>
 
     <button class="btn btn-secondary" id="reset">
-        <i class="fas fa-redo"></i> New Game
+        New Game
     </button>
 </div>
 
@@ -523,6 +575,9 @@ permalink: /tools/games/ultimate-tic-tac-toe/
     let difficulty = 'greedy';
     let nextBoard = null;
     let aiBusy = false;
+    let aiTimer = null;
+    let overlayTimer = null;
+    let winCombo = null;
 
     function initGame() {
         gameBoard.innerHTML = '';
@@ -590,6 +645,8 @@ permalink: /tools/games/ultimate-tic-tac-toe/
 
         const overallWinner = checkOverallWinner();
         if (overallWinner !== null) {
+            updateScores();
+            updateBoardHighlight();
             endGame(overallWinner);
             return;
         }
@@ -605,9 +662,10 @@ permalink: /tools/games/ultimate-tic-tac-toe/
 
         if (gameMode === 'pvai' && currentPlayer === 'O' && gameActive) {
             aiBusy = true;
-            setTimeout(() => {
-                const move = chooseAIMove();
+            aiTimer = setTimeout(() => {
                 aiBusy = false;
+                if (!gameActive || gameMode !== 'pvai' || currentPlayer !== 'O') return;
+                const move = chooseAIMove();
                 if (move) playMove(move.board, move.cell);
             }, 450);
         }
@@ -664,6 +722,7 @@ permalink: /tools/games/ultimate-tic-tac-toe/
     }
 
     function drawWinningLine(combo) {
+        winCombo = combo;
         const [a, b, c] = combo;
         const boardWrap = document.querySelector('.board-wrap');
         const containerRect = boardWrap.getBoundingClientRect();
@@ -759,7 +818,7 @@ permalink: /tools/games/ultimate-tic-tac-toe/
             ? 'any open board'
             : `board ${nextBoard + 1}`;
 
-        status.textContent = `${turnLabel} - play in ${boardLabel}`;
+        status.textContent = `${turnLabel}, play in ${boardLabel}`;
         status.className = '';
     }
 
@@ -779,7 +838,7 @@ permalink: /tools/games/ultimate-tic-tac-toe/
             message = opponentIsAI
                 ? 'AI Wins!'
                 : `Player ${winner} Wins!`;
-            detail = `Small boards - X: ${score1Display.textContent}   O: ${score2Display.textContent}`;
+            detail = `Small boards won: X ${score1Display.textContent}, O ${score2Display.textContent}`;
             status.className = 'win-message';
         }
 
@@ -787,10 +846,11 @@ permalink: /tools/games/ultimate-tic-tac-toe/
 
         overlayMessage.textContent = message;
         overlayScore.textContent = detail;
-        overlay.classList.add('show');
+        overlayTimer = setTimeout(() => overlay.classList.add('show'), winCombo ? 900 : 0);
     }
 
     function hideOverlay() {
+        clearTimeout(overlayTimer);
         overlay.classList.remove('show');
     }
 
@@ -903,6 +963,8 @@ permalink: /tools/games/ultimate-tic-tac-toe/
     }
 
     function resetGame() {
+        clearTimeout(aiTimer);
+        winCombo = null;
         board = Array(9).fill().map(() => Array(9).fill(''));
         smallBoardWinners = Array(9).fill('');
         currentPlayer = 'X';
@@ -932,6 +994,10 @@ permalink: /tools/games/ultimate-tic-tac-toe/
 
     difficultySelect.addEventListener('change', () => {
         difficulty = difficultySelect.value;
+    });
+
+    window.addEventListener('resize', () => {
+        if (winCombo) drawWinningLine(winCombo);
     });
 
     difficulty = difficultySelect.value;
