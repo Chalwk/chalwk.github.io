@@ -1,0 +1,869 @@
+---
+layout: app
+title: "Foursight"
+description: >
+  Drop discs and line up four in a row. Choose the board size, how many to connect, a move timer
+  and a computer opponent.
+permalink: /tools/games/foursight/
+---
+
+<style>
+  .g {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: .9rem;
+    width: 100%;
+    max-width: 40rem;
+    margin: 0 auto;
+  }
+
+  .g-intro {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .g-opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem 1.1rem;
+    align-items: flex-end;
+  }
+
+  .g-opt {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+    font-size: .85rem;
+    color: var(--muted);
+  }
+
+  .g-opt select {
+    padding: .4rem .6rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--field);
+    color: var(--ink);
+    font: inherit;
+    font-size: .95rem;
+  }
+
+  .g-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    align-items: center;
+  }
+
+  .g-row .btn {
+    margin: 0;
+  }
+
+  .btn:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+  }
+
+  .g-hud {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr 1fr;
+    gap: .6rem;
+    align-items: stretch;
+  }
+
+  .f-side {
+    display: grid;
+    gap: .1rem;
+    padding: .5rem .8rem;
+    border: 2px solid var(--line);
+    border-radius: 8px;
+    background: var(--field);
+  }
+
+  .f-side b {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+  }
+
+  .f-side b::before {
+    content: "";
+    width: .85rem;
+    height: .85rem;
+    border-radius: 50%;
+    background: var(--pc);
+  }
+
+  .f-side[data-p="1"] {
+    --pc: var(--bad);
+  }
+
+  .f-side[data-p="2"] {
+    --pc: var(--warn);
+  }
+
+  .f-side.turn {
+    border-color: var(--pc);
+  }
+
+  .f-side span {
+    font-size: 1.4rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .f-mid {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: .4rem;
+    text-align: center;
+    font-weight: 600;
+  }
+
+  .f-timer {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--line);
+    overflow: hidden;
+    visibility: hidden;
+  }
+
+  .f-timer.on {
+    visibility: visible;
+  }
+
+  .f-timer i {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background: var(--accent);
+  }
+
+  .f-timer i.warn {
+    background: var(--warn);
+  }
+
+  .f-timer i.danger {
+    background: var(--bad);
+  }
+
+  .g-stage {
+    position: relative;
+  }
+
+  .f-board {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: manipulation;
+  }
+
+  .f-frame {
+    fill: var(--tab);
+    fill-rule: evenodd;
+  }
+
+  .f-hit {
+    fill: transparent;
+    cursor: pointer;
+  }
+
+  .f-hit.full {
+    cursor: not-allowed;
+  }
+
+  .f-disc {
+    transition: transform .38s cubic-bezier(.5, 0, .85, .6);
+  }
+
+  .f-disc circle {
+    stroke: rgba(0, 0, 0, .25);
+    stroke-width: 2;
+  }
+
+  .f-disc.p1 circle {
+    fill: var(--bad);
+  }
+
+  .f-disc.p2 circle {
+    fill: var(--warn);
+  }
+
+  .f-disc.win circle {
+    stroke: var(--ink);
+    stroke-width: 5;
+    animation: f-pulse .8s infinite alternate;
+  }
+
+  .f-prev {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .f-prev.show {
+    opacity: .55;
+  }
+
+  .f-last {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 3;
+    stroke-dasharray: 5 5;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .f-last.show {
+    opacity: .8;
+  }
+
+  @keyframes f-pulse {
+    to {
+      opacity: .55;
+    }
+  }
+
+  .g-over {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    padding: 1rem;
+    border-radius: 10px;
+    background: var(--glass);
+    text-align: center;
+  }
+
+  .g-over.show {
+    display: flex;
+  }
+
+  .g-over h2 {
+    margin: 0;
+    font-size: 1.7rem;
+  }
+
+  .g-over p {
+    margin: 0 0 .7rem;
+    color: var(--muted);
+  }
+
+  .g-note {
+    margin: 0;
+    color: var(--muted);
+    font-size: .88rem;
+  }
+
+  @media (max-width: 30rem) {
+    .g-hud {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .f-mid {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+  }
+</style>
+
+<div class="g">
+  <p class="g-intro">Take turns dropping discs into the columns. The first player to line up the chosen number in a row,
+    column or diagonal wins.</p>
+
+  <div class="g-opts">
+    <div class="g-opt">Opponent
+      <div class="g-row">
+        <button class="btn btn-small" id="m-ai" type="button">Computer</button>
+        <button class="btn btn-small page-btn-outline" id="m-pvp" type="button">Second player</button>
+      </div>
+    </div>
+    <label class="g-opt">Board
+      <select id="size">
+        <option value="5x5">5 x 5</option>
+        <option value="7x6" selected>7 x 6</option>
+        <option value="8x7">8 x 7</option>
+      </select>
+    </label>
+    <label class="g-opt">Connect
+      <select id="need">
+        <option value="3">3 in a row</option>
+        <option value="4" selected>4 in a row</option>
+        <option value="5">5 in a row</option>
+      </select>
+    </label>
+    <label class="g-opt" id="lvl-wrap">Computer level
+      <select id="level">
+        <option value="random">Random</option>
+        <option value="greedy" selected>Greedy</option>
+        <option value="strategic">Strategic</option>
+      </select>
+    </label>
+    <label class="g-opt">Move timer
+      <select id="timer">
+        <option value="0">Off</option>
+        <option value="5">5 seconds</option>
+        <option value="10">10 seconds</option>
+        <option value="15" selected>15 seconds</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="g-hud">
+    <div class="f-side turn" data-p="1" id="s1"><b>Player 1</b><span id="sc1">0</span></div>
+    <div class="f-mid">
+      <div id="msg" role="status" aria-live="polite"></div>
+      <div class="f-timer" id="tbar"><i id="tfill"></i></div>
+    </div>
+    <div class="f-side" data-p="2" id="s2"><b id="n2">Computer</b><span id="sc2">0</span></div>
+  </div>
+
+  <div class="g-stage">
+    <svg class="f-board" id="board" role="group" aria-label="Game board"></svg>
+    <div class="g-over" id="over">
+      <h2 id="over-title"></h2>
+      <p id="over-text"></p>
+      <button class="btn" id="again" type="button">Play again</button>
+    </div>
+  </div>
+
+  <div class="g-row">
+    <button class="btn btn-small page-btn-outline" id="new" type="button">New game</button>
+    <button class="btn btn-small page-btn-outline" id="undo" type="button">Undo</button>
+    <button class="btn btn-small page-btn-outline" id="snd" type="button" aria-pressed="true">Sound on</button>
+  </div>
+  <p class="g-note" id="rec"></p>
+  <p class="g-note">Left and right arrows aim, Enter or Space drops, U undoes, R restarts, M mutes.</p>
+</div>
+
+<script>
+  (() => {
+    'use strict';
+
+    const NS = 'http://www.w3.org/2000/svg';
+    const CELL = 70;
+    const PAD = 14;
+    const K = { rec: 'Foursight.stats.v1', snd: 'Foursight.sound', prefs: 'foursight:prefs' };
+    const $ = (id) => document.getElementById(id);
+    const boardEl = $('board');
+
+    const load = (key, fallback) => {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    };
+    const save = (key, value) => {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { }
+    };
+
+    const sfx = (() => {
+      let ctx = null;
+      let on = !!load(K.snd, true);
+      const get = () => {
+        if (!ctx) {
+          const A = window.AudioContext || window.webkitAudioContext;
+          if (!A) return null;
+          ctx = new A();
+        }
+        if (ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      };
+      const tone = (freq, dur, o = {}) => {
+        if (!on) return;
+        const c = get();
+        if (!c) return;
+        const t = c.currentTime + (o.at || 0);
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = o.type || 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + dur);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(o.v || 0.12, t + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(gain).connect(c.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.03);
+      };
+      return {
+        get on() { return on; },
+        set(v) { on = v; save(K.snd, v); },
+        drop(p) { tone(p === 1 ? 330 : 262, 0.12, { type: 'triangle', to: p === 1 ? 175 : 140, v: 0.16 }); },
+        win() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.24, { type: 'triangle', v: 0.14, at: i * 0.1 })); },
+        lose() { [392, 329.63, 261.63].forEach((f, i) => tone(f, 0.3, { type: 'sawtooth', v: 0.08, at: i * 0.14 })); },
+        draw() { [349.23, 329.63].forEach((f, i) => tone(f, 0.28, { v: 0.1, at: i * 0.2 })); },
+        bad() { tone(150, 0.09, { type: 'square', v: 0.06 }); },
+        tick() { tone(900, 0.045, { type: 'square', v: 0.05 }); }
+      };
+    })();
+
+    const prefs = Object.assign({ mode: 'ai', size: '7x6', need: 4, level: 'greedy', timer: 15 }, load(K.prefs, {}));
+    let mode = prefs.mode;
+    let cols = 7;
+    let rows = 6;
+    let need = 4;
+    let grid = [];
+    let turn = 1;
+    let over = false;
+    let thinking = false;
+    let history = [];
+    let scores = [0, 0];
+    let aim = -1;
+    let aiTimer = 0;
+    let tickTimer = 0;
+    let deadline = 0;
+    let lastSecond = -1;
+    let discs = [];
+    let preview = null;
+    let lastRing = null;
+    let hits = [];
+
+    const svg = (tag, attrs, parent) => {
+      const n = document.createElementNS(NS, tag);
+      Object.keys(attrs).forEach((k) => n.setAttribute(k, attrs[k]));
+      if (parent) parent.appendChild(n);
+      return n;
+    };
+
+    const cx = (c) => PAD + c * CELL + CELL / 2;
+    const cy = (r) => PAD + CELL + (rows - 1 - r) * CELL + CELL / 2;
+    const topY = () => PAD + CELL / 2;
+
+    const makeGrid = () => Array.from({ length: rows }, () => Array(cols).fill(0));
+    const dropRow = (g, c) => {
+      for (let r = 0; r < rows; r++) if (!g[r][c]) return r;
+      return -1;
+    };
+    const moves = (g) => {
+      const out = [];
+      for (let c = 0; c < cols; c++) if (dropRow(g, c) >= 0) out.push(c);
+      return out;
+    };
+
+    const lineFrom = (g, r, c, p) => {
+      for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
+        const cells = [[r, c]];
+        for (const s of [1, -1]) {
+          let rr = r + dr * s;
+          let cc = c + dc * s;
+          while (rr >= 0 && rr < rows && cc >= 0 && cc < cols && g[rr][cc] === p) {
+            cells.push([rr, cc]);
+            rr += dr * s;
+            cc += dc * s;
+          }
+        }
+        if (cells.length >= need) return cells;
+      }
+      return null;
+    };
+
+    const wouldWin = (g, c, p) => {
+      const r = dropRow(g, c);
+      if (r < 0) return false;
+      g[r][c] = p;
+      const w = !!lineFrom(g, r, c, p);
+      g[r][c] = 0;
+      return w;
+    };
+
+    const order = () => {
+      const mid = (cols - 1) / 2;
+      return (list) => list.slice().sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid));
+    };
+
+    const evaluate = (g) => {
+      let score = 0;
+      const mid = Math.floor(cols / 2);
+      for (let r = 0; r < rows; r++) {
+        if (g[r][mid] === 2) score += 3;
+        else if (g[r][mid] === 1) score -= 3;
+      }
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
+            const er = r + dr * (need - 1);
+            const ec = c + dc * (need - 1);
+            if (er < 0 || er >= rows || ec < 0 || ec >= cols) continue;
+            let a = 0;
+            let h = 0;
+            for (let i = 0; i < need; i++) {
+              const v = g[r + dr * i][c + dc * i];
+              if (v === 2) a++;
+              else if (v === 1) h++;
+            }
+            if (a && h) continue;
+            if (a === need - 1) score += 100;
+            else if (a === need - 2 && need >= 4) score += 10;
+            if (h === need - 1) score -= 120;
+            else if (h === need - 2 && need >= 4) score -= 12;
+          }
+        }
+      }
+      return score;
+    };
+
+    const search = (g, depth, alpha, beta, maxing, last) => {
+      if (last && lineFrom(g, last.r, last.c, last.p)) return last.p === 2 ? 100000 + depth : -100000 - depth;
+      const list = order()(moves(g));
+      if (!list.length) return 0;
+      if (!depth) return evaluate(g);
+      let best = maxing ? -Infinity : Infinity;
+      for (const c of list) {
+        const p = maxing ? 2 : 1;
+        const r = dropRow(g, c);
+        g[r][c] = p;
+        const v = search(g, depth - 1, alpha, beta, !maxing, { r, c, p });
+        g[r][c] = 0;
+        if (maxing) {
+          best = Math.max(best, v);
+          alpha = Math.max(alpha, best);
+        } else {
+          best = Math.min(best, v);
+          beta = Math.min(beta, best);
+        }
+        if (alpha >= beta) break;
+      }
+      return best;
+    };
+
+    const pick = (list) => list[Math.floor(Math.random() * list.length)];
+
+    const aiMove = () => {
+      const list = moves(grid);
+      const level = $('level').value;
+      if (level === 'random') return pick(list);
+      for (const c of list) if (wouldWin(grid, c, 2)) return c;
+      for (const c of list) if (wouldWin(grid, c, 1)) return c;
+      const safe = list.filter((c) => {
+        const r = dropRow(grid, c);
+        if (r + 1 >= rows) return true;
+        grid[r][c] = 2;
+        const bad = wouldWin(grid, c, 1);
+        grid[r][c] = 0;
+        return !bad;
+      });
+      const pool = safe.length ? safe : list;
+      if (level === 'greedy') {
+        const mid = (cols - 1) / 2;
+        const near = pool.filter((c) => Math.abs(c - mid) <= 1);
+        return pick(near.length ? near : pool);
+      }
+      const cells = cols * rows;
+      let depth = cells <= 25 ? 8 : cells <= 42 ? 6 : 5;
+      if (need >= 5) depth = Math.max(4, depth - 1);
+      let bestScore = -Infinity;
+      let bestCol = pool[0];
+      for (const c of order()(pool)) {
+        const r = dropRow(grid, c);
+        grid[r][c] = 2;
+        const v = search(grid, depth - 1, -Infinity, Infinity, false, { r, c, p: 2 });
+        grid[r][c] = 0;
+        if (v > bestScore) {
+          bestScore = v;
+          bestCol = c;
+        }
+      }
+      return bestCol;
+    };
+
+    const build = () => {
+      const w = PAD * 2 + cols * CELL;
+      const h = PAD * 2 + (rows + 1) * CELL;
+      boardEl.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+      boardEl.replaceChildren();
+      const layer = svg('g', {}, boardEl);
+      discs = Array.from({ length: rows }, () => Array(cols).fill(null));
+      const R = CELL * 0.41;
+      const top = PAD + CELL;
+      let d = 'M ' + (PAD + 14) + ' ' + top + ' H ' + (w - PAD - 14) + ' Q ' + (w - PAD) + ' ' + top + ' ' + (w - PAD) + ' ' + (top + 14) + ' V ' + (h - PAD - 14) + ' Q ' + (w - PAD) + ' ' + (h - PAD) + ' ' + (w - PAD - 14) + ' ' + (h - PAD) + ' H ' + (PAD + 14) + ' Q ' + PAD + ' ' + (h - PAD) + ' ' + PAD + ' ' + (h - PAD - 14) + ' V ' + (top + 14) + ' Q ' + PAD + ' ' + top + ' ' + (PAD + 14) + ' ' + top + ' Z';
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          d += ' M ' + (cx(c) - R) + ' ' + cy(r) + ' a ' + R + ' ' + R + ' 0 1 0 ' + (2 * R) + ' 0 a ' + R + ' ' + R + ' 0 1 0 ' + (-2 * R) + ' 0';
+        }
+      }
+      svg('path', { d, class: 'f-frame' }, boardEl);
+      lastRing = svg('circle', { r: R + 4, class: 'f-last' }, boardEl);
+      preview = svg('g', { class: 'f-disc f-prev p1' }, boardEl);
+      preview.style.transition = 'none';
+      svg('circle', { r: R }, preview);
+      hits = [];
+      for (let c = 0; c < cols; c++) {
+        const hit = svg('rect', { x: PAD + c * CELL, y: 0, width: CELL, height: h, class: 'f-hit' }, boardEl);
+        hit.addEventListener('click', () => human(c));
+        hit.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') setAim(c); });
+        hit.addEventListener('pointerleave', () => setAim(-1));
+        hits.push(hit);
+      }
+      boardEl.layer = layer;
+    };
+
+    const addDisc = (r, c, p, animate) => {
+      const R = CELL * 0.41;
+      const g = svg('g', { class: 'f-disc p' + p }, boardEl.layer);
+      svg('circle', { r: R }, g);
+      g.style.transition = animate ? '' : 'none';
+      g.style.transform = 'translate(' + cx(c) + 'px,' + (animate ? topY() : cy(r)) + 'px)';
+      if (animate) {
+        void g.getBoundingClientRect();
+        g.style.transform = 'translate(' + cx(c) + 'px,' + cy(r) + 'px)';
+      }
+      discs[r][c] = g;
+    };
+
+    const markLast = () => {
+      const m = history[history.length - 1];
+      if (!m) return lastRing.classList.remove('show');
+      lastRing.setAttribute('cx', cx(m.c));
+      lastRing.setAttribute('cy', cy(m.r));
+      lastRing.classList.add('show');
+    };
+
+    const setAim = (c) => {
+      aim = c;
+      const ok = c >= 0 && !over && !thinking && !(mode === 'ai' && turn === 2) && dropRow(grid, c) >= 0;
+      preview.classList.remove('p1', 'p2');
+      preview.classList.add('p' + turn);
+      preview.classList.toggle('show', ok);
+      if (ok) preview.style.transform = 'translate(' + cx(c) + 'px,' + topY() + 'px)';
+      hits.forEach((h, i) => h.classList.toggle('full', dropRow(grid, i) < 0));
+    };
+
+    const say = (text) => { $('msg').textContent = text; };
+
+    const hud = () => {
+      $('sc1').textContent = scores[0];
+      $('sc2').textContent = scores[1];
+      $('n2').textContent = mode === 'ai' ? 'Computer' : 'Player 2';
+      $('s1').classList.toggle('turn', turn === 1 && !over);
+      $('s2').classList.toggle('turn', turn === 2 && !over);
+      $('undo').disabled = !history.length || thinking || (mode === 'ai' && history.length < 1);
+      if (over) return;
+      if (mode === 'ai') say(thinking ? 'Computer is thinking' : turn === 1 ? 'Your turn' : 'Computer to move');
+      else say('Player ' + turn + ' to move');
+    };
+
+    const stopTimer = () => {
+      clearInterval(tickTimer);
+      tickTimer = 0;
+      $('tbar').classList.remove('on');
+    };
+
+    const startTimer = () => {
+      stopTimer();
+      const secs = Number($('timer').value);
+      if (!secs || over || (mode === 'ai' && turn === 2)) return;
+      deadline = performance.now() + secs * 1000;
+      lastSecond = -1;
+      $('tbar').classList.add('on');
+      tickTimer = setInterval(() => {
+        const left = Math.max(0, deadline - performance.now());
+        const pct = left / (secs * 1000) * 100;
+        const fill = $('tfill');
+        fill.style.width = pct + '%';
+        fill.className = pct > 50 ? '' : pct > 25 ? 'warn' : 'danger';
+        const s = Math.ceil(left / 1000);
+        if (s <= 3 && s > 0 && s !== lastSecond) {
+          lastSecond = s;
+          sfx.tick();
+        }
+        if (left <= 0) {
+          stopTimer();
+          sfx.bad();
+          const list = moves(grid);
+          if (list.length && !over) play(pick(list));
+        }
+      }, 100);
+    };
+
+    const play = (c) => {
+      const r = dropRow(grid, c);
+      if (over || r < 0) return;
+      const p = turn;
+      grid[r][c] = p;
+      history.push({ r, c, p });
+      addDisc(r, c, p, true);
+      markLast();
+      sfx.drop(p);
+      const line = lineFrom(grid, r, c, p);
+      if (line) return finish(p, line);
+      if (!moves(grid).length) return finish(0, null);
+      turn = 3 - p;
+      thinking = false;
+      setAim(-1);
+      hud();
+      startTimer();
+      if (mode === 'ai' && turn === 2) queueAI();
+    };
+
+    const queueAI = () => {
+      thinking = true;
+      hud();
+      const level = $('level').value;
+      const wait = level === 'random' ? 350 : level === 'greedy' ? 650 : 900;
+      aiTimer = setTimeout(() => {
+        thinking = false;
+        if (over) return;
+        play(aiMove());
+      }, wait);
+    };
+
+    const human = (c) => {
+      if (over || thinking || (mode === 'ai' && turn === 2)) return;
+      if (dropRow(grid, c) < 0) return sfx.bad();
+      play(c);
+    };
+
+    const finish = (winner, line) => {
+      over = true;
+      thinking = false;
+      stopTimer();
+      setAim(-1);
+      if (line) line.forEach(([r, c]) => discs[r][c].classList.add('win'));
+      const rec = load(K.rec, { p1: 0, p2: 0, draws: 0, games: 0 });
+      rec.games++;
+      let title;
+      if (!winner) {
+        rec.draws++;
+        title = 'Draw';
+        sfx.draw();
+      } else {
+        scores[winner - 1]++;
+        if (winner === 1) rec.p1++;
+        else rec.p2++;
+        title = mode === 'ai' ? (winner === 1 ? 'You win' : 'Computer wins') : 'Player ' + winner + ' wins';
+        if (mode === 'ai' && winner === 2) sfx.lose();
+        else sfx.win();
+      }
+      save(K.rec, rec);
+      showRecord();
+      say(title);
+      hud();
+      $('over-title').textContent = title;
+      $('over-text').textContent = 'Session score ' + scores[0] + ' to ' + scores[1] + '.';
+      setTimeout(() => { if (over) $('over').classList.add('show'); }, line ? 900 : 300);
+    };
+
+    const showRecord = () => {
+      const r = load(K.rec, { p1: 0, p2: 0, draws: 0, games: 0 });
+      $('rec').textContent = 'All time: Player 1 ' + r.p1 + ', Player 2 or computer ' + r.p2 + ', draws ' + r.draws + ', games ' + r.games + '.';
+    };
+
+    const undo = () => {
+      if (!history.length || thinking) return;
+      clearTimeout(aiTimer);
+      const times = mode === 'ai' && history[history.length - 1].p === 2 ? 2 : mode === 'ai' ? 1 : 1;
+      for (let i = 0; i < times && history.length; i++) {
+        const m = history.pop();
+        grid[m.r][m.c] = 0;
+        if (discs[m.r][m.c]) discs[m.r][m.c].remove();
+        discs[m.r][m.c] = null;
+        turn = m.p;
+      }
+      if (mode === 'ai' && turn === 2) turn = 1;
+      over = false;
+      $('over').classList.remove('show');
+      boardEl.querySelectorAll('.win').forEach((n) => n.classList.remove('win'));
+      markLast();
+      hud();
+      setAim(-1);
+      startTimer();
+    };
+
+    const reset = (keepScores) => {
+      clearTimeout(aiTimer);
+      stopTimer();
+      const [c, r] = $('size').value.split('x').map(Number);
+      cols = c;
+      rows = r;
+      need = Number($('need').value);
+      grid = makeGrid();
+      history = [];
+      turn = 1;
+      over = false;
+      thinking = false;
+      if (!keepScores) scores = [0, 0];
+      $('over').classList.remove('show');
+      build();
+      markLast();
+      hud();
+      startTimer();
+    };
+
+    const setMode = (m) => {
+      mode = m;
+      prefs.mode = m;
+      save(K.prefs, prefs);
+      $('m-ai').classList.toggle('page-btn-outline', m !== 'ai');
+      $('m-pvp').classList.toggle('page-btn-outline', m !== 'pvp');
+      $('lvl-wrap').hidden = m !== 'ai';
+      reset(false);
+    };
+
+    const syncSound = () => {
+      $('snd').textContent = sfx.on ? 'Sound on' : 'Sound off';
+      $('snd').setAttribute('aria-pressed', String(sfx.on));
+    };
+
+    const remember = () => {
+      prefs.size = $('size').value;
+      prefs.need = Number($('need').value);
+      prefs.level = $('level').value;
+      prefs.timer = Number($('timer').value);
+      save(K.prefs, prefs);
+    };
+
+    $('m-ai').addEventListener('click', () => setMode('ai'));
+    $('m-pvp').addEventListener('click', () => setMode('pvp'));
+    $('size').addEventListener('change', () => { remember(); reset(false); });
+    $('need').addEventListener('change', () => { remember(); reset(false); });
+    $('level').addEventListener('change', () => { remember(); reset(false); });
+    $('timer').addEventListener('change', () => { remember(); startTimer(); });
+    $('new').addEventListener('click', () => reset(true));
+    $('again').addEventListener('click', () => reset(true));
+    $('undo').addEventListener('click', undo);
+    $('snd').addEventListener('click', () => {
+      sfx.set(!sfx.on);
+      syncSound();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = e.target.tagName;
+      if (tag === 'SELECT' || tag === 'INPUT' || tag === 'BUTTON') return;
+      const k = e.key;
+      const open = moves(grid);
+      if (k === 'ArrowLeft' || k === 'ArrowRight') {
+        e.preventDefault();
+        if (over || thinking || (mode === 'ai' && turn === 2) || !open.length) return;
+        const i = open.indexOf(aim);
+        const next = i < 0 ? open[Math.floor((open.length - 1) / 2)] : open[Math.max(0, Math.min(open.length - 1, i + (k === 'ArrowRight' ? 1 : -1)))];
+        setAim(next);
+      } else if (k === 'Enter' || k === ' ' || k === 'ArrowDown') {
+        e.preventDefault();
+        if (aim >= 0) human(aim);
+        else if (open.length) setAim(open[Math.floor((open.length - 1) / 2)]);
+      } else if (k === 'u' || k === 'U') {
+        undo();
+      } else if (k === 'r' || k === 'R') {
+        reset(true);
+      } else if (k === 'm' || k === 'M') {
+        sfx.set(!sfx.on);
+        syncSound();
+      }
+    });
+
+    $('size').value = prefs.size;
+    $('need').value = String(prefs.need);
+    $('level').value = prefs.level;
+    $('timer').value = String(prefs.timer);
+    syncSound();
+    showRecord();
+    setMode(mode);
+  })();
+</script>

@@ -1,0 +1,631 @@
+---
+layout: app
+title: "Word Siege"
+description: >
+  Guess the hidden word letter by letter before the tower crumbles. Three difficulties,
+  themed categories, hints and a saved streak.
+permalink: /tools/games/word-siege/
+precache: /tools/games/word-siege/words.json
+---
+
+<style>
+  .g {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: .9rem;
+    width: 100%;
+    max-width: 40rem;
+    margin: 0 auto;
+  }
+
+  .g-intro {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .g-opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem 1.2rem;
+    align-items: flex-end;
+  }
+
+  .g-opt {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+    font-size: .85rem;
+    color: var(--muted);
+  }
+
+  .g-opt select {
+    padding: .4rem .6rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--field);
+    color: var(--ink);
+    font: inherit;
+    font-size: .95rem;
+  }
+
+  .g-hud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: .4rem 1.6rem;
+  }
+
+  .g-stat {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+
+  .g-stat span {
+    font-size: .8rem;
+    color: var(--muted);
+  }
+
+  .g-stat b {
+    font-size: 1.25rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .g-msg {
+    flex: 1;
+    min-width: 10rem;
+    text-align: right;
+    font-weight: 600;
+  }
+
+  .g-msg.win {
+    color: var(--accent);
+  }
+
+  .g-msg.lose {
+    color: var(--bad);
+  }
+
+  .g-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    align-items: center;
+  }
+
+  .g-row .btn {
+    margin: 0;
+  }
+
+  .btn:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+  }
+
+  .g-stage {
+    position: relative;
+    display: grid;
+    justify-items: center;
+  }
+
+  .w-tower {
+    width: min(100%, 15rem);
+    height: auto;
+  }
+
+  .w-ground {
+    fill: var(--line);
+  }
+
+  .w-pole {
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+
+  .w-flag {
+    fill: var(--bad);
+    transition: transform .5s, opacity .5s;
+    transform-box: fill-box;
+    transform-origin: left center;
+  }
+
+  .w-flag.down {
+    transform: translateY(30px) rotate(20deg);
+    opacity: 0;
+  }
+
+  .w-block {
+    fill: var(--muted);
+    stroke: var(--paper);
+    stroke-width: 1.5;
+    opacity: calc(1 - var(--i) * .07);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .w-block.fall {
+    animation: w-fall .55s forwards;
+  }
+
+  .w-rubble {
+    fill: var(--muted);
+    opacity: 0;
+    transition: opacity .3s .3s;
+  }
+
+  .w-rubble.show {
+    opacity: .8;
+  }
+
+  @keyframes w-fall {
+    to {
+      transform: translateY(70px) rotate(14deg);
+      opacity: 0;
+    }
+  }
+
+  .g-over {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    padding: 1rem;
+    border-radius: 8px;
+    background: var(--glass);
+    text-align: center;
+  }
+
+  .g-over.show {
+    display: flex;
+  }
+
+  .g-over h2 {
+    margin: 0;
+    font-size: 1.7rem;
+  }
+
+  .g-over p {
+    margin: 0 0 .7rem;
+    color: var(--muted);
+  }
+
+  .w-cat {
+    align-self: center;
+    padding: .2rem .8rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--rail);
+    font-size: .88rem;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .w-word {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .4rem;
+    min-height: 3rem;
+  }
+
+  .w-slot {
+    width: 2.1rem;
+    height: 2.8rem;
+    border-bottom: 3px solid var(--ink);
+    font-size: 1.7rem;
+    font-weight: 800;
+    line-height: 2.8rem;
+    text-align: center;
+  }
+
+  .w-slot.hint {
+    color: var(--warn);
+  }
+
+  .w-slot.miss {
+    color: var(--bad);
+  }
+
+  .w-keys {
+    display: grid;
+    gap: .35rem;
+  }
+
+  .w-krow {
+    display: flex;
+    justify-content: center;
+    gap: .3rem;
+  }
+
+  .w-key {
+    flex: 1 1 0;
+    max-width: 2.9rem;
+    min-width: 0;
+    height: 3rem;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--rail);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .w-key:hover:not(:disabled) {
+    border-color: var(--accent);
+  }
+
+  .w-key.correct {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: transparent;
+  }
+
+  .w-key.wrong {
+    background: var(--line);
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+
+  .w-key.hint {
+    background: var(--warn);
+    color: var(--on-warn);
+    border-color: transparent;
+  }
+
+  .w-key:disabled {
+    cursor: default;
+  }
+
+  .g-note {
+    margin: 0;
+    color: var(--muted);
+    font-size: .88rem;
+  }
+</style>
+
+<div class="g">
+  <p class="g-intro">Guess the word one letter at a time. Every wrong letter knocks a block off the tower. Lose all
+    eight and the tower falls.</p>
+
+  <div class="g-opts">
+    <label class="g-opt">Difficulty
+      <select id="diff">
+        <option value="easy">Easy</option>
+        <option value="medium" selected>Medium</option>
+        <option value="hard">Hard</option>
+      </select>
+    </label>
+    <label class="g-opt">Category
+      <select id="cat"></select>
+    </label>
+  </div>
+
+  <div class="g-hud">
+    <div class="g-stat"><span>Score</span><b id="score">0</b></div>
+    <div class="g-stat"><span>Streak</span><b id="streak">0</b></div>
+    <div class="g-stat"><span>Best streak</span><b id="best">0</b></div>
+    <div class="g-msg" id="msg" role="status" aria-live="polite">Guess the word</div>
+  </div>
+
+  <div class="g-stage">
+    <svg class="w-tower" id="tower" viewBox="0 0 200 260" role="img" aria-label="Tower">
+      <rect class="w-ground" x="15" y="242" width="170" height="12" rx="3"></rect>
+      <line class="w-pole" x1="100" y1="14" x2="100" y2="45"></line>
+      <polygon class="w-flag" id="flag" points="100,14 132,23 100,32"></polygon>
+      <g id="blocks"></g>
+      <g id="rubble"></g>
+    </svg>
+    <div class="g-over" id="over">
+      <h2 id="over-title"></h2>
+      <p id="over-text"></p>
+      <button class="btn" id="again" type="button">Next word</button>
+    </div>
+  </div>
+
+  <div class="w-cat" id="badge"></div>
+  <div class="w-word" id="word" aria-live="polite"></div>
+  <div class="w-keys" id="keys"></div>
+
+  <div class="g-row">
+    <button class="btn btn-small page-btn-outline" id="new" type="button">New word</button>
+    <button class="btn btn-small page-btn-outline" id="hint" type="button">Hint</button>
+  </div>
+  <p class="g-note">Type on your keyboard or tap the letters. A hint reveals one letter but costs a block. Points are
+    the difficulty bonus plus the blocks you have left.</p>
+</div>
+
+<script>
+  (() => {
+    'use strict';
+
+    const MAX_WRONG = 8;
+    const ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+    const K = { score: 'wordSiegeScore', streak: 'wordSiegeStreak', best: 'wordsiege:best', prefs: 'wordsiege:prefs' };
+    const BONUS = { easy: 5, medium: 10, hard: 15 };
+
+    const WORDS = {
+      easy: {
+        Animals: ['cat', 'dog', 'fish', 'bird', 'frog', 'bear', 'lion', 'duck', 'goat', 'wolf', 'deer', 'crab'],
+        Food: ['apple', 'bread', 'cake', 'milk', 'rice', 'egg', 'corn', 'pear', 'soup', 'pie', 'ham', 'jam'],
+        Nature: ['sun', 'tree', 'rain', 'wind', 'leaf', 'moon', 'star', 'sea', 'hill', 'rock', 'sand', 'snow'],
+        Objects: ['book', 'chair', 'lamp', 'door', 'key', 'hat', 'cup', 'pen', 'box', 'bed', 'ball', 'boat'],
+        Colours: ['red', 'blue', 'green', 'pink', 'gold', 'grey', 'black', 'white', 'brown', 'teal'],
+        'New Zealand': ['kiwi', 'weka', 'kea', 'tui', 'fern', 'paua', 'haka', 'kauri', 'sheep', 'beach', 'lamb', 'pukeko']
+      },
+      medium: {
+        Animals: ['elephant', 'giraffe', 'penguin', 'dolphin', 'rabbit', 'turtle', 'monkey', 'leopard', 'hamster', 'sparrow', 'octopus', 'panther'],
+        Food: ['spaghetti', 'chocolate', 'pancake', 'sandwich', 'broccoli', 'avocado', 'cinnamon', 'oatmeal', 'pretzel', 'yogurt', 'mustard', 'biscuit'],
+        Nature: ['mountain', 'volcano', 'glacier', 'forest', 'meadow', 'canyon', 'island', 'desert', 'river', 'thunder', 'breeze', 'blossom'],
+        Objects: ['umbrella', 'lantern', 'compass', 'blanket', 'cushion', 'stapler', 'backpack', 'notebook', 'calendar', 'telescope', 'magnet', 'helmet'],
+        Science: ['gravity', 'oxygen', 'molecule', 'electron', 'friction', 'spectrum', 'energy', 'voltage', 'circuit', 'crystal', 'orbital', 'nucleus'],
+        'New Zealand': ['pavlova', 'tuatara', 'kakapo', 'rotorua', 'dunedin', 'auckland', 'taranaki', 'coromandel', 'whanganui', 'napier', 'nelson', 'kumara']
+      },
+      hard: {
+        Animals: ['chameleon', 'platypus', 'salamander', 'orangutan', 'crocodile', 'porcupine', 'wolverine', 'armadillo', 'jellyfish', 'woodpecker', 'chinchilla', 'hippopotamus'],
+        Food: ['guacamole', 'ratatouille', 'bruschetta', 'carbonara', 'quesadilla', 'ciabatta', 'brioche', 'tzatziki', 'crostini', 'prosciutto', 'marshmallow', 'vinaigrette'],
+        Nature: ['archipelago', 'escarpment', 'watershed', 'permafrost', 'estuary', 'monsoon', 'stalactite', 'tributary', 'caldera', 'savanna', 'moraine', 'fjord'],
+        Science: ['photosynthesis', 'chromosome', 'thermodynamics', 'equilibrium', 'mitochondria', 'supernova', 'tectonic', 'osmosis', 'catalyst', 'refraction', 'quantum', 'entropy'],
+        Objects: ['kaleidoscope', 'metronome', 'sundial', 'astrolabe', 'harmonica', 'accordion', 'typewriter', 'chandelier', 'hourglass', 'trampoline', 'binoculars', 'gramophone'],
+        'New Zealand': ['pohutukawa', 'christchurch', 'queenstown', 'marlborough', 'fiordland', 'canterbury', 'whakatane', 'tauranga', 'waitangi', 'hokitika', 'kaikoura', 'akaroa']
+      }
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const NS = 'http://www.w3.org/2000/svg';
+
+    const num = (key) => {
+      try { return Number(localStorage.getItem(key)) || 0; } catch (e) { return 0; }
+    };
+    const put = (key, value) => {
+      try { localStorage.setItem(key, String(value)); } catch (e) { }
+    };
+    const loadPrefs = () => {
+      try { return JSON.parse(localStorage.getItem(K.prefs)) || {}; } catch (e) { return {}; }
+    };
+
+    let score = num(K.score);
+    let streak = num(K.streak);
+    let best = Math.max(num(K.best), streak);
+    let word = '';
+    let guessed = new Set();
+    let hinted = new Set();
+    let wrong = 0;
+    let active = false;
+    let hintUsed = false;
+    let seen = new Set();
+
+    const keyEls = {};
+
+    const stats = () => {
+      $('score').textContent = score;
+      $('streak').textContent = streak;
+      $('best').textContent = best;
+    };
+
+    const say = (text, cls) => {
+      $('msg').textContent = text;
+      $('msg').className = 'g-msg' + (cls ? ' ' + cls : '');
+    };
+
+    const fillCategories = () => {
+      const sel = $('cat');
+      const prev = sel.value;
+      const cats = Object.keys(WORDS[$('diff').value]);
+      sel.replaceChildren();
+      ['Random'].concat(cats).forEach((c) => {
+        const o = document.createElement('option');
+        o.value = c === 'Random' ? 'random' : c;
+        o.textContent = c;
+        sel.appendChild(o);
+      });
+      sel.value = cats.includes(prev) ? prev : 'random';
+    };
+
+    const pickWord = () => {
+      const pool = WORDS[$('diff').value];
+      let cat = $('cat').value;
+      if (cat === 'random' || !pool[cat]) {
+        const keys = Object.keys(pool);
+        cat = keys[Math.floor(Math.random() * keys.length)];
+      }
+      let list = pool[cat].filter((w) => !seen.has($('diff').value + ':' + w));
+      if (!list.length) {
+        pool[cat].forEach((w) => seen.delete($('diff').value + ':' + w));
+        list = pool[cat];
+      }
+      const w = list[Math.floor(Math.random() * list.length)];
+      seen.add($('diff').value + ':' + w);
+      return { w, cat };
+    };
+
+    const svg = (tag, attrs, parent) => {
+      const n = document.createElementNS(NS, tag);
+      Object.keys(attrs).forEach((k) => n.setAttribute(k, attrs[k]));
+      parent.appendChild(n);
+      return n;
+    };
+
+    const buildTower = () => {
+      $('blocks').replaceChildren();
+      $('rubble').replaceChildren();
+      $('flag').classList.remove('down');
+      const h = 22;
+      const top = 48;
+      for (let i = 0; i < MAX_WRONG; i++) {
+        const t = i / (MAX_WRONG - 1);
+        const w = 66 + (150 - 66) * t;
+        const b = svg('rect', { class: 'w-block', x: 100 - w / 2, y: top + (MAX_WRONG - 1 - i) * h, width: w, height: h - 2, rx: 2 }, $('blocks'));
+        b.style.setProperty('--i', i);
+        b.dataset.i = i;
+        const r = svg('rect', { class: 'w-rubble', x: 20 + i * 18, y: 228 + (i % 2) * 6, width: 16, height: 10, rx: 2 }, $('rubble'));
+        r.dataset.i = i;
+      }
+    };
+
+    const crumble = () => {
+      const i = wrong - 1;
+      const b = $('blocks').querySelector('[data-i="' + i + '"]');
+      const r = $('rubble').querySelector('[data-i="' + i + '"]');
+      if (b) b.classList.add('fall');
+      if (r) r.classList.add('show');
+      if (wrong >= MAX_WRONG) $('flag').classList.add('down');
+    };
+
+    const buildKeys = () => {
+      const root = $('keys');
+      root.replaceChildren();
+      ROWS.forEach((row) => {
+        const line = document.createElement('div');
+        line.className = 'w-krow';
+        [...row].forEach((ch) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'w-key';
+          b.textContent = ch.toUpperCase();
+          b.addEventListener('mousedown', (e) => e.preventDefault());
+          b.addEventListener('click', () => guess(ch));
+          line.appendChild(b);
+          keyEls[ch] = b;
+        });
+        root.appendChild(line);
+      });
+    };
+
+    const showWord = () => {
+      const root = $('word');
+      root.replaceChildren();
+      [...word].forEach((ch) => {
+        const s = document.createElement('span');
+        s.className = 'w-slot';
+        if (guessed.has(ch)) {
+          s.textContent = ch.toUpperCase();
+          if (hinted.has(ch)) s.classList.add('hint');
+        } else if (!active) {
+          s.textContent = ch.toUpperCase();
+          s.classList.add('miss');
+        }
+        root.appendChild(s);
+      });
+      $('hint').disabled = !active || hintUsed || wrong >= MAX_WRONG - 1;
+    };
+
+    const over = (title, text) => {
+      $('over-title').textContent = title;
+      $('over-text').textContent = text;
+      $('over').classList.add('show');
+    };
+
+    const solved = () => [...word].every((ch) => guessed.has(ch));
+
+    const win = () => {
+      active = false;
+      const pts = BONUS[$('diff').value] + (MAX_WRONG - wrong);
+      score += pts;
+      streak++;
+      best = Math.max(best, streak);
+      put(K.score, score);
+      put(K.streak, streak);
+      put(K.best, best);
+      stats();
+      say('Word guessed. Plus ' + pts + ' points.', 'win');
+      showWord();
+      over('Tower held', 'The word was ' + word.toUpperCase() + '.');
+    };
+
+    const lose = () => {
+      active = false;
+      streak = 0;
+      put(K.streak, 0);
+      stats();
+      say('The tower has fallen.', 'lose');
+      showWord();
+      over('Tower fell', 'The word was ' + word.toUpperCase() + '.');
+    };
+
+    function guess(ch) {
+      if (!active || guessed.has(ch)) return;
+      guessed.add(ch);
+      const key = keyEls[ch];
+      key.disabled = true;
+      if (word.includes(ch)) {
+        key.classList.add('correct');
+        showWord();
+        if (solved()) win();
+      } else {
+        key.classList.add('wrong');
+        wrong++;
+        crumble();
+        showWord();
+        say(MAX_WRONG - wrong + ' block' + (MAX_WRONG - wrong === 1 ? '' : 's') + ' left');
+        if (wrong >= MAX_WRONG) lose();
+      }
+    }
+
+    const hint = () => {
+      if (!active || hintUsed || wrong >= MAX_WRONG - 1) return;
+      const options = [...new Set([...word].filter((ch) => !guessed.has(ch)))];
+      if (!options.length) return;
+      const ch = options[Math.floor(Math.random() * options.length)];
+      hintUsed = true;
+      hinted.add(ch);
+      guessed.add(ch);
+      keyEls[ch].disabled = true;
+      keyEls[ch].classList.add('hint');
+      wrong++;
+      crumble();
+      say('Hint used. That cost a block.');
+      showWord();
+      if (solved()) win();
+    };
+
+    const start = () => {
+      $('over').classList.remove('show');
+      const p = pickWord();
+      word = p.w;
+      guessed = new Set();
+      hinted = new Set();
+      wrong = 0;
+      hintUsed = false;
+      active = true;
+      $('badge').textContent = p.cat;
+      say('Guess the word');
+      buildTower();
+      buildKeys();
+      showWord();
+    };
+
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = e.target.tagName;
+      if (tag === 'SELECT' || tag === 'INPUT') return;
+      if (/^[a-zA-Z]$/.test(e.key)) guess(e.key.toLowerCase());
+      else if (e.key === 'Enter' && !active && tag !== 'BUTTON') start();
+    });
+
+    $('diff').addEventListener('change', () => {
+      fillCategories();
+      put(K.prefs, JSON.stringify({ diff: $('diff').value, cat: $('cat').value }));
+      start();
+    });
+    $('cat').addEventListener('change', () => {
+      put(K.prefs, JSON.stringify({ diff: $('diff').value, cat: $('cat').value }));
+      start();
+    });
+    $('new').addEventListener('click', start);
+    $('again').addEventListener('click', start);
+    $('hint').addEventListener('click', hint);
+
+    const prefs = loadPrefs();
+    if (prefs.diff && WORDS[prefs.diff]) $('diff').value = prefs.diff;
+    fillCategories();
+    if (prefs.cat && [...$('cat').options].some((o) => o.value === prefs.cat)) $('cat').value = prefs.cat;
+    stats();
+    start();
+  })();
+</script>

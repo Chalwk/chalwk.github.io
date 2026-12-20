@@ -1,0 +1,897 @@
+---
+layout: app
+title: "Blunder"
+description: >
+  Guess the five-letter word in six tries. A new daily word, unlimited practice,
+  hard mode and saved stats.
+permalink: /tools/games/blunder/
+---
+
+<style>
+  .g {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: .9rem;
+    width: 100%;
+    max-width: 34rem;
+    margin: 0 auto;
+  }
+
+  .g-intro {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .g-opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1.2rem;
+    align-items: center;
+  }
+
+  .g-opt {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    font-size: .92rem;
+  }
+
+  .g-opt select {
+    padding: .35rem .55rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--field);
+    color: var(--ink);
+    font: inherit;
+  }
+
+  .g-opt input:disabled+span {
+    color: var(--muted);
+  }
+
+  .g-hud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: .4rem 1.6rem;
+  }
+
+  .g-stat {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+
+  .g-stat span {
+    font-size: .8rem;
+    color: var(--muted);
+  }
+
+  .g-stat b {
+    font-size: 1.25rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .g-msg {
+    flex: 1;
+    min-width: 9rem;
+    font-weight: 600;
+    text-align: right;
+    min-height: 1.5em;
+  }
+
+  .g-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+  }
+
+  .g-row .btn {
+    margin: 0;
+  }
+
+  .btn:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+  }
+
+  .g-stage {
+    position: relative;
+  }
+
+  .g-over {
+    position: absolute;
+    inset: -.4rem;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    padding: 1rem;
+    border-radius: 10px;
+    background: var(--glass);
+    text-align: center;
+  }
+
+  .g-over.show {
+    display: flex;
+  }
+
+  .g-over h2 {
+    margin: 0;
+    font-size: 1.6rem;
+  }
+
+  .g-over p {
+    margin: 0 0 .6rem;
+    color: var(--muted);
+  }
+
+  .b-grid {
+    display: grid;
+    gap: .35rem;
+    width: min(100%, 20rem);
+    margin: 0 auto;
+  }
+
+  .b-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: .35rem;
+  }
+
+  .b-tile {
+    --bg: var(--field);
+    --fg: var(--ink);
+    position: relative;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border: 2px solid var(--line);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--fg);
+    font-size: clamp(1.4rem, 7vw, 2rem);
+    font-weight: 800;
+    text-transform: uppercase;
+    user-select: none;
+    cursor: pointer;
+  }
+
+  .b-tile[data-s="filled"] {
+    border-color: var(--ink);
+  }
+
+  .b-tile.cursor {
+    outline: 3px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .b-tile[data-s="correct"] {
+    --bg: var(--accent);
+    --fg: var(--on-accent);
+    border-color: transparent;
+  }
+
+  .b-tile[data-s="present"] {
+    --bg: var(--warn);
+    --fg: var(--on-warn);
+    border-color: transparent;
+  }
+
+  .b-tile[data-s="absent"] {
+    --bg: var(--muted);
+    --fg: var(--paper);
+    border-color: transparent;
+  }
+
+  .b-grid.marks .b-tile[data-s="correct"]::after,
+  .b-grid.marks .b-tile[data-s="present"]::after {
+    position: absolute;
+    top: .1rem;
+    right: .3rem;
+    font-size: .8rem;
+  }
+
+  .b-grid.marks .b-tile[data-s="correct"]::after {
+    content: "=";
+  }
+
+  .b-grid.marks .b-tile[data-s="present"]::after {
+    content: "+";
+  }
+
+  .b-tile.reveal {
+    animation: b-flip .5s both;
+    animation-delay: calc(var(--i) * .18s);
+  }
+
+  .b-tile.pop {
+    animation: b-pop .12s;
+  }
+
+  .b-row.shake {
+    animation: b-shake .4s;
+  }
+
+  @keyframes b-flip {
+    0% {
+      transform: rotateX(0);
+      background: var(--field);
+      color: var(--ink);
+      border-color: var(--ink);
+    }
+
+    49% {
+      transform: rotateX(90deg);
+      background: var(--field);
+      color: var(--ink);
+      border-color: var(--ink);
+    }
+
+    51% {
+      transform: rotateX(90deg);
+      background: var(--bg);
+      color: var(--fg);
+    }
+
+    100% {
+      transform: rotateX(0);
+      background: var(--bg);
+      color: var(--fg);
+    }
+  }
+
+  @keyframes b-pop {
+    50% {
+      transform: scale(1.08);
+    }
+  }
+
+  @keyframes b-shake {
+
+    20%,
+    60% {
+      transform: translateX(-6px);
+    }
+
+    40%,
+    80% {
+      transform: translateX(6px);
+    }
+  }
+
+  .b-keys {
+    display: grid;
+    gap: .35rem;
+  }
+
+  .b-krow {
+    display: flex;
+    justify-content: center;
+    gap: .3rem;
+  }
+
+  .b-key {
+    flex: 1 1 0;
+    max-width: 2.9rem;
+    min-width: 0;
+    height: 3.1rem;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--rail);
+    color: var(--ink);
+    font: inherit;
+    font-size: .95rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .b-key.wide {
+    flex: 1.6 1 0;
+    max-width: 4.6rem;
+    font-size: .8rem;
+  }
+
+  .b-key:hover {
+    border-color: var(--accent);
+  }
+
+  .b-key[data-s="correct"] {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: transparent;
+  }
+
+  .b-key[data-s="present"] {
+    background: var(--warn);
+    color: var(--on-warn);
+    border-color: transparent;
+  }
+
+  .b-key[data-s="absent"] {
+    background: var(--line);
+    color: var(--muted);
+  }
+
+  .g-dlg {
+    width: calc(100% - 2rem);
+    max-width: 26rem;
+    padding: 1.2rem 1.3rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .g-dlg::backdrop {
+    background: rgba(0, 0, 0, .55);
+  }
+
+  .g-dlg h2 {
+    margin: 0 0 .7rem;
+    font-size: 1.25rem;
+  }
+
+  .g-dlg p,
+  .g-dlg li {
+    line-height: 1.5;
+  }
+
+  .g-dlg ul {
+    padding-left: 1.2rem;
+  }
+
+  .g-dlg form {
+    margin: 1rem 0 0;
+    text-align: right;
+  }
+
+  .s-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: .5rem;
+    text-align: center;
+    margin-bottom: 1rem;
+  }
+
+  .s-grid b {
+    display: block;
+    font-size: 1.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .s-grid span {
+    font-size: .78rem;
+    color: var(--muted);
+  }
+
+  .s-dist {
+    display: grid;
+    grid-template-columns: 1rem 1fr;
+    gap: .3rem .5rem;
+    align-items: center;
+  }
+
+  .s-bar {
+    min-width: 1.6rem;
+    padding: .05rem .4rem;
+    border-radius: 3px;
+    background: var(--muted);
+    color: var(--paper);
+    font-size: .85rem;
+    font-weight: 700;
+    text-align: right;
+    box-sizing: border-box;
+  }
+
+  .s-bar.hit {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+</style>
+
+<div class="g">
+  <p class="g-intro">Find the hidden five-letter word. Each guess shows which letters are right, misplaced or missing.
+  </p>
+
+  <div class="g-opts">
+    <label class="g-opt">Game
+      <select id="mode">
+        <option value="daily">Daily word</option>
+        <option value="practice">Practice</option>
+      </select>
+    </label>
+    <label class="g-opt"><input type="checkbox" id="hard"><span>Hard mode</span></label>
+    <label class="g-opt"><input type="checkbox" id="marks"><span>Letter markers</span></label>
+  </div>
+
+  <div class="g-hud">
+    <div class="g-stat"><span>Guesses</span><b id="count">0 / 6</b></div>
+    <div class="g-stat"><span>Streak</span><b id="streak">0</b></div>
+    <div class="g-msg" id="msg" role="status" aria-live="polite"></div>
+  </div>
+
+  <div class="g-stage">
+    <div class="b-grid" id="grid"></div>
+    <div class="g-over" id="over">
+      <h2 id="over-title"></h2>
+      <p id="over-text"></p>
+      <div class="g-row">
+        <button class="btn btn-small" id="share" type="button">Share result</button>
+        <button class="btn btn-small page-btn-outline" id="again" type="button">Practice word</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="b-keys" id="keys"></div>
+
+  <div class="g-row">
+    <button class="btn btn-small page-btn-outline" id="new" type="button">New practice word</button>
+    <button class="btn btn-small page-btn-outline" id="stats" type="button">Stats</button>
+    <button class="btn btn-small page-btn-outline" id="help" type="button">How to play</button>
+  </div>
+</div>
+
+<dialog class="g-dlg" id="dlg">
+  <div id="dlg-body"></div>
+  <form method="dialog"><button class="btn btn-small">Close</button></form>
+</dialog>
+
+<script>
+  (() => {
+    'use strict';
+
+    const ANSWERS = 'about above abuse actor acute adapt added admit adopt adore adult after again agent aging agony agree ahead aired aisle alarm album alert alien align alike alive alley allow alloy alone along alpha altar alter amber amino among ample angel anger angle angry ankle apart apple apply arena argue arise armed arose array arrow aside asset attic audio audit avoid await awake award aware awful bacon badge badly baked baker baron based basic basin batch baton beach beard beast begin begun being belle belly below bench berry binge bingo birth black blade blame blank blast blaze bleed blend bless blind blink bliss block blood bloom blown blunt board boost booth bored borne bound brace brain brake brand brass brave bravo bread break breed brick bride brief bring broad brock broke brook brown brush build built bully bunch bunny burnt burst buyer cabin cable cache camel canal candy canon cargo carol carry caste catch cause cease cedar chain chair chalk champ chant charm chart chase cheap cheat check cheek cheer chess chest chick chief child chili chill choir choke chord chose chuck chunk civic civil claim clark clash class clean clear clerk click cliff climb clock clone close cloth cloud clown coach coast cocoa colon combo comet comfy comic condo coral couch cough could count court cover crack craft crane crank crash crawl crazy cream creed creek creep crest cried crime crisp cross crowd crown crude cruel crush crust cubic curly curry curse curve cycle daily dairy daisy dance dated dealt death debit debut decay decor delay delta demon dense depot depth devil diary digit dirty ditch dodge doing donor doubt dough dozen draft drain drake drama drank drawn dread dream dress dried drift drill drink drive drone drove drown drunk dummy dusty dwarf dying eager eagle early earth eaten eight elbow elder elect elite empty ended enemy enjoy enter entry equal erase error essay event every exact excel exile exist extra faced faded faint fairy faith false fancy fatal fatty fault feast fence ferry fetch fever field fifth fifty fight final fined fired first fixed flame flank flare flash fleet flesh flick flint float flock flood floor flora flour flown fluid flush focal force forge forth forty forum found frame frank fraud freak freed fresh fried front frost fruit fully funky funny fuzzy gamma gauge genre ghost giant given glass globe glory glove going goose grace grade grain grand grant grape graph grasp grass grave great greed green greet grief grill grind groom gross group grove grown guard guess guest guide guild guilt habit hairy handy happy hardy harry harsh hatch haven heart heath heavy hedge hello hence hired hobby holly honey hoped horse hotel house human hurry ideal idiot image imply index inner input irony issue ivory jelly jewel joint joker judge juice juicy karma kitty knife knock known label laden lance large laser later laugh layer learn lease least leave legal lemon level lever light limit lined linen liner lived liver lobby local lodge logic loose loser loved lover lower loyal lucky lunar lunch lying lyric macro magic major maker manly manor maple march marry marsh mason match maybe mayor meant medal media mercy merge merit merry messy metal meter micro midst might minor mixed model moist money month moody moose moral motel motor motto mound mount mouse mouth moved movie muddy music naive naked named nasty naval nerve never newly niche niece night ninth noble noise noisy north notch noted novel nurse occur ocean offer often older olive omega onion onset opera optic orbit order organ other ought ounce outer owing owned owner oxide paint panda panel panic paper party pasta paste patch pause paved peace peach pearl pedal pence penny petty phase phone photo piano piece pilot pinch piper pitch pizza place plain plane plant plate plaza plead point poker polar porch pound power prank press price pride prime print prior prize probe prone proof prose prove proxy pulse punch pupil puppy purse queen query quest queue quick quiet quite quote rabbi radar radio rainy raise rally ranch range rapid rated ratio raven razor reach react ready realm rebel refer reign relax relay renew repay reply reset resin rider ridge rifle right rigid risen risky rival river roast robin robot rocky rogue rouge rough round route rover royal ruler rural rusty sadly saint salad salon salty sandy sauce saved scale scare scarf scary scene scent scoop scope score scout scrap screw scrub seize sense serum serve setup seven sewer shade shady shaft shake shale shall shame shape share shark sharp shave sheep sheer sheet shelf shell shift shine shiny shirt shock shook shoot shore short shout shove shown sided siege sight silly since sixth sixty sized skate skill skirt skull slack slash slate slave sleep slept slice slick slide slope smack small smart smash smell smile smoke snack snail snake sneak sober solar solid solve sonic sorry sound south space spare spark speak spear speed spell spend spent spice spicy spike spill spine spite split spoil spoke spoon sport spray squad stack staff stage stain stake stall stamp stand stare stark start state steak steal steam steel steep steer stein stern stick stiff still sting stint stock stoke stole stone stood store storm story stove strap straw stray strip stuck study stuff stunt style sugar suite sunny super surge swamp swear sweat sweep sweet swell swept swift swing sword sworn syrup table taken tally taste tasty teach teeth tempo tense tenth thank theft their theme there these thick thief thigh thing think third those three threw throw thumb tidal tiger tight timed timer tired title toast today token tooth topic torch total touch tough towel tower toxic trace track tract trade trail train trait trash treat trend trial tribe trick tried troll troop trout truck truly trump trunk trust truth tuned turbo tutor tweet twice twist tying ultra uncle under union unite unity until upper upset urban usage usual utter vague valid value valve vault venue verge verse video villa vinyl visit vista vital vivid vocal vodka vogue voice voter wagon waist waste watch water weary wedge weigh weird whale wheat wheel where which while white whole whose widow width wired witch woman woody world worry worse worst worth would wound wrath wreck wrist write wrong wrote yacht yeast yield young youth'.split(' ');
+    const EXTRA = 'aback abbey abbot abhor abide abode abort abuzz abyss acorn acrid actin adage adder adept adieu admin adobe adorn aegis aerie affix afire afoot afore afoul agama agape agate agger aggro agile aglow agora ahura aider aimer alamo aleph algae algal alias alibi aliso alkyl allan allay allot allyl aloft aloof aloud altho alvar amala amani amaze ambit ambos amend amide amine amiss amity amman amour amply amuck amuse anent angst anima anime anion anise annex annoy annul anode ansar antic anvil aorta apace aphid aping apnea apron aptly arbor arche archy ardor areal arent arete argon argot ariel arles armor aroma arson artha artsy asana ascii ascot ashen ashes ashur asker asoka aspen aspic assay aster atlas atlee atman atmos atoll atone atria attar aught augur aural auric aurum auxin avail avast avert avian awash awoke axial axiom axion azide azure babby badan bafta bagel baggy bairn bajan baler balmy baloo balsa banal banca banco banda bande bando banga banjo banky banns barge barmy barry basal bases basil basis baste bated bathe batik bayou beano beaut beaux bebop beech beefy befit begat beget beige beira belie benjy benny benzo berat beret berth beset betel betis betty bezel bidet bight bigot bilge bilic billy biome biota biped bipod birch birdy bison biter bitty bizet blair blake blanc bland blart bleak bleat bleep blest blimp blitz bloat bloop bluer blues bluey bluff blurb blurt blush boast bobby bocce bodhi bogey boggy bogus boned bonus boots booty booze boozy borax boric bosch bosom boson bossy botch bothy bowed bowel bower bowie bowls boxed boxer braid brawl brent brett breve bribe brill brine brink briny brisk broil bronc brood broom broth brunt brute bubby bucky buddy budge buffy buggy bugle bulge bulky bumpy bundy bunty burke burro bursa butch butte butty butyl buxom buzzy bylaw byway cabal cabby caber cabot cacao cacti cadet cadre caged caird cairn cajun cakey calli calor calve calyx cameo canna canoe caped capes capon cappy carat carer caret carob carom carte carve cased casse cater catty cauda cavil cello cento cerci chaff chaka chang chaos chaps charr chasm cheep chela cheng chert chevy chewy chico chide chile chime chimp china chine ching chink chino chips chiro chirp chive chola chomp chore chowk chump churn chute cider cigar cilia cinch circa cisco civet clamp clang clank clasp clave cleat cleft clime cling clint clips clive cloak clout clove clump clung clunk cobby cobra cocky codex codon colic colin color comal comes comma cones conga conic conte conus cooky cooly copra copse cored corgi corky cornu corny corps costa coupe covet cowed coyly crake cramp craps crate crave craze creak creat crepe crept crimp crock croft crony crook crore croup crypt cubby culpa cumin cuppa curvy cushy cutch cutie cynic cyrus daddy daffy dalle dandy darby darts dater datum dazed decal decoy decry defer degas deign deism deity delft delve demos denim derby derma derry dessa deter detox deuce dhoti dicky dicta diddy didnt didst diene dilli dimer dimly dinar diner dingo dingy dinky diode dirge ditto diver divot divvy dixie dixit dizzy dobby dodgy doest doggo doggy dogma doily dolly dolor donee donna dopey dorje dorky doted dover dowel dowie dowry dozed drang drawl dregs drier droit droll drona drool droop druid dryad dryly ducal duchy ducky dumpy dunce dunne dunno dunst duper dutch duvet dwell dwelt eared eased easel eater ebony ecole edema edged edger edict edify eerie egret eider eject eking elegy elfin elope elude elves embed ember emcee emery emmet emote enact enema ennui enrol ensue envoy epoch equip erect ergot erika erode erupt ester ethel ether ethic ethos etude evade evict evoke exalt exert expel extol exude eying eyrie fable facet faery faker fakir fanon farce fated fatwa faust favor faxed fecal feces feign feint felon femur feral ferme fetal fetid fetus fiber fiend fiery filch filet filly filmy filth finch finer finis finny firth fishy fitch fiver fives fixer fizzy flail flair flake flaky flask flier fling flirt floss flout fluff fluke flume flung flunk fluor flute flyer foamy focus foggy foist folie folio folky folly footy foray forgo forme forte fount fovea foyer frail franc friar frill frizz frond frosh froth frown froze fudge fugue funds fungi furor furry furze fused fussy gabby gable gaffe gaily gains gammy gamut gapes garth gassy gated gator gauzy gawky gazer gecko geese gemma genie genii genus geode gesso geste getup ghoul giddy girly girth giver glace gland glans glare glaze gleam glean glebe glial glide glint gloat gloom gloss glued glyph gnash gnome godly golem goner gonna gonne goods goody goofy goran gorge gorse goyim graft grail grama grate gravy graze griff grift grime grimy gripe grits groan groin grope growl grubs gruel gruff grump grunt guano guava guise gulch gules gully gumbo gumby gummy gunny gushy gusto gusty gutsy gypsy gyrus hacky hadji hafiz hagia halal halve hammy hamsa hanif hanky hanna hansa hanse harem hasan hasta haste hasty hater haunt havoc hazel heaps heave hefty helio helix helly henna henny henry heron hertz hewer hider hield hiker hilly hinge hippo hippy hirer hitch hiver hives hoard hoary hocus hogan hoist hokey hokum homer homey honda hondo honor hooch hoofs hooky hoppy horde horny hosed hotch hotly hound hovel hover howdy hubba hubby huffy humic humid humor humph humus hunch hunks hunky hurly huron hurst husky hutch hydro hyena hynde hyoid hyper icing idiom igloo ileum iliac ilium imago imbue impel inane inbox incur indic inept inert infer infra ingot inlaw inlay inlet insee inset inter inure ionic irate irene irian islay islet issei itchy jaded jambo jammy japan jaunt jawed jazzy jeans jemmy jenna jenny jerky jerry jetty jiffy jiggy jihad jimmy jingo jinja jirga jocko joist jolly josie joule jours joust julep julio jumbo jumpy junta juror kafir kanga kappa kaput kashi katha kauri kayak kazoo kebab kefir keita kelly kerry keyed khadi khair khaki killy kinky kiosk kissy kitab knack knave knead kneed kneel knelt koala kodak koine kraal kraft krona kudos kudzu labia labor laced lacto ladle lager laird lamba lamin lanky lapel lapse larry larva latch latex latte laura leach leafy leaky leant leapt leash ledge leech leery lefty leggy legit lemur leper levin lewis liang libel liber licit liege lieve ligne liken lilac liman limbo limey linga lingo links linky lipid liter lithe litho liven livid livre llama loads loamy loath lobed locum locus loess lofty login logos lohan lolly longa longs loony loopy loral lordy lorry lotto lotus louse lousy lowly lucid lucre lumen lumpy lunge lungi lupus lurch lurid lymph lynch lysis lyssa lytic macan macao macaw madam madly mafic magma magus mains maint maize malar malic malik malty mamba mambo mamma mammy maned manga mange mango mangy mania manic manny manse manta marco mardy marge maria marly masha massa masse matai mated mater matte matti matzo mauve maxim meaty medic medio melee melon melos mensa merch merle mesic meson messe metis metra mezzo midge milky mimic mince mined miner mines minim minny minus mirth missy misty miter mitre mitty mixer modal modem moire molar moldy molly mommy monad monte mooch moors moray mores morne moron morph morse mossy motet motif mould mourn mousy mover mower moyen muang mucin mucky mucus mufti muggy mukti mulla mummy mumps munch mural murky mused mushy musky muted myrrh nacho nadir nancy nandi nandu nanga nanny nappy nasal natal natch natty navel nawab nazim neath neddy needs needy negro nervy nevus newsy nexus nicky nidal nieve nifty ninny nippy nisei nitro nitty nizam nobby nobly noddy nomad nomos nonce noose norma nosed nosey noway nudge nutty nylon nymph oaken oases oasis obese ocher octet oddly odeon odium offal ohmic oiled oldie oleic olena ology opine opium orang oriel ortho otter outdo outed outre ovary ovate overt ovoid owler oxbow ozone pablo paced paddy padre paean pagan pager paisa paled paler pally palpi palsy paned pants panty paolo papal param parel parka parma parry parse parts pasha passo patel patio patta patty paver payed payee payer peaky peasy peaty pecan pedes pedro peeve peggy pekin penal peony peppy perch perdu peril perky perle perry perse pesky petal peter petit phage phial phono phony phyla picky piety piezo piggy piled piles pined piney pinky pinto pious piped pithy pivot pixie plage plaid plait plank playa pleat plebs pluck plume plump plush poach pocky podge poise poked pokey polio polis polka polos polyp pomme pooch poppa poppy pored porgy porky porto posit posse potty pouch pouty prana prawn preen prick pried prima prion prism prius privy prong props proto prowl prune psalm psoas psych pubes pubic pubis pudge pudgy puffy pukka pulpy punky punta punto pupal puree purer purge pygmy pylon pyrex quack quail quake quark quart quash quasi queer quell quiff quill quilt quirk quits quota quoth rabat rabid racer radii radix rajah ralph randy rangy raspy ratty ravin rayed rayon rearm rebus rebut recap recce recon recto recur recut reddy redid redox redux reese refit regal regia reins relic reman remap remit remix renal renin repel rerun retch retin retry reuse revel revie revue rhine rhino rhyme richt ricin rigor riley rinse ripen riper rishi ritzy riven roach rodeo roger rohan rondo roomy roost rooty roper ropes rorty rotor rouse rowan rowdy rowed rower ruddy rufus rumen rummy rumor runic runny rupee ryder saber sacra sacro saggy sahib saiga saker salar salat salix salle sally salma salve samaj saman samba sambo sammy sanga sappy sassy satan satin satyr saucy sauna saute saver savor savoy savvy sawed sayid scala scald scalp scaly scamp scant scape scion scoff scold scone scoot scorn scour scowl scram scree scrip scrum scuff scuse sebum sedan sedge sedum seedy segue seine selah selly semis sence sepia sepoy septa serge serif servo setae sever sewed sexed shack shahi shaky shalt shama shank shard shawl sheaf shear sheen sheik sheva shied shies shire shish shoal shogi shola shone shorn showy shred shree shrew shrub shrug shunt shush shyly sides sidhe sieve sigil sigma silky silty silva sinew singe singh sinus siren sisal sissy sitch sitio situs sixer sizes skein skied skier skies skimp skink skunk slade slain slake slang slant slaty sleek slime slimy sling slink sloan slosh sloth slows slump slung slunk slurp slush slyly smear smelt smirk smite smith smoky smote smush smyth snafu snaps snare snark snarl sneer sniff snipe snoop snoot snore snort snout snowy snuck snuff soapy sofar softy soggy soles sonar sonny sooth sooty soppy soupy spade spank spasm spate spawn speck specs spelt sperm spica spick spied spiel spiky spilt spiny spire splat splay spode spoof spook spool spore spout sprat spree sprig sprit sprue spunk spurn spurt squab squat squaw squib squid staid stair stale stalk stane stash stats stave stays stead stela steno stilt stink stoat stoic stoma stomp stony stool stoop stour stout stree strix strut stubb stump stung stunk stupa sturt stylo suave suede suing sulfa sulky sully sumac surah surat surly sutra swain swale swami swarm swash swath swill swine swipe swirl swish swiss swoon swoop swore swung sylph synch synod tabby tabla taboo tache tacit tacky taffy taiga taint taker takin tales talky talon taluk talus tambo tammy tanga tango tangs tangy tania tanka tansy tapas taper tapir tarot tater tatty taunt taupe taupo taxed taxis taxon teary tease techy teens teeny tempi tempt tenet tengu tenon tenor tepee tepid terry terse testy tetra thana thats thema therm theta thine thiol thong thorn throb throu thrum thump thyme tibet tibia ticky tiddy tikka tilde tiled tiler timbo times timid timor tinea tinge tinny tipsy titer tithe titre titty tizzy toady tommy tonal toned toner tonga tongs tonic topaz toque torah toric torii torso torta torus totem toxin tramp traps trawl tread treed triad trike tripe trist trite trope trove truce truer truss tryst tubal tuber tulip tulle tulsi tummy tumor tunic turns tutti twain twang tweak tweed tween twerp twill twink twirl twixt udder ulcer ulema ulnar umber umbra unary unbox uncut undid undue unfit unify unlit unmet unsee untie unwed upend uplay urine usher usurp usury uvula vagal vagus vajra valet valor vapid vapor varna varus vegan veiny velar veldt venal venom verre verve vetch veuve vexed vicar vidya vigil vigor ville vinny viola viper viral vireo virtu virus visto vivax vixen voile vomit vouch vowed vowel vulva vying wacky wafer waged wager wages wahoo waive waken wakes wally walsh waltz waned wanna wards warty washy wasnt waved weald weave webby weber weedy weeny weeps weepy welly welsh wench whack whare wharf whata whats wheal whelk whelp whiff whine whiny whirl whisk whist whoop whorl widen wield wigan wiggy wight willy winch windy wined wiper wiser wispy withe witty wonga wonky woozy wordy works wormy woven wrack wreak wrest wring wroth wrung wryly xenon xviii xxiii xylem yahoo yalla yearn yerba yodel yours youve yucca yucky yummy zante zebra zesty zippy zloty zonal zoned zorro zowie'.split(' ');
+    const VALID = new Set(ANSWERS.concat(EXTRA));
+    const LEN = 5;
+    const ROWS = 6;
+    const K = { stats: 'blunder:stats', prefs: 'blunder:prefs', daily: 'blunder:daily' };
+    const RANK = { absent: 1, present: 2, correct: 3 };
+
+    const $ = (id) => document.getElementById(id);
+    const gridEl = $('grid');
+    const keysEl = $('keys');
+    const msgEl = $('msg');
+    const modeSel = $('mode');
+    const hardBox = $('hard');
+    const marksBox = $('marks');
+    const overEl = $('over');
+    const dlg = $('dlg');
+
+    const load = (key, fallback) => {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    };
+    const save = (key, value) => {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { }
+    };
+
+    const shuffled = (list, seed) => {
+      const out = list.slice();
+      let s = seed >>> 0;
+      const rnd = () => {
+        s = (s + 0x6D2B79F5) >>> 0;
+        let t = Math.imul(s ^ (s >>> 15), 1 | s);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+      for (let i = out.length - 1; i > 0; i--) {
+        const j = Math.floor(rnd() * (i + 1));
+        [out[i], out[j]] = [out[j], out[i]];
+      }
+      return out;
+    };
+    const ORDER = shuffled(ANSWERS, 20261220);
+
+    const todayKey = () => new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Pacific/Auckland', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).format(new Date());
+
+    const dailyWord = (key) => {
+      const [y, m, d] = key.split('-').map(Number);
+      return ORDER[Math.floor(Date.UTC(y, m - 1, d) / 86400000) % ORDER.length];
+    };
+
+    const evaluate = (guess, secret) => {
+      const out = Array(LEN).fill('absent');
+      const pool = secret.split('');
+      for (let i = 0; i < LEN; i++) {
+        if (guess[i] === secret[i]) {
+          out[i] = 'correct';
+          pool[i] = null;
+        }
+      }
+      for (let i = 0; i < LEN; i++) {
+        if (out[i] === 'correct') continue;
+        const at = pool.indexOf(guess[i]);
+        if (at !== -1) {
+          out[i] = 'present';
+          pool[at] = null;
+        }
+      }
+      return out;
+    };
+
+    const prefs = Object.assign({ mode: 'daily', hard: false, marks: false }, load(K.prefs, {}));
+    let mode = prefs.mode;
+    let secret = '';
+    let dayKey = '';
+    let guesses = [];
+    let slots = Array(LEN).fill('');
+    let cursor = 0;
+    let done = false;
+    let won = false;
+    let hard = false;
+    let busy = false;
+    let msgTimer = 0;
+
+    const rowEls = [];
+    for (let r = 0; r < ROWS; r++) {
+      const row = document.createElement('div');
+      row.className = 'b-row';
+      for (let c = 0; c < LEN; c++) {
+        const tile = document.createElement('div');
+        tile.className = 'b-tile';
+        tile.dataset.c = c;
+        tile.dataset.r = r;
+        tile.style.setProperty('--i', c);
+        row.appendChild(tile);
+      }
+      gridEl.appendChild(row);
+      rowEls.push(row);
+    }
+
+    const keyEls = {};
+    [['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'], ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'], ['Enter', 'z', 'x', 'c', 'v', 'b', 'n', 'm', 'Backspace']].forEach((line) => {
+      const row = document.createElement('div');
+      row.className = 'b-krow';
+      line.forEach((k) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'b-key' + (k.length > 1 ? ' wide' : '');
+        b.dataset.k = k;
+        b.textContent = k === 'Backspace' ? 'Del' : k;
+        b.setAttribute('aria-label', k === 'Backspace' ? 'Delete' : k);
+        b.addEventListener('mousedown', (e) => e.preventDefault());
+        b.addEventListener('click', () => press(k));
+        row.appendChild(b);
+        if (k.length === 1) keyEls[k] = b;
+      });
+      keysEl.appendChild(row);
+    });
+
+    const say = (text, ms = 1800) => {
+      clearTimeout(msgTimer);
+      msgEl.textContent = text;
+      if (ms) msgTimer = setTimeout(() => { msgEl.textContent = ''; }, ms);
+    };
+
+    const stats = () => {
+      const base = { played: 0, win: 0, streak: 0, max: 0, dist: {} };
+      const own = load(K.stats, null);
+      if (own) return Object.assign(base, own);
+      const old = load('blunder_stats_v1', null);
+      if (old) return Object.assign(base, { played: old.played || 0, win: old.win || 0, streak: old.streak || 0, max: old.maxStreak || 0, dist: old.dist || {} });
+      return base;
+    };
+
+    const render = (revealRow = -1) => {
+      for (let r = 0; r < ROWS; r++) {
+        const tiles = rowEls[r].children;
+        const marks = r < guesses.length ? evaluate(guesses[r], secret) : null;
+        for (let c = 0; c < LEN; c++) {
+          const t = tiles[c];
+          let ch = '';
+          let st = '';
+          if (marks) {
+            ch = guesses[r][c];
+            st = marks[c];
+          } else if (r === guesses.length && !done) {
+            ch = slots[c];
+            st = ch ? 'filled' : '';
+          }
+          t.textContent = ch;
+          t.dataset.s = st;
+          t.classList.toggle('cursor', r === guesses.length && !done && c === cursor);
+          t.classList.toggle('reveal', r === revealRow);
+        }
+      }
+      const best = {};
+      guesses.forEach((g) => {
+        evaluate(g, secret).forEach((s, i) => {
+          if (!best[g[i]] || RANK[s] > RANK[best[g[i]]]) best[g[i]] = s;
+        });
+      });
+      Object.keys(keyEls).forEach((k) => { keyEls[k].dataset.s = best[k] || ''; });
+      $('count').textContent = guesses.length + ' / ' + ROWS;
+      $('streak').textContent = stats().streak;
+      hardBox.disabled = guesses.length > 0 && !done;
+      gridEl.classList.toggle('marks', marksBox.checked);
+    };
+
+    const hardCheck = (guess) => {
+      for (const g of guesses) {
+        const marks = evaluate(g, secret);
+        for (let i = 0; i < LEN; i++) {
+          if (marks[i] === 'correct' && guess[i] !== g[i]) return 'Letter ' + (i + 1) + ' must be ' + g[i].toUpperCase();
+        }
+        for (let i = 0; i < LEN; i++) {
+          if (marks[i] === 'present' && !guess.includes(g[i])) return 'Guess must contain ' + g[i].toUpperCase();
+        }
+      }
+      return '';
+    };
+
+    const nextEmpty = (from) => {
+      for (let i = from; i < LEN; i++) if (!slots[i]) return i;
+      for (let i = 0; i < from; i++) if (!slots[i]) return i;
+      return -1;
+    };
+
+    const press = (k) => {
+      if (done || busy) return;
+      if (k === 'Enter') return submit();
+      if (k === 'Backspace') {
+        if (slots[cursor]) {
+          slots[cursor] = '';
+        } else if (cursor > 0) {
+          cursor--;
+          slots[cursor] = '';
+        }
+        return render();
+      }
+      if (!/^[a-z]$/.test(k)) return;
+      slots[cursor] = k;
+      const nx = nextEmpty(cursor + 1);
+      cursor = nx === -1 ? Math.min(cursor + 1, LEN - 1) : nx;
+      render();
+      const tile = rowEls[guesses.length].children[Math.max(0, cursor - 1)];
+      if (tile) {
+        tile.classList.remove('pop');
+        void tile.offsetWidth;
+        tile.classList.add('pop');
+      }
+    };
+
+    const shake = () => {
+      const row = rowEls[guesses.length];
+      row.classList.remove('shake');
+      void row.offsetWidth;
+      row.classList.add('shake');
+    };
+
+    const submit = () => {
+      const guess = slots.join('');
+      if (guess.length < LEN) {
+        shake();
+        return say('Not enough letters');
+      }
+      if (!VALID.has(guess)) {
+        shake();
+        return say('Not in the word list');
+      }
+      if (hard) {
+        const problem = hardCheck(guess);
+        if (problem) {
+          shake();
+          return say(problem, 2400);
+        }
+      }
+      guesses.push(guess);
+      slots = Array(LEN).fill('');
+      cursor = 0;
+      const row = guesses.length - 1;
+      const isWin = guess === secret;
+      const isEnd = isWin || guesses.length >= ROWS;
+      if (mode === 'daily') save(K.daily, { day: dayKey, guesses, hard });
+      busy = true;
+      render(row);
+      setTimeout(() => {
+        busy = false;
+        if (isEnd) finish(isWin);
+        else render();
+      }, 1200);
+    };
+
+    const finish = (isWin) => {
+      done = true;
+      won = isWin;
+      const s = stats();
+      s.played++;
+      if (isWin) {
+        s.win++;
+        s.streak++;
+        s.max = Math.max(s.max, s.streak);
+        s.dist[guesses.length] = (s.dist[guesses.length] || 0) + 1;
+      } else {
+        s.streak = 0;
+      }
+      save(K.stats, s);
+      render();
+      showOver();
+    };
+
+    const showOver = () => {
+      $('over-title').textContent = won ? 'Solved in ' + guesses.length : 'Out of guesses';
+      $('over-text').textContent = 'The word was ' + secret.toUpperCase() + '.';
+      $('again').textContent = mode === 'daily' ? 'Practice word' : 'Play again';
+      overEl.classList.add('show');
+    };
+
+    const start = () => {
+      overEl.classList.remove('show');
+      slots = Array(LEN).fill('');
+      cursor = 0;
+      done = false;
+      won = false;
+      busy = false;
+      if (mode === 'daily') {
+        dayKey = todayKey();
+        secret = dailyWord(dayKey);
+        const saved = load(K.daily, null);
+        if (saved && saved.day === dayKey) {
+          guesses = saved.guesses.filter((g) => typeof g === 'string' && g.length === LEN);
+          hard = !!saved.hard;
+        } else {
+          guesses = [];
+          hard = prefs.hard;
+        }
+        if (guesses.includes(secret)) {
+          done = true;
+          won = true;
+        } else if (guesses.length >= ROWS) {
+          done = true;
+        }
+      } else {
+        secret = ANSWERS[Math.floor(Math.random() * ANSWERS.length)];
+        guesses = [];
+        hard = prefs.hard;
+      }
+      hardBox.checked = hard;
+      render();
+      if (done) showOver();
+      else say(mode === 'daily' ? 'Daily word, ' + dayKey : 'Practice word', 2200);
+    };
+
+    const shareText = () => {
+      const lines = guesses.map((g) => evaluate(g, secret).map((s) => (s === 'correct' ? 'G' : s === 'present' ? 'Y' : '-')).join(''));
+      const label = mode === 'daily' ? 'Blunder ' + dayKey : 'Blunder practice';
+      return label + ' ' + (won ? guesses.length : 'X') + '/' + ROWS + (hard ? '*' : '') + '\n\n' + lines.join('\n');
+    };
+
+    $('share').addEventListener('click', async () => {
+      const text = shareText();
+      try {
+        if (navigator.share) await navigator.share({ text });
+        else await navigator.clipboard.writeText(text);
+        say('Result copied', 1800);
+      } catch (e) {
+        say('Could not copy the result', 2400);
+      }
+    });
+
+    const openDialog = (node) => {
+      const body = $('dlg-body');
+      body.replaceChildren(node);
+      if (typeof dlg.showModal === 'function') dlg.showModal();
+      else dlg.setAttribute('open', '');
+    };
+
+    const el = (tag, text, cls) => {
+      const e = document.createElement(tag);
+      if (text != null) e.textContent = text;
+      if (cls) e.className = cls;
+      return e;
+    };
+
+    const showStats = () => {
+      const s = stats();
+      const wrap = document.createElement('div');
+      wrap.appendChild(el('h2', 'Statistics'));
+      const grid = el('div', null, 's-grid');
+      [['Played', s.played], ['Win %', s.played ? Math.round(100 * s.win / s.played) : 0], ['Streak', s.streak], ['Best streak', s.max]].forEach(([label, value]) => {
+        const cell = document.createElement('div');
+        cell.appendChild(el('b', value));
+        cell.appendChild(el('span', label));
+        grid.appendChild(cell);
+      });
+      wrap.appendChild(grid);
+      wrap.appendChild(el('h2', 'Guess distribution'));
+      const dist = el('div', null, 's-dist');
+      const top = Math.max(1, ...Object.values(s.dist));
+      for (let i = 1; i <= ROWS; i++) {
+        const n = s.dist[i] || 0;
+        dist.appendChild(el('span', i));
+        const bar = el('div', n, 's-bar' + (won && guesses.length === i && done ? ' hit' : ''));
+        bar.style.width = Math.max(8, Math.round(100 * n / top)) + '%';
+        dist.appendChild(bar);
+      }
+      wrap.appendChild(dist);
+      openDialog(wrap);
+    };
+
+    const showHelp = () => {
+      const wrap = document.createElement('div');
+      wrap.appendChild(el('h2', 'How to play'));
+      const p = el('p', 'Guess the word in six tries. Every guess must be a real five-letter word. After each guess the tiles change colour.');
+      wrap.appendChild(p);
+      const ul = document.createElement('ul');
+      ['Teal tile: right letter, right spot.', 'Amber tile: the letter is in the word, but in a different spot.', 'Grey tile: the letter is not in the word.'].forEach((t) => ul.appendChild(el('li', t)));
+      wrap.appendChild(ul);
+      wrap.appendChild(el('p', 'Click a tile in the current row to edit that spot. Hard mode makes you reuse every hint you have found. The daily word changes at midnight, New Zealand time.'));
+      openDialog(wrap);
+    };
+
+    gridEl.addEventListener('click', (e) => {
+      const tile = e.target.closest('.b-tile');
+      if (!tile || done || busy) return;
+      if (Number(tile.dataset.r) !== guesses.length) return;
+      cursor = Number(tile.dataset.c);
+      render();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (dlg.open || e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = e.target.tagName;
+      if (tag === 'SELECT' || tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if ((tag === 'BUTTON' || tag === 'A') && (e.key === 'Enter' || e.key === ' ')) return;
+      if (e.key === 'ArrowLeft' && !done) {
+        cursor = Math.max(0, cursor - 1);
+        return render();
+      }
+      if (e.key === 'ArrowRight' && !done) {
+        cursor = Math.min(LEN - 1, cursor + 1);
+        return render();
+      }
+      if (e.key === 'Enter' || e.key === 'Backspace') {
+        e.preventDefault();
+        press(e.key);
+      } else if (/^[a-zA-Z]$/.test(e.key)) {
+        press(e.key.toLowerCase());
+      }
+    });
+
+    modeSel.addEventListener('change', () => {
+      mode = modeSel.value;
+      prefs.mode = mode;
+      save(K.prefs, prefs);
+      start();
+    });
+    hardBox.addEventListener('change', () => {
+      hard = hardBox.checked;
+      prefs.hard = hard;
+      save(K.prefs, prefs);
+      if (mode === 'daily' && !guesses.length) save(K.daily, { day: dayKey, guesses, hard });
+    });
+    marksBox.addEventListener('change', () => {
+      prefs.marks = marksBox.checked;
+      save(K.prefs, prefs);
+      render();
+    });
+    $('new').addEventListener('click', () => {
+      mode = 'practice';
+      modeSel.value = mode;
+      start();
+    });
+    $('again').addEventListener('click', () => {
+      mode = 'practice';
+      modeSel.value = mode;
+      start();
+    });
+    $('stats').addEventListener('click', showStats);
+    $('help').addEventListener('click', showHelp);
+
+    modeSel.value = mode;
+    marksBox.checked = prefs.marks;
+    start();
+  })();
+</script>

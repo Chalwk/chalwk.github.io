@@ -1,0 +1,810 @@
+---
+layout: app
+title: "Coil and Climb"
+description: >
+  A snakes and ladders race with a twist. Ladders bank rerolls, coils bank shields.
+  Play a friend or the computer.
+permalink: /tools/games/coil-and-climb/
+---
+
+<style>
+  .g {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: .9rem;
+    width: 100%;
+    max-width: 40rem;
+    margin: 0 auto;
+  }
+
+  .g-intro {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .g-opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem 1.2rem;
+    align-items: flex-end;
+  }
+
+  .g-opt {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+    font-size: .85rem;
+    color: var(--muted);
+  }
+
+  .g-opt select {
+    padding: .4rem .6rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--field);
+    color: var(--ink);
+    font: inherit;
+    font-size: .95rem;
+  }
+
+  .g-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    align-items: center;
+  }
+
+  .g-row .btn {
+    margin: 0;
+  }
+
+  .btn:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+  }
+
+  .btn.on {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .g-msg {
+    min-height: 1.5em;
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .g-stage {
+    position: relative;
+  }
+
+  .g-over {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    padding: 1rem;
+    border-radius: 8px;
+    background: var(--glass);
+    text-align: center;
+  }
+
+  .g-over.show {
+    display: flex;
+  }
+
+  .g-over h2 {
+    margin: 0;
+    font-size: 1.7rem;
+  }
+
+  .g-over p {
+    margin: 0 0 .7rem;
+    color: var(--muted);
+  }
+
+  .c-players {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .6rem;
+  }
+
+  .c-player {
+    display: grid;
+    gap: .1rem;
+    padding: .55rem .8rem;
+    border: 2px solid var(--line);
+    border-radius: 8px;
+    background: var(--field);
+    font-size: .9rem;
+  }
+
+  .c-player b {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    font-size: 1rem;
+  }
+
+  .c-player b::before {
+    content: "";
+    width: .8rem;
+    height: .8rem;
+    border-radius: 50%;
+    background: var(--pc);
+  }
+
+  .c-player[data-p="1"] {
+    --pc: var(--accent);
+  }
+
+  .c-player[data-p="2"] {
+    --pc: var(--warn);
+  }
+
+  .c-player.turn {
+    border-color: var(--pc);
+  }
+
+  .c-player span {
+    color: var(--muted);
+  }
+
+  .c-player i {
+    color: var(--ink);
+    font-style: normal;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .c-board {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--paper);
+  }
+
+  .c-t {
+    fill: var(--field);
+    stroke: var(--line);
+    stroke-width: 1;
+  }
+
+  .c-t.alt {
+    fill: var(--rail);
+  }
+
+  .c-t.end {
+    fill: var(--accent);
+  }
+
+  .c-n {
+    fill: var(--muted);
+    font: 600 10px var(--sans);
+  }
+
+  .c-t.end+.c-n {
+    fill: var(--on-accent);
+  }
+
+  .c-rail {
+    stroke: var(--tab);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+
+  .c-rung {
+    stroke: var(--tab);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+
+  .c-coil {
+    fill: none;
+    stroke: var(--bad);
+    stroke-width: 6;
+    stroke-linecap: round;
+    opacity: .85;
+  }
+
+  .c-head {
+    fill: var(--bad);
+  }
+
+  .c-eye {
+    fill: var(--on-bad);
+  }
+
+  .c-tok {
+    transition: transform .14s linear;
+  }
+
+  .c-tok.slide {
+    transition: transform .55s ease-in-out;
+  }
+
+  .c-tok circle {
+    stroke: var(--paper);
+    stroke-width: 2.5;
+  }
+
+  .c-tok text {
+    fill: var(--on-accent);
+    font: 700 12px var(--sans);
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+
+  .c-tok.p2 text {
+    fill: var(--on-warn);
+  }
+
+  .c-dice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .8rem;
+  }
+
+  .c-die {
+    fill: var(--field);
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+
+  .c-pip {
+    fill: var(--ink);
+  }
+
+  #die.rolling {
+    animation: c-shake .12s infinite;
+  }
+
+  @keyframes c-shake {
+    25% {
+      transform: rotate(-6deg);
+    }
+
+    75% {
+      transform: rotate(6deg);
+    }
+  }
+</style>
+
+<div class="g">
+  <p class="g-intro">Race to the last tile. Land on a ladder to climb and bank a reroll. Land on a coil and you slide
+    down, but bank a shield that blocks the next bite. You must roll the exact number to finish.</p>
+
+  <div class="g-opts">
+    <div class="g-opt">Opponent
+      <div class="g-row">
+        <button class="btn btn-small" id="m-ai" type="button">Computer</button>
+        <button class="btn btn-small page-btn-outline" id="m-pvp" type="button">Second player</button>
+      </div>
+    </div>
+    <label class="g-opt">Board
+      <select id="size">
+        <option value="64">8 x 8</option>
+        <option value="100" selected>10 x 10</option>
+        <option value="144">12 x 12</option>
+      </select>
+    </label>
+    <label class="g-opt" id="style-wrap">Computer style
+      <select id="style">
+        <option value="random">Random</option>
+        <option value="cautious" selected>Cautious</option>
+        <option value="strategic">Strategic</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="c-players">
+    <div class="c-player turn" data-p="1" id="pl1"><b id="nm1">Player 1</b><span>Tile <i
+          id="tl1">1</i></span><span>Shields <i id="sh1">0</i> / Rerolls <i id="rr1">0</i></span></div>
+    <div class="c-player" data-p="2" id="pl2"><b id="nm2">Computer</b><span>Tile <i id="tl2">1</i></span><span>Shields
+        <i id="sh2">0</i> / Rerolls <i id="rr2">0</i></span></div>
+  </div>
+
+  <div class="g-stage">
+    <svg class="c-board" id="board" role="img" aria-label="Game board"></svg>
+    <div class="g-over" id="over">
+      <h2 id="over-title"></h2>
+      <p id="over-text"></p>
+      <button class="btn" id="again" type="button">Play again</button>
+    </div>
+  </div>
+
+  <div class="c-dice">
+    <svg id="die" width="60" height="60" viewBox="0 0 60 60" role="img" aria-label="Dice"></svg>
+    <div class="g-row">
+      <button class="btn" id="roll" type="button">Roll dice</button>
+      <button class="btn page-btn-outline" id="reroll" type="button" disabled>Reroll</button>
+      <button class="btn page-btn-outline" id="keep" type="button" disabled>Keep roll</button>
+    </div>
+  </div>
+
+  <p class="g-msg" id="msg" role="status" aria-live="polite"></p>
+
+  <div class="g-row">
+    <button class="btn btn-small page-btn-outline" id="new" type="button">New board</button>
+    <button class="btn btn-small page-btn-outline" id="snd" type="button" aria-pressed="true">Sound on</button>
+    <span class="g-msg" id="rec"></span>
+  </div>
+  <p class="g-msg" style="font-weight:400;color:var(--muted);font-size:.88rem">Space rolls or keeps the roll. R rerolls.
+    M mutes.</p>
+</div>
+
+<script>
+  (() => {
+    'use strict';
+
+    const NS = 'http://www.w3.org/2000/svg';
+    const TILE = 48;
+    const MAX_CHARGE = 3;
+    const K = { rec: 'coilclimb:record', snd: 'coilclimb:sound', prefs: 'coilclimb:prefs' };
+    const $ = (id) => document.getElementById(id);
+    const board = $('board');
+    const die = $('die');
+
+    const load = (key, fallback) => {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    };
+    const save = (key, value) => {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { }
+    };
+
+    const sfx = (() => {
+      let ctx = null;
+      let on = load(K.snd, true);
+      const get = () => {
+        if (!ctx) {
+          const A = window.AudioContext || window.webkitAudioContext;
+          if (!A) return null;
+          ctx = new A();
+        }
+        if (ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      };
+      return {
+        get on() { return on; },
+        set(v) { on = v; save(K.snd, v); },
+        tone(freq, dur, o = {}) {
+          if (!on) return;
+          const c = get();
+          if (!c) return;
+          const t = c.currentTime + (o.at || 0);
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = o.type || 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+          if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + dur);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.exponentialRampToValueAtTime(o.v || 0.1, t + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          osc.connect(gain).connect(c.destination);
+          osc.start(t);
+          osc.stop(t + dur + 0.02);
+        }
+      };
+    })();
+
+    const prefs = Object.assign({ mode: 'ai', size: 100, style: 'cautious' }, load(K.prefs, {}));
+    let mode = prefs.mode;
+    let total = prefs.size;
+    let cols = 10;
+    let ladders = new Map();
+    let coils = new Map();
+    let pos = [0, 1, 1];
+    let charge = [null, { shield: 0, reroll: 0 }, { shield: 0, reroll: 0 }];
+    let turn = 1;
+    let phase = 'idle';
+    let roll = 0;
+    let gen = 0;
+    let tokens = [null, null, null];
+
+    const later = (fn, ms) => {
+      const g = gen;
+      setTimeout(() => { if (g === gen) fn(); }, ms);
+    };
+
+    const svg = (tag, attrs, parent) => {
+      const n = document.createElementNS(NS, tag);
+      Object.keys(attrs).forEach((k) => n.setAttribute(k, attrs[k]));
+      if (parent) parent.appendChild(n);
+      return n;
+    };
+
+    const center = (tile) => {
+      const idx = tile - 1;
+      const fromBottom = Math.floor(idx / cols);
+      let c = idx % cols;
+      if (fromBottom % 2 === 1) c = cols - 1 - c;
+      const r = cols - 1 - fromBottom;
+      return { x: c * TILE + TILE / 2, y: r * TILE + TILE / 2, r, c };
+    };
+
+    const makeHazards = () => {
+      const used = new Set([1, total]);
+      const lad = new Map();
+      const coi = new Map();
+      const count = Math.max(4, Math.round(total / 12));
+      const free = () => {
+        for (let i = 0; i < 300; i++) {
+          const t = 2 + Math.floor(Math.random() * (total - 2));
+          if (!used.has(t)) return t;
+        }
+        return null;
+      };
+      for (let i = 0; i < count; i++) {
+        const bottom = free();
+        if (bottom === null) continue;
+        const top = Math.min(bottom + cols + Math.floor(Math.random() * cols * 2), total - 1);
+        if (top - bottom < cols || used.has(top)) continue;
+        used.add(bottom);
+        used.add(top);
+        lad.set(bottom, top);
+      }
+      for (let i = 0; i < count; i++) {
+        const head = free();
+        if (head === null) continue;
+        const tail = Math.max(head - cols - Math.floor(Math.random() * cols * 2), 2);
+        if (head - tail < cols || used.has(tail)) continue;
+        used.add(head);
+        used.add(tail);
+        coi.set(head, tail);
+      }
+      return { lad, coi };
+    };
+
+    const drawLadder = (bottom, top) => {
+      const a = center(bottom);
+      const b = center(top);
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const px = -dy / len;
+      const py = dx / len;
+      const off = 7;
+      [1, -1].forEach((s) => svg('line', { x1: a.x + px * off * s, y1: a.y + py * off * s, x2: b.x + px * off * s, y2: b.y + py * off * s, class: 'c-rail' }, board));
+      const rungs = Math.max(2, Math.round(len / 16));
+      for (let i = 1; i < rungs; i++) {
+        const t = i / rungs;
+        const cx = a.x + dx * t;
+        const cy = a.y + dy * t;
+        svg('line', { x1: cx + px * off, y1: cy + py * off, x2: cx - px * off, y2: cy - py * off, class: 'c-rung' }, board);
+      }
+    };
+
+    const drawCoil = (head, tail) => {
+      const a = center(head);
+      const b = center(tail);
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const px = -dy / len;
+      const py = dx / len;
+      const waves = Math.max(3, Math.round(len / 34));
+      const amp = 11;
+      let d = 'M ' + a.x + ' ' + a.y;
+      for (let i = 0; i < waves; i++) {
+        const t0 = i / waves;
+        const t1 = (i + 1) / waves;
+        const tm = (t0 + t1) / 2;
+        const side = i % 2 === 0 ? 1 : -1;
+        d += ' Q ' + (a.x + dx * tm + px * amp * 2 * side) + ' ' + (a.y + dy * tm + py * amp * 2 * side) + ' ' + (a.x + dx * t1) + ' ' + (a.y + dy * t1);
+      }
+      svg('path', { d, class: 'c-coil' }, board);
+      svg('circle', { cx: a.x, cy: a.y, r: 8, class: 'c-head' }, board);
+      svg('circle', { cx: a.x - 3, cy: a.y - 2, r: 1.6, class: 'c-eye' }, board);
+      svg('circle', { cx: a.x + 3, cy: a.y - 2, r: 1.6, class: 'c-eye' }, board);
+    };
+
+    const drawBoard = () => {
+      const size = cols * TILE;
+      board.setAttribute('viewBox', '0 0 ' + size + ' ' + size);
+      board.replaceChildren();
+      for (let t = 1; t <= total; t++) {
+        const p = center(t);
+        svg('rect', { x: p.c * TILE, y: p.r * TILE, width: TILE, height: TILE, class: 'c-t' + ((p.r + p.c) % 2 ? ' alt' : '') + (t === total ? ' end' : '') }, board);
+        const label = svg('text', { x: p.c * TILE + 4, y: p.r * TILE + 12, class: 'c-n' }, board);
+        label.textContent = t;
+      }
+      coils.forEach((tail, head) => drawCoil(head, tail));
+      ladders.forEach((top, bottom) => drawLadder(bottom, top));
+      [1, 2].forEach((p) => {
+        const g = svg('g', { class: 'c-tok p' + p }, board);
+        svg('circle', { r: 12, fill: p === 1 ? 'var(--accent)' : 'var(--warn)' }, g);
+        const label = svg('text', { x: 0, y: 0 }, g);
+        label.textContent = p;
+        tokens[p] = g;
+      });
+      place();
+    };
+
+    const place = () => {
+      [1, 2].forEach((p) => {
+        const c = center(pos[p]);
+        const off = pos[1] === pos[2] ? (p === 1 ? -9 : 9) : 0;
+        tokens[p].style.transform = 'translate(' + (c.x + off) + 'px,' + c.y + 'px)';
+      });
+    };
+
+    const PIPS = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] };
+    const showDie = (n) => {
+      die.innerHTML = '<rect x="3" y="3" width="54" height="54" rx="10" class="c-die"/>' +
+        PIPS[n].map((p) => '<circle cx="' + (30 + p[0] * 14) + '" cy="' + (30 + p[1] * 14) + '" r="4.5" class="c-pip"/>').join('');
+    };
+
+    const name = (p) => (p === 2 && mode === 'ai' ? 'The computer' : 'Player ' + p);
+    const say = (text) => { $('msg').textContent = text; };
+    const isAI = () => mode === 'ai' && turn === 2;
+
+    const hud = () => {
+      [1, 2].forEach((p) => {
+        $('tl' + p).textContent = pos[p];
+        $('sh' + p).textContent = charge[p].shield;
+        $('rr' + p).textContent = charge[p].reroll;
+        $('pl' + p).classList.toggle('turn', turn === p && phase !== 'over');
+      });
+      $('nm2').textContent = mode === 'ai' ? 'Computer' : 'Player 2';
+      const human = !isAI() && phase !== 'over';
+      $('roll').disabled = !(human && phase === 'idle');
+      $('reroll').disabled = !(human && phase === 'choose' && charge[turn].reroll > 0);
+      $('keep').disabled = !(human && phase === 'choose');
+      $('reroll').textContent = 'Reroll (' + charge[turn].reroll + ')';
+    };
+
+    const record = () => load(K.rec, { p1: 0, p2: 0, ai: 0 });
+    const showRecord = () => {
+      const r = record();
+      $('rec').textContent = 'Wins: Player 1 ' + r.p1 + ', Player 2 ' + r.p2 + ', Computer ' + r.ai;
+    };
+
+    const startTurn = () => {
+      phase = 'idle';
+      roll = 0;
+      say(name(turn) + ' to roll.');
+      hud();
+      if (isAI()) later(doRoll, 750);
+    };
+
+    const animateDie = (done) => {
+      die.classList.add('rolling');
+      let n = 0;
+      const g = gen;
+      const iv = setInterval(() => {
+        if (g !== gen) return clearInterval(iv);
+        showDie(1 + Math.floor(Math.random() * 6));
+        if (++n > 6) {
+          clearInterval(iv);
+          die.classList.remove('rolling');
+          done();
+        }
+      }, 70);
+    };
+
+    const doRoll = () => {
+      if (phase !== 'idle') return;
+      phase = 'rolling';
+      hud();
+      sfx.tone(440, 0.08, { type: 'square', v: 0.05 });
+      animateDie(() => {
+        roll = 1 + Math.floor(Math.random() * 6);
+        showDie(roll);
+        afterRoll();
+      });
+    };
+
+    const wantsReroll = () => {
+      const c = charge[turn];
+      if (c.reroll <= 0) return false;
+      const to = pos[turn] + roll;
+      const over = to > total;
+      const bitten = coils.has(to) && c.shield <= 0;
+      const style = $('style').value;
+      if (style === 'random') return Math.random() < 0.4;
+      if (style === 'cautious') return over || bitten;
+      return over || bitten || (roll <= 2 && total - pos[turn] > cols * 2);
+    };
+
+    const afterRoll = () => {
+      phase = 'choose';
+      hud();
+      if (isAI()) {
+        later(() => (wantsReroll() ? doReroll() : doMove()), 700);
+      } else if (charge[turn].reroll > 0) {
+        say(name(turn) + ' rolled a ' + roll + '. Keep it or spend a reroll?');
+      } else {
+        say(name(turn) + ' rolled a ' + roll + '.');
+        later(doMove, 650);
+      }
+    };
+
+    const doReroll = () => {
+      if (phase !== 'choose' || charge[turn].reroll <= 0) return;
+      charge[turn].reroll--;
+      phase = 'rolling';
+      hud();
+      sfx.tone(660, 0.1, { type: 'square', v: 0.05 });
+      const before = roll;
+      animateDie(() => {
+        roll = 1 + Math.floor(Math.random() * 6);
+        showDie(roll);
+        say(name(turn) + ' rerolled ' + before + ' into ' + roll + '.');
+        afterRoll();
+      });
+    };
+
+    const doMove = () => {
+      if (phase !== 'choose') return;
+      phase = 'moving';
+      hud();
+      const from = pos[turn];
+      const to = from + roll;
+      if (to > total) {
+        say(name(turn) + ' rolled ' + roll + ' but needs an exact roll to finish.');
+        return later(endTurn, 900);
+      }
+      say(name(turn) + ' moves ' + roll + '.');
+      const p = turn;
+      let cur = from;
+      const step = () => {
+        cur++;
+        pos[p] = cur;
+        place();
+        hud();
+        sfx.tone(260 + cur * 3, 0.05, { v: 0.05 });
+        if (cur < to) later(step, 140);
+        else later(() => resolve(p, to), 320);
+      };
+      later(step, 120);
+    };
+
+    const slideTo = (p, tile, next) => {
+      tokens[p].classList.add('slide');
+      pos[p] = tile;
+      place();
+      hud();
+      later(() => {
+        tokens[p].classList.remove('slide');
+        next();
+      }, 650);
+    };
+
+    const resolve = (p, tile) => {
+      if (tile === total) return win(p);
+      const c = charge[p];
+      if (coils.has(tile)) {
+        if (c.shield > 0) {
+          c.shield--;
+          say(name(p) + ' is protected. A shield blocks the bite at ' + tile + '.');
+          sfx.tone(520, 0.15, { type: 'triangle', v: 0.07 });
+          hud();
+          return later(endTurn, 800);
+        }
+        const tail = coils.get(tile);
+        c.shield = Math.min(c.shield + 1, MAX_CHARGE);
+        say(name(p) + ' is bitten at ' + tile + ' and slides to ' + tail + '. One shield banked.');
+        sfx.tone(200, 0.3, { type: 'sawtooth', to: 90, v: 0.06 });
+        return slideTo(p, tail, () => later(endTurn, 350));
+      }
+      if (ladders.has(tile)) {
+        const top = ladders.get(tile);
+        c.reroll = Math.min(c.reroll + 1, MAX_CHARGE);
+        say(name(p) + ' climbs from ' + tile + ' to ' + top + '. One reroll banked.');
+        sfx.tone(520, 0.18, { to: 880, v: 0.07 });
+        return slideTo(p, top, () => later(endTurn, 350));
+      }
+      later(endTurn, 350);
+    };
+
+    const endTurn = () => {
+      turn = turn === 1 ? 2 : 1;
+      startTurn();
+    };
+
+    const win = (p) => {
+      phase = 'over';
+      hud();
+      const r = record();
+      if (p === 1) r.p1++;
+      else if (mode === 'ai') r.ai++;
+      else r.p2++;
+      save(K.rec, r);
+      showRecord();
+      sfx.tone(660, 0.2, { type: 'triangle', v: 0.09 });
+      sfx.tone(990, 0.35, { type: 'triangle', v: 0.09, at: 0.18 });
+      $('over-title').textContent = name(p) + ' wins';
+      $('over-text').textContent = 'Reached tile ' + total + ' first.';
+      $('over').classList.add('show');
+      say(name(p) + ' reached tile ' + total + '.');
+    };
+
+    const reset = () => {
+      gen++;
+      cols = Math.round(Math.sqrt(total));
+      const h = makeHazards();
+      ladders = h.lad;
+      coils = h.coi;
+      pos = [0, 1, 1];
+      charge = [null, { shield: 0, reroll: 0 }, { shield: 0, reroll: 0 }];
+      turn = 1;
+      $('over').classList.remove('show');
+      drawBoard();
+      showDie(1);
+      showRecord();
+      startTurn();
+    };
+
+    const setMode = (m) => {
+      mode = m;
+      prefs.mode = m;
+      save(K.prefs, prefs);
+      $('m-ai').classList.toggle('page-btn-outline', m !== 'ai');
+      $('m-pvp').classList.toggle('page-btn-outline', m !== 'pvp');
+      $('style-wrap').hidden = m !== 'ai';
+      reset();
+    };
+
+    const syncSound = () => {
+      $('snd').textContent = sfx.on ? 'Sound on' : 'Sound off';
+      $('snd').setAttribute('aria-pressed', String(sfx.on));
+    };
+
+    $('roll').addEventListener('click', (e) => { e.currentTarget.blur(); doRoll(); });
+    $('reroll').addEventListener('click', (e) => { e.currentTarget.blur(); doReroll(); });
+    $('keep').addEventListener('click', (e) => { e.currentTarget.blur(); doMove(); });
+    $('new').addEventListener('click', reset);
+    $('again').addEventListener('click', reset);
+    $('m-ai').addEventListener('click', () => setMode('ai'));
+    $('m-pvp').addEventListener('click', () => setMode('pvp'));
+    $('size').addEventListener('change', () => {
+      total = Number($('size').value);
+      prefs.size = total;
+      save(K.prefs, prefs);
+      reset();
+    });
+    $('style').addEventListener('change', () => {
+      prefs.style = $('style').value;
+      save(K.prefs, prefs);
+    });
+    $('snd').addEventListener('click', () => {
+      sfx.set(!sfx.on);
+      syncSound();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = e.target.tagName;
+      if (tag === 'SELECT' || tag === 'INPUT' || tag === 'BUTTON') return;
+      const k = e.key.toLowerCase();
+      if (isAI()) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (phase === 'idle') doRoll();
+        else if (phase === 'choose') doMove();
+      } else if (k === 'r') {
+        doReroll();
+      } else if (k === 'm') {
+        sfx.set(!sfx.on);
+        syncSound();
+      }
+    });
+
+    $('size').value = String(total);
+    $('style').value = prefs.style;
+    syncSound();
+    setMode(mode);
+  })();
+</script>

@@ -1,0 +1,850 @@
+---
+layout: app
+title: "Raptor Dash"
+description: >
+  An endless runner. Jump, duck and double-jump a raptor through generated levels in day,
+  dusk or night.
+permalink: /tools/games/raptor-dash/
+---
+
+<style>
+  .g {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: .8rem;
+    width: 100%;
+    max-width: 60rem;
+    margin: 0 auto;
+  }
+
+  .g-intro {
+    margin: 0;
+    color: var(--muted);
+    max-width: 44rem;
+  }
+
+  .g-opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1.2rem;
+    align-items: center;
+  }
+
+  .g-opt {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    font-size: .92rem;
+  }
+
+  .g-opt select {
+    padding: .35rem .55rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--field);
+    color: var(--ink);
+    font: inherit;
+  }
+
+  .g-hud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: .4rem 1.6rem;
+  }
+
+  .g-stat {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+
+  .g-stat span {
+    font-size: .8rem;
+    color: var(--muted);
+  }
+
+  .g-stat b {
+    font-size: 1.25rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .g-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    align-items: center;
+  }
+
+  .g-row .btn {
+    margin: 0;
+  }
+
+  .btn:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+  }
+
+  .g-stage {
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+
+  .g-over {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    padding: 1rem;
+    background: rgba(5, 10, 24, .72);
+    color: #f1f5f9;
+    text-align: center;
+  }
+
+  .g-over.show {
+    display: flex;
+  }
+
+  .g-over h2 {
+    margin: 0;
+    font-size: 1.8rem;
+  }
+
+  .g-over p {
+    margin: 0 0 .7rem;
+    color: #cbd5e1;
+    max-width: 26rem;
+  }
+
+  .g-over .btn {
+    margin: 0;
+  }
+
+  .r-touch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .6rem;
+  }
+
+  .r-touch button {
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--rail);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 700;
+    touch-action: manipulation;
+  }
+
+  .r-touch button:active {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .g-note {
+    margin: 0;
+    color: var(--muted);
+    font-size: .88rem;
+  }
+</style>
+
+<div class="g">
+  <p class="g-intro">Run as far as you can. Jump spikes and barrels, duck under drones, and press jump again in the air
+    for a boost. Levels are generated fresh every run.</p>
+
+  <div class="g-opts">
+    <label class="g-opt">Difficulty
+      <select id="diff">
+        <option value="easy">Easy</option>
+        <option value="normal" selected>Normal</option>
+        <option value="hard">Hard</option>
+      </select>
+    </label>
+    <label class="g-opt">Scenery
+      <select id="theme">
+        <option value="day" selected>Day</option>
+        <option value="dusk">Dusk</option>
+        <option value="night">Night</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="g-hud">
+    <div class="g-stat"><span>Score</span><b id="score">0</b></div>
+    <div class="g-stat"><span>Best</span><b id="best">0</b></div>
+    <div class="g-stat"><span>Level</span><b id="level">1</b></div>
+  </div>
+
+  <div class="g-stage" id="stage">
+    <canvas id="cv" width="960" height="540"></canvas>
+    <div class="g-over show" id="over">
+      <h2 id="over-title">Raptor Dash</h2>
+      <p id="over-text">Press Space, tap, or use the button to start running.</p>
+      <button class="btn" id="go" type="button">Start</button>
+    </div>
+  </div>
+
+  <div class="r-touch">
+    <button type="button" id="tj">Jump</button>
+    <button type="button" id="td">Duck</button>
+  </div>
+
+  <div class="g-row">
+    <button class="btn btn-small page-btn-outline" id="pause" type="button" disabled>Pause</button>
+    <button class="btn btn-small page-btn-outline" id="snd" type="button" aria-pressed="true">Sound on</button>
+  </div>
+  <p class="g-note">Jump with Space, W or the up arrow. Duck with S or the down arrow. P pauses. On a touch screen, tap
+    the top of the scene to jump and hold the bottom to duck.</p>
+</div>
+
+<script>
+  (() => {
+    'use strict';
+
+    const W = 960;
+    const H = 540;
+    const GROUND = 420;
+    const GRAVITY = 2400;
+    const JUMP = -880;
+    const BOOST = -560;
+    const K = { best: 'raptor:best', snd: 'raptor:sound', prefs: 'raptor:prefs' };
+    const DIFF = {
+      easy: { start: 210, ramp: 9, max: 400, gap: 380, gapVar: 200, spike: 0.55, barrel: 0.35 },
+      normal: { start: 250, ramp: 13, max: 500, gap: 320, gapVar: 180, spike: 0.5, barrel: 0.32 },
+      hard: { start: 300, ramp: 17, max: 600, gap: 265, gapVar: 160, spike: 0.45, barrel: 0.3 }
+    };
+    const THEMES = {
+      day: { skyTop: '#7fc4ee', skyMid: '#bfe9ff', skyBot: '#eef8ff', far: '#a9c8de', near: '#7fa8c4', gTop: '#c8a87b', gMid: '#b8945f', gBot: '#a57c47', speck: '#8a7455', grass: '#7d9c5a', sun: 'rgba(255,245,200,0.95)', glow: 'rgba(255,245,200,0)', cloud: 'rgba(255,255,255,0.85)', bird: '#333333', dino: '#0a3d20', eye: '#ffffff', stars: false },
+      dusk: { skyTop: '#3d2255', skyMid: '#d97655', skyBot: '#f2b06c', far: '#7a4b6f', near: '#5b3a55', gTop: '#6b4a3a', gMid: '#523a2c', gBot: '#3d2b21', speck: '#2e1f17', grass: '#8b6b3a', sun: 'rgba(255,190,120,0.95)', glow: 'rgba(255,190,120,0)', cloud: 'rgba(255,200,160,0.7)', bird: '#2a1a1a', dino: '#1a2e1e', eye: '#ffe8b0', stars: false },
+      night: { skyTop: '#050a18', skyMid: '#0f1e38', skyBot: '#1e3350', far: '#1a2a45', near: '#0f1b30', gTop: '#2a3245', gMid: '#1c2330', gBot: '#0e131b', speck: '#080b12', grass: '#3a5f4a', sun: 'rgba(220,235,255,0.9)', glow: 'rgba(220,235,255,0)', cloud: 'rgba(150,180,220,0.35)', bird: '#8899aa', dino: '#4a7a5c', eye: '#ffffff', stars: true }
+    };
+    const $ = (id) => document.getElementById(id);
+    const cv = $('cv');
+    const ctx = cv.getContext('2d');
+
+    const load = (key, fallback) => {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    };
+    const save = (key, value) => {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { }
+    };
+
+    const sfx = (() => {
+      let ac = null;
+      let on = load(K.snd, true);
+      const get = () => {
+        if (!ac) {
+          const A = window.AudioContext || window.webkitAudioContext;
+          if (!A) return null;
+          ac = new A();
+        }
+        if (ac.state === 'suspended') ac.resume();
+        return ac;
+      };
+      return {
+        get on() { return on; },
+        set(v) { on = v; save(K.snd, v); },
+        unlock: get,
+        tone(f, d, type = 'sine', v = 0.04) {
+          if (!on) return;
+          const c = get();
+          if (!c) return;
+          const o = c.createOscillator();
+          const g = c.createGain();
+          o.type = type;
+          o.frequency.value = f;
+          g.gain.setValueAtTime(v, c.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + d);
+          o.connect(g).connect(c.destination);
+          o.start();
+          o.stop(c.currentTime + d);
+        }
+      };
+    })();
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = W * dpr;
+    cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const mkRng = (seed) => {
+      let t = seed >>> 0;
+      return () => {
+        t += 0x6D2B79F5;
+        let r = Math.imul(t ^ (t >>> 15), 1 | t);
+        r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
+        return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+      };
+    };
+
+    const prefs = Object.assign({ diff: 'normal', theme: 'day' }, load(K.prefs, {}));
+    let best = load(K.best, { easy: 0, normal: 0, hard: 0 });
+    let rng = mkRng(Date.now());
+    let phase = 'ready';
+    let last = 0;
+    let elapsed = 0;
+    let distance = 0;
+    let speed = 0;
+    let level = 1;
+    let score = 0;
+    let cfg = DIFF.normal;
+    let theme = THEMES.day;
+    let nextGap = 0;
+    let sinceSpawn = 0;
+    let obstacles = [];
+    let particles = [];
+    let clouds = [];
+    let birds = [];
+    let specks = [];
+    let tufts = [];
+    let stars = [];
+    const pl = { x: 140, y: GROUND - 60, vy: 0, w: 52, h: 60, ground: true, jumping: false, duck: false, boost: false, frame: 0, ft: 0 };
+
+    const mkCloud = () => {
+      const layer = Math.floor(rng() * 3);
+      const size = [180 + rng() * 200, 120 + rng() * 150, 80 + rng() * 100][layer];
+      const spd = [10 + rng() * 20, 25 + rng() * 30, 45 + rng() * 45][layer];
+      const alpha = [0.35 + rng() * 0.25, 0.55 + rng() * 0.2, 0.75 + rng() * 0.2][layer];
+      const y = [30 + rng() * 60, 70 + rng() * 70, 110 + rng() * 90][layer];
+      return { x: rng() * W * 1.3, y, w: size, spd, alpha, layer };
+    };
+    const mkBird = () => ({ x: W + rng() * 200, y: 40 + rng() * 140, spd: 70 + rng() * 110, size: 10 + rng() * 8, type: Math.floor(rng() * 3), ph: rng() * 6.28, ws: 8 + rng() * 6 });
+
+    const decor = () => {
+      specks = [];
+      tufts = [];
+      stars = [];
+      for (let i = 0; i < 140; i++) specks.push({ x: rng() * W * 2, y: GROUND + 4 + rng() * 70, s: 2 + rng() * 5, t: Math.floor(rng() * 3), a: 0.25 + rng() * 0.4 });
+      for (let i = 0; i < 90; i++) tufts.push({ x: rng() * W * 2, h: 4 + rng() * 7, lean: (rng() - 0.5) * 3 });
+      for (let i = 0; i < 130; i++) stars.push({ x: rng() * W, y: rng() * (GROUND - 80), r: 0.4 + rng() * 1.4, tw: rng() * 6.28 });
+    };
+
+    const puff = (x, y, color, n = 16, sp = 380) => {
+      for (let i = 0; i < n; i++) {
+        const a = rng() * 6.283;
+        const s = sp * (0.35 + rng() * 0.9);
+        const life = 0.7 + rng() * 0.7;
+        particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 120, life, max: life, size: 2 + rng() * 3, color });
+      }
+    };
+
+    const jump = () => {
+      if (phase !== 'playing') return;
+      if (pl.ground && !pl.duck) {
+        pl.vy = JUMP;
+        pl.ground = false;
+        pl.jumping = true;
+        pl.boost = true;
+        sfx.tone(420, 0.06, 'sine', 0.03);
+      } else if (!pl.ground && pl.boost) {
+        pl.vy = BOOST;
+        pl.boost = false;
+        sfx.tone(620, 0.09, 'triangle', 0.035);
+        puff(pl.x + pl.w / 2, pl.y + pl.h, theme.dino, 10, 140);
+      }
+    };
+    const duckOn = () => {
+      if (phase !== 'playing' || !pl.ground) return;
+      pl.duck = true;
+      pl.w = 66;
+      pl.h = 36;
+      pl.y = GROUND - pl.h;
+    };
+    const duckOff = () => {
+      if (!pl.duck) return;
+      pl.duck = false;
+      pl.w = 52;
+      pl.h = 60;
+      pl.y = GROUND - pl.h;
+    };
+
+    const spawn = () => {
+      const r = rng();
+      const type = level < 2 ? (r < 0.65 ? 'spike' : 'barrel') : r < cfg.spike ? 'spike' : r < cfg.spike + cfg.barrel ? 'barrel' : 'drone';
+      let o;
+      if (type === 'spike') {
+        const h = 48 + Math.round(rng() * 40);
+        o = { type, x: W + 80, y: GROUND - h, w: 30 + Math.round(rng() * 16), h };
+      } else if (type === 'barrel') {
+        const h = 40 + Math.round(rng() * 26);
+        o = { type, x: W + 80, y: GROUND - h, w: 46 + Math.round(rng() * 30), h };
+      } else {
+        const y = GROUND - (55 + Math.round(rng() * 40)) - 38;
+        o = { type, x: W + 80, y, w: 62, h: 38, base: y, osc: rng() * 6.28, amp: 4 + rng() * 5, os: 2.5 + rng() * 1.5 };
+      }
+      obstacles.push(o);
+      nextGap = cfg.gap + rng() * cfg.gapVar + o.w;
+      sinceSpawn = 0;
+    };
+
+    const hitbox = (o) => {
+      if (o.type === 'spike') return { x: o.x + o.w * 0.22, y: o.y + o.h * 0.35, w: o.w * 0.56, h: o.h * 0.65 };
+      if (o.type === 'barrel') return { x: o.x + 3, y: o.y + 3, w: o.w - 6, h: o.h - 6 };
+      return { x: o.x + 5, y: o.y + 5, w: o.w - 10, h: o.h - 10 };
+    };
+    const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+
+    const crash = () => {
+      phase = 'over';
+      sfx.tone(120, 0.18, 'square', 0.06);
+      puff(pl.x + pl.w / 2, pl.y + pl.h / 2, '#ff6b6b', 26, 460);
+      const isBest = score > best[prefs.diff];
+      if (isBest) {
+        best[prefs.diff] = score;
+        save(K.best, best);
+      }
+      $('best').textContent = best[prefs.diff];
+      $('over-title').textContent = 'Extinct';
+      $('over-text').textContent = 'Score ' + score + ' on level ' + level + '.' + (isBest ? ' New best score.' : ' Best ' + best[prefs.diff] + '.');
+      $('go').textContent = 'Run again';
+      $('over').classList.add('show');
+      $('pause').disabled = true;
+    };
+
+    const update = (dt) => {
+      elapsed += dt;
+      distance += speed * dt;
+      const lv = 1 + Math.floor(distance / 1500);
+      if (lv !== level) {
+        level = lv;
+        $('level').textContent = level;
+        sfx.tone(700, 0.1, 'triangle', 0.03);
+      }
+      speed = Math.min(cfg.max, cfg.start + (level - 1) * cfg.ramp);
+      pl.vy += GRAVITY * dt;
+      pl.y += pl.vy * dt;
+      if (pl.y + pl.h >= GROUND) {
+        pl.y = GROUND - pl.h;
+        pl.vy = 0;
+        if (!pl.ground) puff(pl.x + pl.w / 2, GROUND, 'rgba(220,200,160,0.9)', 6, 120);
+        pl.ground = true;
+        pl.jumping = false;
+        pl.boost = false;
+      }
+      if (pl.ground && !pl.duck) {
+        pl.ft += dt;
+        if (pl.ft > 0.1) {
+          pl.ft = 0;
+          pl.frame ^= 1;
+        }
+      }
+      const scroll = speed * dt;
+      obstacles.forEach((o) => {
+        o.x -= scroll;
+        if (o.type === 'drone') {
+          o.osc += dt * o.os;
+          o.y = o.base + Math.sin(o.osc) * o.amp;
+        }
+      });
+      obstacles = obstacles.filter((o) => o.x + o.w > -60);
+      sinceSpawn += scroll;
+      if (sinceSpawn >= nextGap) spawn();
+      score = Math.floor(distance / 10) + level * 25;
+      $('score').textContent = score;
+      clouds.forEach((c) => { c.x -= (c.spd + speed * 0.15) * dt * [0.25, 0.5, 0.85][c.layer]; });
+      clouds = clouds.filter((c) => c.x + c.w > -220);
+      if (clouds.length < 14 && rng() < 0.02) clouds.push(mkCloud());
+      birds.forEach((b) => { b.x -= (b.spd + speed * 0.1) * dt; b.ph += dt * b.ws; });
+      birds = birds.filter((b) => b.x > -60);
+      if (birds.length < 3 && rng() < 0.006) birds.push(mkBird());
+      specks.forEach((t) => { t.x -= scroll * 0.55; if (t.x < -20) t.x += W * 2; });
+      tufts.forEach((g) => { g.x -= scroll * 0.9; if (g.x < -20) g.x += W * 2; });
+      const p = hitboxPlayer();
+      if (obstacles.some((o) => overlap(p, hitbox(o)))) crash();
+    };
+
+    const hitboxPlayer = () => (pl.duck
+      ? { x: pl.x + 8, y: pl.y + 2, w: pl.w - 16, h: pl.h - 4 }
+      : { x: pl.x + 6, y: pl.y + 4, w: pl.w - 12, h: pl.h - 8 });
+
+    const rr = (x, y, w, h, r) => {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    };
+
+    const drawRaptor = () => {
+      const w = pl.w;
+      const h = pl.h;
+      ctx.save();
+      ctx.translate(pl.x + w / 2, pl.y + h);
+      ctx.scale(pl.duck ? 1.15 : 1, pl.duck ? 0.72 : 1);
+      ctx.fillStyle = theme.dino;
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.35, -h * 0.55);
+      ctx.lineTo(-w * 0.85, -h * 0.35);
+      ctx.lineTo(-w * 0.75, -h * 0.15);
+      ctx.lineTo(-w * 0.3, -h * 0.3);
+      ctx.closePath();
+      ctx.fill();
+      rr(-w * 0.4, -h * 0.9, w * 0.78, h * 0.68, 8);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(w * 0.1, -h * 0.75);
+      ctx.lineTo(w * 0.32, -h * 1.05);
+      ctx.lineTo(w * 0.42, -h * 0.82);
+      ctx.lineTo(w * 0.2, -h * 0.55);
+      ctx.closePath();
+      ctx.fill();
+      rr(w * 0.2, -h * 1.14, w * 0.42, h * 0.3, 6);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(w * 0.55, -h * 1.1);
+      ctx.lineTo(w * 0.72, -h * 1.02);
+      ctx.lineTo(w * 0.72, -h * 0.94);
+      ctx.lineTo(w * 0.55, -h * 0.88);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = theme.eye;
+      ctx.beginPath();
+      ctx.arc(w * 0.5, -h, 2.4, 0, 6.283);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,0.9)';
+      ctx.beginPath();
+      ctx.arc(w * 0.505, -h * 0.998, 1.1, 0, 6.283);
+      ctx.fill();
+      ctx.fillStyle = theme.dino;
+      const ph = pl.ground && !pl.duck ? pl.frame : 0;
+      const back = ph === 0 ? 0 : 4;
+      const front = ph === 0 ? 4 : 0;
+      ctx.fillRect(-w * 0.2, -h * 0.28 + back, 7, h * 0.3 - back);
+      ctx.fillRect(-w * 0.24, -h * 0.02, 12, 4);
+      ctx.fillRect(w * 0.02, -h * 0.28 + front, 7, h * 0.3 - front);
+      ctx.fillRect(0, -h * 0.02, 12, 4);
+      ctx.fillRect(w * 0.22, -h * 0.52, 8, 4);
+      ctx.restore();
+    };
+
+    const drawScene = () => {
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, theme.skyTop);
+      sky.addColorStop(0.5, theme.skyMid);
+      sky.addColorStop(1, theme.skyBot);
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+      if (theme.stars) {
+        stars.forEach((s) => {
+          ctx.globalAlpha = 0.4 + (0.5 + 0.5 * Math.sin(elapsed * 1.5 + s.tw)) * 0.6;
+          ctx.fillStyle = '#e8eeff';
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, 6.283);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+      }
+      const sg = ctx.createRadialGradient(W - 130, 100, 10, W - 130, 100, 170);
+      sg.addColorStop(0, theme.sun);
+      sg.addColorStop(1, theme.glow);
+      ctx.fillStyle = sg;
+      ctx.fillRect(W - 330, -100, 400, 400);
+      [[theme.far, 40, 70, 0.011, 1.2, 40, 0.023, 22, 40], [theme.near, 20, 40, 0.017, 2.7, 26, 0.031, 12, 30]].forEach(([col, base, lift, f1, ph, a1, f2, a2, step]) => {
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.moveTo(0, GROUND - base);
+        for (let x = 0; x <= W; x += step) ctx.lineTo(x, GROUND - lift - Math.sin(x * f1 + ph) * a1 - Math.cos(x * f2) * a2);
+        ctx.lineTo(W, GROUND);
+        ctx.lineTo(0, GROUND);
+        ctx.closePath();
+        ctx.fill();
+      });
+      clouds.forEach((c) => {
+        ctx.globalAlpha = c.alpha;
+        ctx.fillStyle = theme.cloud;
+        const cx = c.x + c.w / 2;
+        const cy = c.y + c.w * 0.05;
+        const r = c.w * 0.22;
+        ctx.beginPath();
+        ctx.arc(cx - r * 1.2, cy, r * 0.85, 0, 6.283);
+        ctx.arc(cx, cy - r * 0.35, r * 1.05, 0, 6.283);
+        ctx.arc(cx + r * 1.1, cy, r * 0.9, 0, 6.283);
+        ctx.arc(cx + r * 0.1, cy + r * 0.4, r * 0.95, 0, 6.283);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = theme.bird;
+      ctx.lineWidth = 1.4;
+      birds.forEach((b) => {
+        const flap = Math.sin(b.ph) * b.size * 0.55;
+        ctx.beginPath();
+        ctx.moveTo(b.x - b.size, b.y - flap);
+        ctx.lineTo(b.x, b.y);
+        ctx.lineTo(b.x + b.size, b.y - flap);
+        ctx.stroke();
+      });
+      const gg = ctx.createLinearGradient(0, GROUND, 0, GROUND + 120);
+      gg.addColorStop(0, theme.gTop);
+      gg.addColorStop(0.35, theme.gMid);
+      gg.addColorStop(1, theme.gBot);
+      ctx.fillStyle = gg;
+      ctx.fillRect(0, GROUND, W, H - GROUND);
+      ctx.strokeStyle = 'rgba(0,0,0,0.15)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, GROUND + 0.5);
+      ctx.lineTo(W, GROUND + 0.5);
+      ctx.stroke();
+      ctx.fillStyle = theme.speck;
+      specks.forEach((t) => {
+        ctx.globalAlpha = t.a;
+        if (t.t === 1) {
+          ctx.beginPath();
+          ctx.arc(t.x, t.y, t.s * 0.5, 0, 6.283);
+          ctx.fill();
+        } else {
+          ctx.fillRect(t.x, t.y, t.s, 1.5);
+        }
+      });
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = theme.grass;
+      ctx.lineWidth = 1.4;
+      tufts.forEach((g) => {
+        ctx.beginPath();
+        ctx.moveTo(g.x, GROUND);
+        ctx.lineTo(g.x + g.lean - 2, GROUND - g.h);
+        ctx.moveTo(g.x, GROUND);
+        ctx.lineTo(g.x + g.lean + 2, GROUND - g.h * 0.85);
+        ctx.moveTo(g.x, GROUND);
+        ctx.lineTo(g.x + g.lean, GROUND - g.h * 1.05);
+        ctx.stroke();
+      });
+    };
+
+    const drawObstacle = (o) => {
+      ctx.save();
+      if (o.type === 'spike') {
+        ctx.fillStyle = '#2b6b3b';
+        ctx.beginPath();
+        ctx.moveTo(o.x, o.y + o.h);
+        ctx.lineTo(o.x + o.w * 0.5, o.y);
+        ctx.lineTo(o.x + o.w, o.y + o.h);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = 'rgba(120,200,120,0.35)';
+        ctx.beginPath();
+        ctx.moveTo(o.x + o.w * 0.5, o.y);
+        ctx.lineTo(o.x + o.w * 0.5, o.y + o.h * 0.75);
+        ctx.lineTo(o.x + o.w * 0.72, o.y + o.h);
+        ctx.lineTo(o.x + o.w * 0.5, o.y + o.h);
+        ctx.closePath();
+        ctx.fill();
+      } else if (o.type === 'barrel') {
+        ctx.fillStyle = '#7f4b20';
+        rr(o.x, o.y, o.w, o.h, 8);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.10)';
+        ctx.fillRect(o.x + 6, o.y + 5, o.w - 12, 4);
+        ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(o.x + 3, o.y + o.h * 0.3);
+        ctx.lineTo(o.x + o.w - 3, o.y + o.h * 0.3);
+        ctx.moveTo(o.x + 3, o.y + o.h * 0.7);
+        ctx.lineTo(o.x + o.w - 3, o.y + o.h * 0.7);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#263238';
+        rr(o.x, o.y, o.w, o.h, 8);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(124,200,255,0.98)';
+        ctx.beginPath();
+        ctx.ellipse(o.x + o.w * 0.5, o.y + o.h * 0.5, o.w * 0.24, o.h * 0.28, 0, 0, 6.283);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        ctx.beginPath();
+        ctx.arc(o.x + 8, o.y + 6, 5, 0, 6.283);
+        ctx.arc(o.x + o.w - 8, o.y + 6, 5, 0, 6.283);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,80,80,' + (0.5 + (0.5 + 0.5 * Math.sin(elapsed * 8)) * 0.5) + ')';
+        ctx.beginPath();
+        ctx.arc(o.x + o.w * 0.5, o.y + o.h - 5, 2, 0, 6.283);
+        ctx.fill();
+      }
+      ctx.restore();
+    };
+
+    const render = () => {
+      drawScene();
+      obstacles.forEach(drawObstacle);
+      drawRaptor();
+      particles.forEach((p) => {
+        ctx.globalAlpha = Math.max(0, p.life / p.max);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+      });
+      ctx.globalAlpha = 1;
+    };
+
+    const frame = (now) => {
+      const dt = Math.min((now - last) / 1000, 0.033);
+      last = now;
+      if (phase === 'playing') update(dt);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.vy += 900 * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+      render();
+      requestAnimationFrame(frame);
+    };
+
+    const reset = () => {
+      rng = mkRng(Date.now());
+      cfg = DIFF[prefs.diff];
+      theme = THEMES[prefs.theme];
+      pl.y = GROUND - 60;
+      pl.vy = 0;
+      pl.w = 52;
+      pl.h = 60;
+      pl.ground = true;
+      pl.jumping = false;
+      pl.duck = false;
+      pl.boost = false;
+      obstacles = [];
+      particles = [];
+      birds = [];
+      clouds = [];
+      for (let i = 0; i < 8; i++) clouds.push(mkCloud());
+      decor();
+      distance = 0;
+      elapsed = 0;
+      level = 1;
+      score = 0;
+      speed = cfg.start;
+      sinceSpawn = 0;
+      nextGap = 420;
+      $('score').textContent = '0';
+      $('level').textContent = '1';
+      $('best').textContent = best[prefs.diff];
+    };
+
+    const start = () => {
+      sfx.unlock();
+      reset();
+      phase = 'playing';
+      $('over').classList.remove('show');
+      $('pause').disabled = false;
+      $('pause').textContent = 'Pause';
+    };
+
+    const setPaused = (v) => {
+      if (v && phase === 'playing') {
+        phase = 'paused';
+        $('over-title').textContent = 'Paused';
+        $('over-text').textContent = 'Press P or Resume to carry on.';
+        $('go').textContent = 'Resume';
+        $('over').classList.add('show');
+        $('pause').textContent = 'Resume';
+      } else if (!v && phase === 'paused') {
+        phase = 'playing';
+        $('over').classList.remove('show');
+        $('pause').textContent = 'Pause';
+        last = performance.now();
+      }
+    };
+
+    const syncSound = () => {
+      $('snd').textContent = sfx.on ? 'Sound on' : 'Sound off';
+      $('snd').setAttribute('aria-pressed', String(sfx.on));
+    };
+
+    $('go').addEventListener('click', () => (phase === 'paused' ? setPaused(false) : start()));
+    $('pause').addEventListener('click', () => setPaused(phase === 'playing'));
+    $('snd').addEventListener('click', () => { sfx.set(!sfx.on); syncSound(); });
+    $('diff').addEventListener('change', () => {
+      prefs.diff = $('diff').value;
+      save(K.prefs, prefs);
+      if (phase === 'playing' || phase === 'paused' || phase === 'over') start();
+      else { reset(); }
+    });
+    $('theme').addEventListener('change', () => {
+      prefs.theme = $('theme').value;
+      save(K.prefs, prefs);
+      theme = THEMES[prefs.theme];
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = e.target.tagName;
+      if (tag === 'SELECT' || tag === 'INPUT') return;
+      const k = e.key.toLowerCase();
+      if (k === ' ' || k === 'arrowup' || k === 'w') {
+        if (tag === 'BUTTON' && k === ' ') return;
+        e.preventDefault();
+        if (phase === 'ready' || phase === 'over') start();
+        else jump();
+      } else if (k === 'arrowdown' || k === 's') {
+        e.preventDefault();
+        duckOn();
+      } else if (k === 'p' || k === 'escape') {
+        e.preventDefault();
+        setPaused(phase === 'playing');
+      } else if (k === 'm') {
+        sfx.set(!sfx.on);
+        syncSound();
+      }
+    });
+    document.addEventListener('keyup', (e) => {
+      const k = e.key.toLowerCase();
+      if (k === 'arrowdown' || k === 's') duckOff();
+    });
+
+    $('stage').addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      if (phase === 'ready' || phase === 'over') return;
+      const r = cv.getBoundingClientRect();
+      if ((e.clientY - r.top) / r.height > 0.65) duckOn();
+      else jump();
+    });
+    const stopDuck = () => duckOff();
+    $('stage').addEventListener('pointerup', stopDuck);
+    $('stage').addEventListener('pointercancel', stopDuck);
+    $('tj').addEventListener('pointerdown', (e) => { e.preventDefault(); if (phase === 'ready' || phase === 'over') start(); else jump(); });
+    $('td').addEventListener('pointerdown', (e) => { e.preventDefault(); duckOn(); });
+    $('td').addEventListener('pointerup', stopDuck);
+    $('td').addEventListener('pointercancel', stopDuck);
+    $('td').addEventListener('pointerleave', stopDuck);
+
+    window.addEventListener('blur', () => setPaused(true));
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) setPaused(true);
+    });
+
+    document.querySelectorAll('.btn, .r-touch button').forEach((b) => b.addEventListener('click', () => b.blur()));
+    $('diff').value = prefs.diff;
+    $('theme').value = prefs.theme;
+    syncSound();
+    reset();
+    requestAnimationFrame((t) => {
+      last = t;
+      requestAnimationFrame(frame);
+    });
+  })();
+</script>

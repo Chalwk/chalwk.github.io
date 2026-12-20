@@ -1,0 +1,335 @@
+---
+layout: app
+title: "Giggly"
+description: >
+  A joke machine. Fetch jokes from public joke services, or use the built-in set when you are
+  offline.
+permalink: /tools/games/giggly/
+---
+
+<style>
+  .g {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    width: 100%;
+    max-width: 40rem;
+    margin: 0 auto;
+  }
+
+  .g-intro {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .g-opt {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+    font-size: .85rem;
+    color: var(--muted);
+    max-width: 22rem;
+  }
+
+  .g-opt select {
+    padding: .4rem .6rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--field);
+    color: var(--ink);
+    font: inherit;
+    font-size: .95rem;
+  }
+
+  .g-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    align-items: center;
+  }
+
+  .g-row .btn {
+    margin: 0;
+  }
+
+  .btn:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+  }
+
+  .j-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1rem;
+    min-height: 12rem;
+    padding: 1.6rem 1.4rem;
+    border: 1px solid var(--line);
+    border-left: 6px solid var(--accent);
+    border-radius: 8px;
+    background: var(--field);
+  }
+
+  .j-text {
+    margin: 0;
+    font-size: 1.3rem;
+    line-height: 1.5;
+    transition: opacity .2s;
+  }
+
+  .j-text.fade {
+    opacity: 0;
+  }
+
+  .j-punch {
+    margin: 0;
+    font-size: 1.3rem;
+    line-height: 1.5;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .j-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .3rem 1rem;
+    font-size: .85rem;
+    color: var(--muted);
+  }
+
+  .g-note {
+    margin: 0;
+    color: var(--muted);
+    font-size: .88rem;
+  }
+</style>
+
+<div class="g">
+  <p class="g-intro">Press the button for a fresh joke. Two-part jokes keep the punchline hidden until you ask for it.
+  </p>
+
+  <label class="g-opt">Joke source
+    <select id="src"></select>
+  </label>
+
+  <div class="j-card" aria-live="polite">
+    <p class="j-text" id="setup">Warming up the joke machine...</p>
+    <p class="j-punch" id="punch" hidden></p>
+    <div class="j-meta"><span id="kind">Type: none yet</span><span id="from"></span></div>
+  </div>
+
+  <div class="g-row">
+    <button class="btn" id="next" type="button">New joke</button>
+    <button class="btn page-btn-outline" id="reveal" type="button" hidden>Show punchline</button>
+    <button class="btn page-btn-outline" id="copy" type="button">Copy</button>
+    <button class="btn page-btn-outline" id="share" type="button" hidden>Share</button>
+  </div>
+
+  <p class="g-note" id="status" role="status"></p>
+  <p class="g-note">Online sources make a request from your browser to the joke service you pick. Choose local jokes
+    only to keep everything on your device. Keys: J or Space for a new joke, P for the punchline, C to copy.</p>
+</div>
+
+<script>
+  (() => {
+    'use strict';
+
+    const K = { src: 'giggly:source' };
+    const $ = (id) => document.getElementById(id);
+
+    const LOCAL = [
+      ['Why do programmers prefer dark mode?', 'Because light attracts bugs.'],
+      ['Why did the scarecrow win an award?', 'He was outstanding in his field.'],
+      ['I had a joke about UDP.', 'I am not sure if you got it.'],
+      ['Why are parallel lines so friendly?', 'They have so much in common. It is a shame they will never meet.'],
+      ['What do you call a fish with no eyes?', 'A fsh.'],
+      ['Why did the bicycle fall over?', 'It was two tired.'],
+      ['What do you call cheese that is not yours?', 'Nacho cheese.'],
+      ['Why can you never trust an atom?', 'They make up everything.'],
+      ['What did the ocean say to the beach?', 'Nothing, it just waved.'],
+      ['Why did the math book look so sad?', 'It had too many problems.'],
+      ['What do you call a sleeping dinosaur?', 'A dino-snore.'],
+      ['How does a penguin build its house?', 'Igloos it together.'],
+      ['Why did the computer go to the doctor?', 'It had a virus.'],
+      ['What is a keyboard\'s favourite snack?', 'Chips and a byte of salsa.'],
+      ['Why was the cell phone wearing glasses?', 'It lost its contacts.'],
+      ['What do you call a bear with no teeth?', 'A gummy bear.'],
+      ['Why did the golfer bring two pairs of pants?', 'In case he got a hole in one.'],
+      ['What did one wall say to the other?', 'I will meet you at the corner.'],
+      ['Why do cows wear bells?', 'Because their horns do not work.'],
+      ['What do you call a boomerang that does not come back?', 'A stick.'],
+      ['Why did the tomato blush?', 'It saw the salad dressing.'],
+      ['What kind of tree fits in your hand?', 'A palm.'],
+      ['Why did the kiwi cross the road?', 'To prove it was not a chicken.'],
+      ['What do you call a pile of kittens?', 'A meowtain.'],
+      ['Why do seagulls fly over the sea?', 'Because if they flew over the bay, they would be bagels.'],
+      ['What did the left eye say to the right eye?', 'Between us, something smells.'],
+      ['How do you organise a space party?', 'You planet.'],
+      ['Why did the developer go broke?', 'He used up all his cache.'],
+      ['What is a ghost\'s favourite dessert?', 'I scream.'],
+      ['Why was the broom late?', 'It overswept.'],
+      ['What do you call an alligator in a vest?', 'An investigator.'],
+      ['Why did the cookie go to the nurse?', 'It felt crumby.'],
+      ['What is brown and sticky?', 'A stick.'],
+      ['Why do bees have sticky hair?', 'Because they use honeycombs.'],
+      ['I used to hate facial hair.', 'Then it grew on me.'],
+      ['I only know 25 letters of the alphabet.', 'I do not know y.'],
+      ['What do you call a factory that makes okay products?', 'A satisfactory.'],
+      ['I would tell you a construction joke.', 'But I am still working on it.'],
+      ['Why is it hard to have a conversation with a glacier?', 'It takes forever to break the ice.'],
+      ['What did the grape do when it got stepped on?', 'It let out a little wine.']
+    ];
+
+    const pairOf = (setup, punch) => ({ setup: String(setup).trim(), punch: String(punch).trim() });
+    const SOURCES = [
+      { id: 'dad', name: 'Dad jokes', host: 'icanhazdadjoke.com', url: 'https://icanhazdadjoke.com/', parse: (d) => ({ setup: d.joke }) },
+      { id: 'jokeapi', name: 'Any (family friendly)', host: 'jokeapi.dev', url: 'https://v2.jokeapi.dev/joke/Any?safe-mode', parse: (d) => (d.type === 'twopart' ? pairOf(d.setup, d.delivery) : { setup: d.joke }) },
+      { id: 'prog', name: 'Programming', host: 'jokeapi.dev', url: 'https://v2.jokeapi.dev/joke/Programming?safe-mode', parse: (d) => (d.type === 'twopart' ? pairOf(d.setup, d.delivery) : { setup: d.joke }) },
+      { id: 'official', name: 'Setup and punchline', host: 'official-joke-api.appspot.com', url: 'https://official-joke-api.appspot.com/jokes/random', parse: (d) => pairOf(d.setup, d.punchline) },
+      { id: 'chuck', name: 'Chuck Norris', host: 'api.chucknorris.io', url: 'https://api.chucknorris.io/jokes/random', parse: (d) => ({ setup: d.value }) }
+    ];
+
+    const sel = $('src');
+    const addOption = (value, label) => {
+      const o = document.createElement('option');
+      o.value = value;
+      o.textContent = label;
+      sel.appendChild(o);
+    };
+    addOption('mixed', 'All online sources');
+    SOURCES.forEach((s) => addOption(s.id, s.name));
+    addOption('local', 'Local jokes only (works offline)');
+
+    try { sel.value = localStorage.getItem(K.src) || 'mixed'; } catch (e) { sel.value = 'mixed'; }
+    if (!sel.value) sel.value = 'mixed';
+
+    let current = null;
+    let busy = false;
+    let rotate = 0;
+    let lastLocal = -1;
+
+    const status = (text) => { $('status').textContent = text; };
+
+    const localJoke = () => {
+      let i;
+      do { i = Math.floor(Math.random() * LOCAL.length); } while (i === lastLocal && LOCAL.length > 1);
+      lastLocal = i;
+      return Object.assign(pairOf(LOCAL[i][0], LOCAL[i][1]), { kind: 'local', host: 'built in' });
+    };
+
+    const fetchFrom = async (src) => {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 6000);
+      try {
+        const res = await fetch(src.url, { headers: { Accept: 'application/json' }, signal: ctl.signal });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const joke = src.parse(data);
+        if (!joke || !joke.setup) throw new Error('Empty joke');
+        return Object.assign(joke, { kind: src.name.toLowerCase(), host: src.host });
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+
+    const show = (joke) => {
+      current = joke;
+      const text = $('setup');
+      text.classList.add('fade');
+      setTimeout(() => {
+        text.textContent = joke.setup;
+        text.classList.remove('fade');
+      }, 160);
+      $('punch').hidden = true;
+      $('punch').textContent = joke.punch || '';
+      $('reveal').hidden = !joke.punch;
+      $('kind').textContent = 'Type: ' + joke.kind;
+      $('from').textContent = 'Source: ' + joke.host;
+      $('copy').disabled = false;
+    };
+
+    const reveal = () => {
+      if (!current || !current.punch) return;
+      $('punch').hidden = false;
+      $('reveal').hidden = true;
+    };
+
+    const next = async () => {
+      if (busy) return;
+      busy = true;
+      $('next').disabled = true;
+      const choice = sel.value;
+      try {
+        if (choice === 'local' || navigator.onLine === false) {
+          show(localJoke());
+          status(choice === 'local' ? 'Served from the built-in set.' : 'You are offline, so this one is from the built-in set.');
+          return;
+        }
+        const order = choice === 'mixed'
+          ? SOURCES.map((s, i) => SOURCES[(i + rotate) % SOURCES.length])
+          : [SOURCES.find((s) => s.id === choice)].concat(SOURCES.filter((s) => s.id !== choice));
+        rotate = (rotate + 1) % SOURCES.length;
+        status('Fetching a joke...');
+        for (let i = 0; i < order.length; i++) {
+          try {
+            let joke = await fetchFrom(order[i]);
+            if (current && joke.setup === current.setup) joke = await fetchFrom(order[i]);
+            show(joke);
+            status(i === 0 ? 'Fetched from ' + order[i].host + '.' : 'The first source failed, so this one is from ' + order[i].host + '.');
+            return;
+          } catch (e) {
+            if (choice !== 'mixed' && i === 0) status(order[0].host + ' did not answer, trying another source...');
+          }
+        }
+        show(localJoke());
+        status('No online source answered, so this one is from the built-in set.');
+      } finally {
+        busy = false;
+        $('next').disabled = false;
+      }
+    };
+
+    const text = () => (current ? current.setup + (current.punch ? ' ' + current.punch : '') : '');
+
+    $('copy').disabled = true;
+    $('next').addEventListener('click', next);
+    $('reveal').addEventListener('click', reveal);
+    $('copy').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(text());
+        status('Joke copied.');
+      } catch (e) {
+        status('Copying is not available in this browser.');
+      }
+    });
+    if (navigator.share) {
+      $('share').hidden = false;
+      $('share').addEventListener('click', async () => {
+        if (!current) return;
+        try { await navigator.share({ text: text() }); } catch (e) { }
+      });
+    }
+    sel.addEventListener('change', () => {
+      try { localStorage.setItem(K.src, sel.value); } catch (e) { }
+      next();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = e.target.tagName;
+      if (tag === 'SELECT' || tag === 'INPUT' || tag === 'BUTTON') return;
+      const k = e.key.toLowerCase();
+      if (k === 'j' || e.code === 'Space') {
+        e.preventDefault();
+        next();
+      } else if (k === 'p') {
+        reveal();
+      } else if (k === 'c') {
+        $('copy').click();
+      }
+    });
+
+    next();
+  })();
+</script>

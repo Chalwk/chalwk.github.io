@@ -1,0 +1,908 @@
+---
+layout: app
+title: "Spot the Difference"
+description: >
+  Compare two generated pictures and find every difference before time runs out. Twelve rounds,
+  hints and a saved best score."
+permalink: /tools/games/spot-the-difference/
+precache: /tools/games/spot-the-difference/spritesheet.png
+---
+
+<style>
+  .g {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: .9rem;
+    width: 100%;
+    max-width: 64rem;
+    margin: 0 auto;
+  }
+
+  .g-intro {
+    margin: 0;
+    color: var(--muted);
+    max-width: 46rem;
+  }
+
+  .g-opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1.1rem;
+    align-items: flex-end;
+  }
+
+  .g-opt {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+    font-size: .85rem;
+    color: var(--muted);
+  }
+
+  .g-opt select {
+    padding: .4rem .6rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--field);
+    color: var(--ink);
+    font: inherit;
+    font-size: .95rem;
+  }
+
+  .g-hud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: .4rem 1.6rem;
+  }
+
+  .g-stat {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+
+  .g-stat span {
+    font-size: .8rem;
+    color: var(--muted);
+  }
+
+  .g-stat b {
+    font-size: 1.25rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .g-msg {
+    flex: 1;
+    min-width: 12rem;
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .d-time {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: .6rem;
+    font-size: .88rem;
+    color: var(--muted);
+  }
+
+  .d-bar {
+    height: .7rem;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--field);
+    overflow: hidden;
+  }
+
+  .d-bar i {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background: var(--accent);
+    transition: width .9s linear;
+  }
+
+  .d-bar i.warn {
+    background: var(--warn);
+  }
+
+  .d-bar i.danger {
+    background: var(--bad);
+  }
+
+  .d-time b {
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    min-width: 3ch;
+    text-align: right;
+  }
+
+  .g-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    align-items: center;
+  }
+
+  .g-row .btn {
+    margin: 0;
+  }
+
+  .btn:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+  }
+
+  .g-stage {
+    position: relative;
+  }
+
+  .d-boards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .7rem;
+  }
+
+  .d-board {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    cursor: crosshair;
+    touch-action: manipulation;
+  }
+
+  .d-ring {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 3.5;
+  }
+
+  .d-tick {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .d-miss line {
+    stroke: var(--bad);
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+
+  .d-miss {
+    animation: d-fade .55s forwards;
+  }
+
+  .d-hint circle {
+    fill: none;
+    stroke: #fbbf24;
+    stroke-width: 4;
+    stroke-dasharray: 6 5;
+    animation: d-pulse .6s infinite alternate;
+  }
+
+  @keyframes d-fade {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes d-pulse {
+    to {
+      opacity: .35;
+    }
+  }
+
+  .g-over {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    padding: 1rem;
+    border-radius: 8px;
+    background: var(--glass);
+    text-align: center;
+  }
+
+  .g-over.show {
+    display: flex;
+  }
+
+  .g-over h2 {
+    margin: 0;
+    font-size: 1.7rem;
+  }
+
+  .g-over p {
+    margin: 0 0 .7rem;
+    color: var(--muted);
+    white-space: pre-line;
+  }
+
+  .g-note {
+    margin: 0;
+    color: var(--muted);
+    font-size: .88rem;
+  }
+
+  @media (max-width: 40rem) {
+    .d-boards {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="g">
+  <p class="g-intro">Two pictures look the same but are not. Click or tap the spot where you see a difference, on either
+    picture. Differences can be a colour, a size, a position or a missing object. Each miss costs time.</p>
+
+  <div class="g-opts">
+    <label class="g-opt">Scene size
+      <select id="size">
+        <option value="small" selected>Small</option>
+        <option value="medium">Medium</option>
+        <option value="large">Large</option>
+      </select>
+    </label>
+    <label class="g-opt">Difficulty
+      <select id="diff">
+        <option value="easy">Easy</option>
+        <option value="normal" selected>Normal</option>
+        <option value="hard">Hard</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="g-hud">
+    <div class="g-stat"><span>Score</span><b id="score">0</b></div>
+    <div class="g-stat"><span>Best</span><b id="best">0</b></div>
+    <div class="g-stat"><span id="round">Round 1 of 12</span><b id="found">0 / 0</b></div>
+    <div class="g-stat"><span>Streak</span><b id="combo">0</b></div>
+    <div class="g-stat"><span>Hints left</span><b id="hints">0</b></div>
+    <div class="g-msg" id="msg" role="status" aria-live="polite"></div>
+  </div>
+
+  <div class="d-time"><span>Time</span>
+    <div class="d-bar"><i id="fill"></i></div><b id="secs">60</b>
+  </div>
+
+  <div class="g-stage">
+    <div class="d-boards">
+      <svg class="d-board" id="left" viewBox="0 0 480 320" role="img" aria-label="Left picture"></svg>
+      <svg class="d-board" id="right" viewBox="0 0 480 320" role="img" aria-label="Right picture"></svg>
+    </div>
+    <div class="g-over" id="over">
+      <h2 id="over-title"></h2>
+      <p id="over-text"></p>
+      <button class="btn" id="again" type="button">New game</button>
+    </div>
+  </div>
+
+  <div class="g-row">
+    <button class="btn btn-small page-btn-outline" id="hint" type="button">Hint</button>
+    <button class="btn btn-small page-btn-outline" id="new" type="button">New game</button>
+    <button class="btn btn-small page-btn-outline" id="snd" type="button" aria-pressed="true">Sound on</button>
+  </div>
+  <p class="g-note">A hint circles one difference but costs time. Press H for a hint and M to mute.</p>
+</div>
+
+<script>
+  (() => {
+    'use strict';
+
+    const MAX_ROUND = 12;
+    const K = { best: 'spotdiff-best-score', snd: 'spotdiff:sound', prefs: 'spotdiff:prefs' };
+    const SIZES = { small: { w: 480, h: 320, min: 6, max: 8 }, medium: { w: 560, h: 360, min: 8, max: 11 }, large: { w: 640, h: 400, min: 10, max: 14 } };
+    const LEVELS = {
+      easy: { base: 80, min: 35, start: 4, step: 2, hit: 1.2, miss: 2, hintCost: 8, hints: 3 },
+      normal: { base: 65, min: 28, start: 5, step: 2, hit: 1, miss: 4, hintCost: 12, hints: 2 },
+      hard: { base: 50, min: 22, start: 6, step: 3, hit: 0.82, miss: 6, hintCost: 16, hints: 1 }
+    };
+    const THEMES = [
+      { id: 'meadow', name: 'Sunny Meadow', sky: ['#8ec9f0', '#d8f3ff'], ground: '#7bbf6a', line: '#5a9c4a', hillA: '#9ad786', hillB: '#6eb25c', accent: '#fde047', night: false },
+      { id: 'dusk', name: 'Dusky Orchard', sky: ['#f6a56b', '#5b3a86'], ground: '#4a3a5c', line: '#332748', hillA: '#6a527e', hillB: '#3f3355', accent: '#fef3c7', night: true },
+      { id: 'night', name: 'Starlit Garden', sky: ['#101c3d', '#1f3866'], ground: '#16233f', line: '#0d1730', hillA: '#1f3260', hillB: '#122042', accent: '#e5e7eb', night: true },
+      { id: 'desert', name: 'Dune Oasis', sky: ['#ffd68a', '#ffb3a0'], ground: '#e0b876', line: '#c99a55', hillA: '#eec688', hillB: '#d4a668', accent: '#fb923c', night: false },
+      { id: 'candy', name: 'Candy Grove', sky: ['#ffd1ee', '#fff0f8'], ground: '#f7a8c4', line: '#e084ab', hillA: '#ffb8d8', hillB: '#e894ba', accent: '#f472b6', night: false },
+      { id: 'deep', name: 'Underwater Reef', sky: ['#0b4f6c', '#1c7ea8'], ground: '#0a3a52', line: '#062938', hillA: '#0e5875', hillB: '#093f58', accent: '#67e8f9', night: true }
+    ];
+    const OBJECTS = {
+      sun: { r: 19, pal: ['#fbbf24', '#f97316', '#fde047', '#facc15'] },
+      cloud: { r: 16, pal: ['#ffffff', '#e5e7eb', '#cbd5e1', '#fde68a'] },
+      tree: { r: 18, pal: ['#22c55e', '#16a34a', '#4ade80', '#0d9488'] },
+      mushroom: { r: 16, pal: ['#ef4444', '#f97316', '#a855f7', '#ec4899'] },
+      star: { r: 16, pal: ['#fde047', '#fbbf24', '#67e8f9', '#f472b6'] },
+      heart: { r: 16, pal: ['#f472b6', '#ef4444', '#a855f7', '#fb7185'] },
+      moon: { r: 14, pal: ['#e5e7eb', '#fef3c7', '#93c5fd', '#c4b5fd'] },
+      flower: { r: 14, pal: ['#f472b6', '#fbbf24', '#f87171', '#a78bfa'] },
+      gem: { r: 16, pal: ['#67e8f9', '#a855f7', '#4ade80', '#f472b6'] },
+      ghost: { r: 14, pal: ['#e5e7eb', '#c4b5fd', '#93c5fd', '#fbcfe8'] },
+      balloon: { r: 18, pal: ['#f87171', '#60a5fa', '#facc15', '#4ade80'] },
+      fish: { r: 16, pal: ['#fb923c', '#38bdf8', '#f472b6', '#a3e635'] },
+      bird: { r: 14, pal: ['#38bdf8', '#a855f7', '#f472b6', '#fb923c'] },
+      bush: { r: 18, pal: ['#22c55e', '#16a34a', '#4ade80', '#0d9488'] }
+    };
+    const POOLS = {
+      meadow: { sky: ['sun', 'cloud', 'balloon', 'bird'], ground: ['tree', 'mushroom', 'flower', 'bush', 'heart'] },
+      dusk: { sky: ['cloud', 'balloon', 'bird', 'star'], ground: ['tree', 'mushroom', 'flower', 'bush', 'ghost'] },
+      night: { sky: ['moon', 'star', 'cloud', 'ghost'], ground: ['tree', 'mushroom', 'gem', 'bush', 'flower'] },
+      desert: { sky: ['sun', 'cloud', 'bird'], ground: ['tree', 'gem', 'mushroom', 'bush', 'star'] },
+      candy: { sky: ['cloud', 'heart', 'balloon', 'sun'], ground: ['tree', 'mushroom', 'flower', 'heart', 'bush'] },
+      deep: { sky: ['fish', 'star', 'ghost'], ground: ['fish', 'gem', 'star', 'flower', 'bush'] }
+    };
+    const DECOR = {
+      meadow: [['tree', 'cabin'], ['fence', 'tree', 'windmill']],
+      dusk: [['tree', 'cabin'], ['fence', 'windmill']],
+      night: [['tree', 'cabin'], ['fence', 'lighthouse']],
+      desert: [['cactus', 'rocks'], ['rocks', 'windmill']],
+      candy: [['tree', 'cabin'], ['fence', 'tree']],
+      deep: [['coral', 'rocks'], ['rocks', 'coral']]
+    };
+    const HILLS = [[[0.22, 8, 0.32, 0.11], [0.7, 12, 0.38, 0.09]], [[0.35, 6, 0.45, 0.13]], [[0.15, 10, 0.26, 0.1], [0.52, 4, 0.3, 0.14], [0.84, 12, 0.28, 0.09]], [[0.62, 10, 0.5, 0.12]]];
+    const LABEL = { recolor: 'a colour change', resize: 'a size change', move: 'a moved object', remove: 'a missing object' };
+    const KINDS = ['recolor', 'move', 'resize', 'remove', 'recolor', 'move', 'resize', 'remove'];
+    const GROUND_AT = 0.78;
+
+    const $ = (id) => document.getElementById(id);
+    const left = $('left');
+    const right = $('right');
+
+    const load = (key, fallback) => {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    };
+    const save = (key, value) => {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { }
+    };
+
+    const sfx = (() => {
+      let ac = null;
+      let on = load(K.snd, true);
+      const get = () => {
+        if (!ac) {
+          const A = window.AudioContext || window.webkitAudioContext;
+          if (!A) return null;
+          ac = new A();
+        }
+        if (ac.state === 'suspended') ac.resume();
+        return ac;
+      };
+      const tone = (f, d, o = {}) => {
+        if (!on) return;
+        const c = get();
+        if (!c) return;
+        const t = c.currentTime + (o.at || 0);
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = o.type || 'sine';
+        osc.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(o.v || 0.12, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+        osc.connect(g).connect(c.destination);
+        osc.start(t);
+        osc.stop(t + d + 0.03);
+      };
+      const seq = (list, d, type, v, gap) => list.forEach((f, i) => tone(f, d, { type, v, at: i * gap }));
+      return {
+        get on() { return on; },
+        set(v) { on = v; save(K.snd, v); },
+        unlock: get,
+        found() { seq([880, 1318.5], 0.12, 'triangle', 0.13, 0.05); },
+        miss() { tone(140, 0.16, { type: 'sawtooth', v: 0.1 }); },
+        hint() { seq([523.25, 392], 0.12, 'sine', 0.09, 0.07); },
+        round() { seq([523.25, 659.25, 783.99, 1046.5], 0.16, 'triangle', 0.13, 0.09); },
+        win() { seq([523.25, 659.25, 783.99, 1046.5, 1318.5], 0.22, 'triangle', 0.15, 0.11); },
+        lose() { seq([392, 349.23, 293.66, 220], 0.32, 'sawtooth', 0.12, 0.18); }
+      };
+    })();
+
+    const randInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+    const pick = (a) => a[Math.floor(Math.random() * a.length)];
+    const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+    const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+    const shuffle = (a) => {
+      const c = a.slice();
+      for (let i = c.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [c[i], c[j]] = [c[j], c[i]];
+      }
+      return c;
+    };
+    const rgb = (hex) => {
+      const v = parseInt(hex.replace('#', ''), 16);
+      return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+    };
+    const colourGap = (a, b) => {
+      const x = rgb(a);
+      const y = rgb(b);
+      return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
+    };
+
+    const starPts = (n, outer, inner) => {
+      const pts = [];
+      for (let i = 0; i < n * 2; i++) {
+        const a = -Math.PI / 2 + i * Math.PI / n;
+        const r = i % 2 ? inner : outer;
+        pts.push((Math.cos(a) * r).toFixed(1) + ',' + (Math.sin(a) * r).toFixed(1));
+      }
+      return pts.join(' ');
+    };
+
+    const shape = (type, c) => {
+      switch (type) {
+        case 'sun': {
+          let rays = '';
+          for (let i = 0; i < 10; i++) {
+            const a = i / 10 * Math.PI * 2;
+            rays += '<line x1="' + (Math.cos(a) * 12).toFixed(1) + '" y1="' + (Math.sin(a) * 12).toFixed(1) + '" x2="' + (Math.cos(a) * 20).toFixed(1) + '" y2="' + (Math.sin(a) * 20).toFixed(1) + '" stroke="' + c + '" stroke-width="2.6" stroke-linecap="round"/>';
+          }
+          return rays + '<circle r="11" fill="' + c + '"/><circle cx="-3.5" cy="-2" r="1.5" fill="#78350f"/><circle cx="3.5" cy="-2" r="1.5" fill="#78350f"/><path d="M -4 2 Q 0 5 4 2" fill="none" stroke="#78350f" stroke-width="1.4" stroke-linecap="round"/>';
+        }
+        case 'cloud':
+          return '<ellipse cx="-9" cy="3" rx="9" ry="7" fill="' + c + '"/><ellipse cx="7" cy="1" rx="11" ry="9" fill="' + c + '"/><ellipse cx="0" cy="7" rx="15" ry="7" fill="' + c + '"/><ellipse cx="-2" cy="-3" rx="8" ry="6" fill="#fff" opacity="0.4"/>';
+        case 'tree':
+          return '<rect x="-3" y="6" width="6" height="16" rx="1.5" fill="#7c4a24"/><circle cx="0" cy="-6" r="13" fill="' + c + '"/><circle cx="-10" cy="2" r="9" fill="' + c + '"/><circle cx="10" cy="2" r="9" fill="' + c + '"/><circle cx="-4" cy="-10" r="5" fill="#fff" opacity="0.18"/>';
+        case 'mushroom':
+          return '<rect x="-4" y="0" width="8" height="13" rx="2.5" fill="#fde8cf"/><path d="M -15 0 Q 0 -21 15 0 Z" fill="' + c + '"/><circle cx="-7" cy="-8" r="2.2" fill="#fff" opacity="0.9"/><circle cx="6" cy="-11" r="2.6" fill="#fff" opacity="0.9"/><circle cx="1" cy="-4" r="1.7" fill="#fff" opacity="0.75"/>';
+        case 'star':
+          return '<polygon points="' + starPts(5, 17, 7.5) + '" fill="' + c + '"/><polygon points="' + starPts(5, 10, 4.6) + '" fill="#fff" opacity="0.25"/>';
+        case 'heart':
+          return '<path d="M0 14 C -16 2 -14 -12 -2 -12 C 2 -12 0 -6 0 -6 C 0 -6 -2 -12 2 -12 C 14 -12 16 2 0 14 Z" fill="' + c + '"/><ellipse cx="-5" cy="-6" rx="2.5" ry="1.8" fill="#fff" opacity="0.35"/>';
+        case 'moon':
+          return '<path d="M10 -14 A 14 14 0 1 0 10 14 A 11 11 0 1 1 10 -14 Z" fill="' + c + '"/><circle cx="1" cy="-4" r="1.8" fill="#94a3b8" opacity="0.5"/><circle cx="5" cy="4" r="1.2" fill="#94a3b8" opacity="0.5"/>';
+        case 'flower': {
+          let petals = '';
+          for (let i = 0; i < 6; i++) {
+            const a = i / 6 * Math.PI * 2;
+            const x = (Math.cos(a) * 9).toFixed(1);
+            const y = (Math.sin(a) * 9).toFixed(1);
+            petals += '<ellipse cx="' + x + '" cy="' + y + '" rx="6" ry="9" transform="rotate(' + (a * 180 / Math.PI + 90).toFixed(1) + ' ' + x + ' ' + y + ')" fill="' + c + '"/>';
+          }
+          return petals + '<circle r="5.5" fill="#fde68a"/><circle r="2.8" fill="#f59e0b"/>';
+        }
+        case 'gem':
+          return '<polygon points="0,-16 12,-4 8,14 -8,14 -12,-4" fill="' + c + '"/><polygon points="0,-16 12,-4 0,-4" fill="#fff" opacity="0.4"/><polygon points="0,-4 8,14 -8,14" fill="#000" opacity="0.15"/>';
+        case 'ghost':
+          return '<path d="M -12 12 L -12 -4 A 12 12 0 0 1 12 -4 L 12 12 L 8 8 L 4 12 L 0 8 L -4 12 L -8 8 Z" fill="' + c + '"/><circle cx="-4" cy="-3" r="1.8" fill="#1f2937"/><circle cx="4" cy="-3" r="1.8" fill="#1f2937"/><path d="M -3 2 Q 0 4 3 2" fill="none" stroke="#1f2937" stroke-width="1" stroke-linecap="round"/>';
+        case 'balloon':
+          return '<line x1="0" y1="12" x2="0" y2="22" stroke="#6b7280" stroke-width="1.2"/><ellipse cx="0" cy="-2" rx="11" ry="14" fill="' + c + '"/><ellipse cx="-3" cy="-6" rx="3" ry="5" fill="#fff" opacity="0.35"/><polygon points="-3,11 3,11 0,16" fill="' + c + '"/>';
+        case 'fish':
+          return '<polygon points="14,0 -10,-10 -6,0 -10,10" fill="' + c + '"/><polygon points="-10,-10 -18,-14 -14,-2" fill="' + c + '" opacity="0.85"/><polygon points="-10,10 -18,14 -14,2" fill="' + c + '" opacity="0.85"/><circle cx="7" cy="-2" r="1.8" fill="#1f2937"/>';
+        case 'bird':
+          return '<ellipse cx="0" cy="2" rx="10" ry="7" fill="' + c + '"/><circle cx="7" cy="-3" r="5" fill="' + c + '"/><polygon points="11,-3 16,-2 11,-1" fill="#fb923c"/><circle cx="8" cy="-4" r="1.1" fill="#1f2937"/><path d="M -3 0 Q -8 -5 -12 -1 Q -8 1 -3 2 Z" fill="' + c + '" opacity="0.85"/>';
+        case 'bush':
+          return '<ellipse cx="-9" cy="4" rx="10" ry="9" fill="' + c + '"/><ellipse cx="9" cy="4" rx="10" ry="9" fill="' + c + '"/><ellipse cx="0" cy="-2" rx="12" ry="11" fill="' + c + '"/><circle cx="-4" cy="-6" r="2" fill="#fff" opacity="0.18"/>';
+        default:
+          return '<circle r="10" fill="' + c + '"/>';
+      }
+    };
+
+    const decor = (kind, x, base, th) => {
+      switch (kind) {
+        case 'tree':
+          return '<rect x="' + (x - 4) + '" y="' + (base - 44) + '" width="8" height="44" rx="2" fill="' + th.line + '"/><circle cx="' + x + '" cy="' + (base - 54) + '" r="20" fill="' + th.hillA + '"/><circle cx="' + (x - 15) + '" cy="' + (base - 44) + '" r="13" fill="' + th.hillA + '"/><circle cx="' + (x + 15) + '" cy="' + (base - 44) + '" r="13" fill="' + th.hillA + '"/>';
+        case 'cabin':
+          return '<rect x="' + (x - 22) + '" y="' + (base - 36) + '" width="44" height="36" rx="2" fill="' + th.hillB + '"/><polygon points="' + (x - 28) + ',' + (base - 34) + ' ' + x + ',' + (base - 58) + ' ' + (x + 28) + ',' + (base - 34) + '" fill="' + th.line + '"/><rect x="' + (x - 6) + '" y="' + (base - 22) + '" width="12" height="22" fill="' + th.line + '" opacity="0.8"/><rect x="' + (x - 18) + '" y="' + (base - 30) + '" width="9" height="9" fill="#fef3c7" opacity="0.85"/><rect x="' + (x + 9) + '" y="' + (base - 30) + '" width="9" height="9" fill="#fef3c7" opacity="0.85"/>';
+        case 'windmill': {
+          let out = '<polygon points="' + (x - 12) + ',' + base + ' ' + (x + 12) + ',' + base + ' ' + (x + 7) + ',' + (base - 44) + ' ' + (x - 7) + ',' + (base - 44) + '" fill="' + th.hillB + '"/>';
+          for (let i = 0; i < 4; i++) {
+            const a = i / 4 * Math.PI * 2 + Math.PI / 4;
+            out += '<line x1="' + x + '" y1="' + (base - 48) + '" x2="' + (x + Math.cos(a) * 20).toFixed(1) + '" y2="' + (base - 48 + Math.sin(a) * 20).toFixed(1) + '" stroke="' + th.line + '" stroke-width="2.4" stroke-linecap="round"/>';
+          }
+          return out + '<circle cx="' + x + '" cy="' + (base - 48) + '" r="3" fill="' + th.line + '"/>';
+        }
+        case 'lighthouse':
+          return '<polygon points="' + (x - 12) + ',' + base + ' ' + (x + 12) + ',' + base + ' ' + (x + 8) + ',' + (base - 46) + ' ' + (x - 8) + ',' + (base - 46) + '" fill="' + th.hillB + '"/><rect x="' + (x - 10) + '" y="' + (base - 36) + '" width="20" height="6" fill="#fff" opacity="0.6"/><rect x="' + (x - 8) + '" y="' + (base - 56) + '" width="16" height="10" fill="#fde68a"/><polygon points="' + (x - 10) + ',' + (base - 56) + ' ' + (x + 10) + ',' + (base - 56) + ' ' + x + ',' + (base - 64) + '" fill="' + th.line + '"/>';
+        case 'fence': {
+          let out = '<line x1="' + x + '" y1="' + (base - 10) + '" x2="' + (x + 70) + '" y2="' + (base - 10) + '" stroke="' + th.line + '" stroke-width="2"/><line x1="' + x + '" y1="' + (base - 18) + '" x2="' + (x + 70) + '" y2="' + (base - 18) + '" stroke="' + th.line + '" stroke-width="2"/>';
+          for (let i = 0; i < 4; i++) out += '<rect x="' + (x + i * 23 - 2) + '" y="' + (base - 22) + '" width="4" height="24" fill="' + th.line + '"/>';
+          return out;
+        }
+        case 'cactus':
+          return '<rect x="' + (x - 5) + '" y="' + (base - 46) + '" width="10" height="46" rx="4" fill="' + th.hillA + '"/><rect x="' + (x - 20) + '" y="' + (base - 32) + '" width="7" height="18" rx="3" fill="' + th.hillA + '"/><rect x="' + (x - 20) + '" y="' + (base - 22) + '" width="15" height="7" rx="3" fill="' + th.hillA + '"/><rect x="' + (x + 13) + '" y="' + (base - 38) + '" width="7" height="22" rx="3" fill="' + th.hillA + '"/><rect x="' + (x + 5) + '" y="' + (base - 28) + '" width="15" height="7" rx="3" fill="' + th.hillA + '"/>';
+        case 'rocks':
+          return '<ellipse cx="' + (x - 12) + '" cy="' + (base - 6) + '" rx="14" ry="10" fill="' + th.hillB + '"/><ellipse cx="' + (x + 6) + '" cy="' + (base - 4) + '" rx="11" ry="8" fill="' + th.hillA + '"/><ellipse cx="' + (x + 18) + '" cy="' + (base - 3) + '" rx="8" ry="6" fill="' + th.hillB + '"/>';
+        case 'coral': {
+          const c = th.accent;
+          return '<path d="M ' + x + ' ' + base + ' Q ' + (x - 4) + ' ' + (base - 30) + ' ' + (x - 12) + ' ' + (base - 40) + '" stroke="' + c + '" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M ' + x + ' ' + base + ' Q ' + (x + 2) + ' ' + (base - 24) + ' ' + (x + 10) + ' ' + (base - 34) + '" stroke="' + c + '" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="' + (x - 12) + '" cy="' + (base - 40) + '" r="3.5" fill="' + c + '"/><circle cx="' + (x + 10) + '" cy="' + (base - 34) + '" r="3.5" fill="' + c + '"/>';
+        }
+        default:
+          return '';
+      }
+    };
+
+    const backdrop = (sc, side) => {
+      const th = sc.theme;
+      const w = sc.w;
+      const h = sc.h;
+      const gy = sc.groundY;
+      const id = 'sky-' + th.id + '-' + side;
+      let out = '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + th.sky[0] + '"/><stop offset="100%" stop-color="' + th.sky[1] + '"/></linearGradient></defs>';
+      out += '<rect width="' + w + '" height="' + h + '" fill="url(#' + id + ')"/>';
+      out += '<circle cx="' + (w - 52) + '" cy="46" r="22" fill="' + th.accent + '" opacity="' + (th.night ? 0.9 : 1) + '"/>';
+      sc.hills.forEach(([fx, off, rx, ry], i) => {
+        out += '<ellipse cx="' + (w * fx).toFixed(1) + '" cy="' + (gy + off).toFixed(1) + '" rx="' + (w * rx).toFixed(1) + '" ry="' + (h * ry).toFixed(1) + '" fill="' + (i % 2 ? th.hillB : th.hillA) + '"/>';
+      });
+      out += '<rect y="' + gy.toFixed(1) + '" width="' + w + '" height="' + (h - gy).toFixed(1) + '" fill="' + th.ground + '"/><rect y="' + gy.toFixed(1) + '" width="' + w + '" height="2" fill="' + th.line + '"/>';
+      out += decor(sc.deco[0], 34, gy + 4, th);
+      const r = sc.deco[1];
+      out += decor(r, r === 'fence' ? w * 0.76 : w - 46, gy + 4, th);
+      return out;
+    };
+
+    const markup = (o) => '<g transform="translate(' + o.x.toFixed(1) + ' ' + o.y.toFixed(1) + ') scale(' + o.scale.toFixed(2) + ')">' + shape(o.type, o.color) + '</g>';
+
+    const spot = (objs, w, h, r, band, gy) => {
+      const pad = 22;
+      const minX = band === 'sky' ? pad + r + 20 : w * 0.16 + r;
+      const maxX = band === 'sky' ? w - pad - r - 70 : w * 0.72 - r;
+      const minY = band === 'sky' ? pad + r : gy - r * 1.1;
+      const maxY = band === 'sky' ? gy - r - 24 : h - pad - r * 0.4;
+      if (maxX <= minX || maxY <= minY) return null;
+      for (let i = 0; i < 60; i++) {
+        const p = { x: randInt(minX, maxX), y: randInt(minY, maxY) };
+        if (objs.every((o) => dist(o, p) >= o.r + r + 10)) return p;
+      }
+      return null;
+    };
+
+    const baseScene = (sizeKey) => {
+      const sz = SIZES[sizeKey];
+      const theme = pick(THEMES);
+      const pool = POOLS[theme.id];
+      const gy = sz.h * GROUND_AT;
+      const objs = [];
+      const target = randInt(sz.min, sz.max);
+      const sky = randInt(2, 4);
+      const add = (band, count, lo, hi) => {
+        for (let tries = 0; tries < 160 && count > 0; tries++) {
+          const type = pick(pool[band]);
+          const scale = lo + Math.random() * (hi - lo);
+          const r = OBJECTS[type].r * scale;
+          const p = spot(objs, sz.w, sz.h, r, band, gy);
+          if (!p) continue;
+          objs.push({ type, x: p.x, y: p.y, scale, r, color: pick(OBJECTS[type].pal) });
+          count--;
+        }
+      };
+      add('sky', sky, 0.6, 1);
+      add('ground', target - sky, 0.95, 1.35);
+      const d = DECOR[theme.id];
+      return { theme, w: sz.w, h: sz.h, groundY: gy, hills: pick(HILLS), deco: [pick(d[0]), pick(d[1])], objs };
+    };
+
+    const diffs = (base, count) => {
+      const lv = LEVELS[$('diff').value];
+      const L = base.objs.map((o) => Object.assign({}, o));
+      const R = base.objs.map((o) => Object.assign({}, o));
+      const found = [];
+      const used = new Set();
+      const gone = new Set();
+      const kinds = shuffle(KINDS);
+      const apart = (p) => found.every((d) => dist(d, p) >= 70);
+      const record = (kind, x, y, r, ml, mr) => found.push({ kind, x, y, r: Math.max(r, 24) * lv.hit, ml, mr, found: false });
+      for (let guard = 0, k = 0; found.length < count && guard < Math.max(80, count * 80); guard++) {
+        const kind = kinds[k++ % kinds.length];
+        const free = R.map((_, i) => i).filter((i) => !used.has(i) && !gone.has(i));
+        if (!free.length) break;
+        const i = pick(free);
+        const o = R[i];
+        const at = { x: o.x, y: o.y };
+        if (kind === 'remove') {
+          if (!apart(at)) continue;
+          used.add(i);
+          gone.add(i);
+          record(kind, at.x, at.y, o.r, at, at);
+        } else if (kind === 'recolor') {
+          const pal = OBJECTS[o.type].pal.filter((c) => c !== o.color);
+          const clear = pal.filter((c) => colourGap(c, o.color) >= 60);
+          const choices = clear.length ? clear : pal;
+          if (!choices.length || !apart(at)) continue;
+          used.add(i);
+          o.color = pick(choices);
+          record(kind, at.x, at.y, o.r, at, at);
+        } else if (kind === 'resize') {
+          const ns = clamp(o.scale * (Math.random() < 0.5 ? 1.6 : 0.55), 0.4, 2.2);
+          const nr = OBJECTS[o.type].r * ns;
+          const m = Math.min(nr + 4, base.w / 2 - 4, base.h / 2 - 4);
+          const nx = clamp(o.x, m, base.w - m);
+          const ny = clamp(o.y, m, base.h - m);
+          if (R.some((q, j) => j !== i && !gone.has(j) && dist(q, { x: nx, y: ny }) < (q.r + nr) * 0.9)) continue;
+          if (!apart({ x: nx, y: ny })) continue;
+          used.add(i);
+          o.scale = ns;
+          o.r = nr;
+          o.x = nx;
+          o.y = ny;
+          record(kind, nx, ny, nr, at, { x: nx, y: ny });
+        } else {
+          const lo = Math.max(45, Math.round(o.r * 2.4));
+          for (let t = 0; t < 20; t++) {
+            const a = Math.random() * 6.283;
+            const d = randInt(lo, lo + 26);
+            const m = o.r + 6;
+            const nx = clamp(o.x + Math.cos(a) * d, m, base.w - m);
+            const ny = clamp(o.y + Math.sin(a) * d, m, base.h - m);
+            if (Math.hypot(nx - o.x, ny - o.y) < lo * 0.85) continue;
+            if (R.some((q, j) => j !== i && !gone.has(j) && dist(q, { x: nx, y: ny }) < (q.r + o.r) * 0.9)) continue;
+            const mid = { x: (o.x + nx) / 2, y: (o.y + ny) / 2 };
+            if (!apart(mid)) continue;
+            used.add(i);
+            const from = { x: o.x, y: o.y };
+            o.x = nx;
+            o.y = ny;
+            record(kind, mid.x, mid.y, o.r * 1.2, from, { x: nx, y: ny });
+            break;
+          }
+        }
+      }
+      return { L, R: R.filter((_, i) => !gone.has(i)), found };
+    };
+
+    const buildRound = (round) => {
+      const lv = LEVELS[$('diff').value];
+      const want = Math.min(lv.start + Math.floor((round - 1) / lv.step), 10);
+      for (let attempt = 0; attempt < 20; attempt++) {
+        const base = baseScene($('size').value);
+        if (base.objs.length < 3) continue;
+        const need = attempt < 10 ? Math.max(1, Math.min(want, base.objs.length - 1)) : 1;
+        const built = diffs(base, need);
+        if (built.found.length) return Object.assign({}, base, { left: built.L, right: built.R, diffs: built.found });
+      }
+      return null;
+    };
+
+    let scene = null;
+    let round = 1;
+    let score = 0;
+    let combo = 0;
+    let bestCombo = 0;
+    let best = load(K.best, 0);
+    let foundCount = 0;
+    let hintsLeft = 0;
+    let timeLeft = 0;
+    let timeTotal = 1;
+    let carry = 0;
+    let timer = 0;
+    let nextTimer = 0;
+    let active = false;
+    let over = false;
+
+    const say = (t) => { $('msg').textContent = t; };
+
+    const ring = (d, side) => {
+      const p = side === 'l' ? d.ml : d.mr;
+      return '<g><circle cx="' + p.x + '" cy="' + p.y + '" r="' + d.r.toFixed(1) + '" class="d-ring"/><path d="M ' + (p.x - 6) + ' ' + p.y + ' l 4 4 l 8 -9" class="d-tick"/></g>';
+    };
+
+    const paint = () => {
+      if (!scene) return;
+      [left, right].forEach((el) => el.setAttribute('viewBox', '0 0 ' + scene.w + ' ' + scene.h));
+      const done = scene.diffs.filter((d) => d.found);
+      left.innerHTML = backdrop(scene, 'l') + scene.left.map(markup).join('') + done.map((d) => ring(d, 'l')).join('');
+      right.innerHTML = backdrop(scene, 'r') + scene.right.map(markup).join('') + done.map((d) => ring(d, 'r')).join('');
+    };
+
+    const secs = () => {
+      const pct = Math.max(0, timeLeft / Math.max(1, timeTotal) * 100);
+      const fill = $('fill');
+      fill.style.width = pct + '%';
+      fill.className = timeLeft <= 8 ? 'danger' : timeLeft <= 20 ? 'warn' : '';
+      $('secs').textContent = Math.max(0, timeLeft) + 's';
+    };
+
+    const hud = () => {
+      $('score').textContent = score;
+      $('best').textContent = best;
+      $('round').textContent = 'Round ' + round + ' of ' + MAX_ROUND;
+      $('found').textContent = scene ? foundCount + ' / ' + scene.diffs.length : '0 / 0';
+      $('combo').textContent = combo;
+      $('hints').textContent = hintsLeft;
+      $('hint').disabled = hintsLeft <= 0 || !active || over;
+      secs();
+    };
+
+    const stopTimers = () => {
+      clearInterval(timer);
+      clearTimeout(nextTimer);
+    };
+
+    const endGame = (won) => {
+      if (over) return;
+      over = true;
+      active = false;
+      stopTimers();
+      if (won) sfx.win();
+      else sfx.lose();
+      if (score > best) {
+        best = score;
+        save(K.best, best);
+      }
+      $('over-title').textContent = won ? 'All rounds cleared' : 'Time is up';
+      $('over-text').textContent = 'Reached round ' + round + '\nScore ' + score + '\nBest streak ' + bestCombo + '\nBest score ' + best;
+      $('over').classList.add('show');
+      say(won ? 'You spotted everything.' : 'Game over.');
+      hud();
+    };
+
+    const tick = () => {
+      if (!active || over) return;
+      timeLeft--;
+      if (timeLeft <= 0) {
+        timeLeft = 0;
+        hud();
+        endGame(false);
+      } else {
+        secs();
+      }
+    };
+
+    const newRound = () => {
+      clearInterval(timer);
+      scene = buildRound(round);
+      const lv = LEVELS[$('diff').value];
+      foundCount = 0;
+      hintsLeft = lv.hints;
+      timeTotal = Math.max(lv.min, lv.base - (round - 1) * 3) + carry;
+      timeLeft = timeTotal;
+      carry = 0;
+      say(scene.theme.name + ': find ' + scene.diffs.length + ' differences.');
+      paint();
+      hud();
+      timer = setInterval(tick, 1000);
+    };
+
+    const roundDone = () => {
+      clearInterval(timer);
+      sfx.round();
+      const bonus = timeLeft * 2;
+      score += bonus;
+      say('Round cleared. Time bonus ' + bonus + '.');
+      carry = Math.min(timeLeft, 20);
+      if (round >= MAX_ROUND) return endGame(true);
+      nextTimer = setTimeout(() => {
+        if (!active || over) return;
+        round++;
+        newRound();
+      }, 1400);
+      hud();
+    };
+
+    const click = (el, e) => {
+      if (!active || over || foundCount >= scene.diffs.length) return;
+      const m = el.getScreenCTM();
+      if (!m) return;
+      const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+      const lv = LEVELS[$('diff').value];
+      const hit = scene.diffs.find((d) => !d.found && (dist(d.ml, p) <= d.r || dist(d.mr, p) <= d.r));
+      if (hit) {
+        hit.found = true;
+        foundCount++;
+        combo++;
+        bestCombo = Math.max(bestCombo, combo);
+        const gain = 25 + Math.min(combo, 10) * 5;
+        score += gain;
+        sfx.found();
+        say('Found ' + LABEL[hit.kind] + '. Plus ' + gain + '.');
+        paint();
+        if (foundCount >= scene.diffs.length) roundDone();
+      } else {
+        combo = 0;
+        sfx.miss();
+        timeLeft = Math.max(0, timeLeft - lv.miss);
+        say('Nothing different there. Minus ' + lv.miss + ' seconds.');
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'd-miss');
+        g.innerHTML = '<line x1="' + (p.x - 9) + '" y1="' + (p.y - 9) + '" x2="' + (p.x + 9) + '" y2="' + (p.y + 9) + '"/><line x1="' + (p.x - 9) + '" y1="' + (p.y + 9) + '" x2="' + (p.x + 9) + '" y2="' + (p.y - 9) + '"/>';
+        el.appendChild(g);
+        setTimeout(() => g.remove(), 600);
+        if (timeLeft <= 0) {
+          hud();
+          endGame(false);
+          return;
+        }
+      }
+      hud();
+    };
+
+    const useHint = () => {
+      if (!active || over || hintsLeft <= 0) return;
+      const left_ = scene.diffs.filter((d) => !d.found);
+      if (!left_.length) return;
+      const lv = LEVELS[$('diff').value];
+      hintsLeft--;
+      timeLeft = Math.max(1, timeLeft - lv.hintCost);
+      const d = pick(left_);
+      sfx.hint();
+      say('Hint used: ' + LABEL[d.kind] + '. Minus ' + lv.hintCost + ' seconds.');
+      [[left, d.ml], [right, d.mr]].forEach(([el, p]) => {
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'd-hint');
+        g.innerHTML = '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + d.r.toFixed(1) + '"/>';
+        el.appendChild(g);
+        setTimeout(() => g.remove(), 1800);
+      });
+      hud();
+    };
+
+    const newGame = () => {
+      stopTimers();
+      $('over').classList.remove('show');
+      round = 1;
+      score = 0;
+      combo = 0;
+      bestCombo = 0;
+      carry = 0;
+      active = true;
+      over = false;
+      sfx.unlock();
+      newRound();
+    };
+
+    const syncSound = () => {
+      $('snd').textContent = sfx.on ? 'Sound on' : 'Sound off';
+      $('snd').setAttribute('aria-pressed', String(sfx.on));
+    };
+
+    left.addEventListener('click', (e) => click(left, e));
+    right.addEventListener('click', (e) => click(right, e));
+    $('hint').addEventListener('click', useHint);
+    $('new').addEventListener('click', newGame);
+    $('again').addEventListener('click', newGame);
+    $('snd').addEventListener('click', () => { sfx.set(!sfx.on); syncSound(); });
+    ['size', 'diff'].forEach((id) => $(id).addEventListener('change', () => {
+      save(K.prefs, { size: $('size').value, diff: $('diff').value });
+      newGame();
+    }));
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = e.target.tagName;
+      if (tag === 'SELECT' || tag === 'INPUT') return;
+      const k = e.key.toLowerCase();
+      if (k === 'h') useHint();
+      else if (k === 'm') { sfx.set(!sfx.on); syncSound(); }
+      else if (over && (k === ' ' || k === 'enter') && tag !== 'BUTTON') { e.preventDefault(); newGame(); }
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && active && !over) {
+        active = false;
+        clearInterval(timer);
+        say('Paused. Click anywhere on a picture to carry on.');
+        const resume = () => {
+          left.removeEventListener('pointerdown', resume, true);
+          right.removeEventListener('pointerdown', resume, true);
+          if (over) return;
+          active = true;
+          timer = setInterval(tick, 1000);
+          say('Back to it.');
+          hud();
+        };
+        left.addEventListener('pointerdown', resume, true);
+        right.addEventListener('pointerdown', resume, true);
+      }
+    });
+
+    const saved = load(K.prefs, null);
+    if (saved) {
+      $('size').value = saved.size || 'small';
+      $('diff').value = saved.diff || 'normal';
+    }
+    syncSound();
+    newGame();
+  })();
+</script>

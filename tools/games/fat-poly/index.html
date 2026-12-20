@@ -1,0 +1,1016 @@
+---
+layout: app
+title: "FatPoly"
+description: "Steer your block, eat the green shapes and dodge the red ones. Reach level 10 to win."
+permalink: /tools/games/fat-poly/
+---
+
+<style>
+  .g {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: .8rem;
+    width: 100%;
+    max-width: 60rem;
+    margin: 0 auto;
+  }
+
+  .g-intro {
+    margin: 0;
+    color: var(--muted);
+    max-width: 44rem;
+  }
+
+  .g-opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1.2rem;
+    align-items: center;
+  }
+
+  .g-opt {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    font-size: .92rem;
+  }
+
+  .g-opt select {
+    padding: .35rem .55rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--field);
+    color: var(--ink);
+    font: inherit;
+  }
+
+  .g-hud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: .4rem 1.6rem;
+  }
+
+  .g-stat {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+
+  .g-stat span {
+    font-size: .8rem;
+    color: var(--muted);
+  }
+
+  .g-stat b {
+    font-size: 1.25rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .g-bar {
+    flex: 1;
+    min-width: 8rem;
+    display: flex;
+    flex-direction: column;
+    gap: .2rem;
+  }
+
+  .g-bar span {
+    font-size: .8rem;
+    color: var(--muted);
+  }
+
+  .g-meter {
+    height: .7rem;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--field);
+    overflow: hidden;
+  }
+
+  .g-meter i {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background: var(--accent);
+    transition: width .15s;
+  }
+
+  .g-meter i.low {
+    background: var(--bad);
+  }
+
+  .g-combo {
+    min-width: 6rem;
+    font-weight: 700;
+    color: var(--accent);
+    min-height: 1.5em;
+  }
+
+  .g-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    align-items: center;
+  }
+
+  .g-row .btn {
+    margin: 0;
+  }
+
+  .g-stage {
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    background: #050810;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .g-stage.hit {
+    animation: p-hit .3s;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 8 / 5;
+  }
+
+  .g-over {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    padding: 1rem;
+    background: rgba(5, 8, 16, .82);
+    color: #e6ebf0;
+    text-align: center;
+  }
+
+  .g-over.show {
+    display: flex;
+  }
+
+  .g-over h2 {
+    margin: 0;
+    font-size: 1.8rem;
+  }
+
+  .g-over p {
+    margin: 0 0 .7rem;
+    color: #9aa6b2;
+    max-width: 26rem;
+  }
+
+  .g-over .btn {
+    margin: 0;
+  }
+
+  .p-joy {
+    position: absolute;
+    width: 88px;
+    height: 88px;
+    margin: -44px 0 0 -44px;
+    border: 2px solid rgba(255, 255, 255, .35);
+    border-radius: 50%;
+    display: none;
+    pointer-events: none;
+  }
+
+  .p-joy.show {
+    display: block;
+  }
+
+  .p-joy i {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 36px;
+    height: 36px;
+    margin: -18px;
+    border-radius: 50%;
+    background: rgba(34, 211, 238, .6);
+  }
+
+  .g-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem 1.2rem;
+    font-size: .88rem;
+    color: var(--muted);
+  }
+
+  .g-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+  }
+
+  .g-legend i {
+    width: .85rem;
+    height: .85rem;
+    border-radius: 50%;
+    background: var(--c);
+  }
+
+  .btn:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+  }
+
+  @keyframes p-hit {
+    25% {
+      box-shadow: 0 0 0 4px var(--bad);
+    }
+  }
+</style>
+
+<div class="g">
+  <p class="g-intro">You are the cyan block. Eat solid green shapes to grow and level up. Red dashed shapes hurt. Edges
+    wrap around, so you can leave one side and arrive on the other.</p>
+
+  <div class="g-opts">
+    <label class="g-opt">Difficulty
+      <select id="diff">
+        <option value="easy">Easy</option>
+        <option value="normal" selected>Normal</option>
+        <option value="hard">Hard</option>
+      </select>
+    </label>
+    <label class="g-opt">Power-ups
+      <select id="pups">
+        <option value="on" selected>On</option>
+        <option value="off">Off</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="g-hud">
+    <div class="g-stat"><span>Score</span><b id="score">0</b></div>
+    <div class="g-stat"><span>Best</span><b id="best">0</b></div>
+    <div class="g-stat"><span id="lvl">Level 1</span><b id="prog">0 / 8</b></div>
+    <div class="g-bar"><span>Health</span>
+      <div class="g-meter"><i id="hp"></i></div>
+    </div>
+    <div class="g-combo" id="combo"></div>
+  </div>
+
+  <div class="g-stage" id="stage">
+    <canvas id="cv" width="960" height="600"></canvas>
+    <div class="p-joy" id="joy"><i id="knob"></i></div>
+    <div class="g-over show" id="over">
+      <h2 id="over-title">FatPoly</h2>
+      <p id="over-text"></p>
+      <button class="btn" id="go" type="button">Start</button>
+    </div>
+  </div>
+
+  <div class="g-row">
+    <button class="btn btn-small page-btn-outline" id="restart" type="button">New game</button>
+    <button class="btn btn-small page-btn-outline" id="pause" type="button">Pause</button>
+    <button class="btn btn-small page-btn-outline" id="mute" type="button" aria-pressed="false">Sound on</button>
+  </div>
+
+  <div class="g-legend">
+    <span style="--c:#4ade80">Healthy, eat it</span>
+    <span style="--c:#ef4444">Unhealthy, avoid it</span>
+    <span style="--c:#f97316">C clears red shapes</span>
+    <span style="--c:#60a5fa">S slows time</span>
+    <span style="--c:#4ade80">H heals</span>
+    <span style="--c:#fbbf24">M magnet</span>
+    <span style="--c:#a78bfa">X shrinks you</span>
+  </div>
+  <p class="g-intro">Move with WASD or the arrow keys, or drag anywhere to steer. P pauses and M mutes.</p>
+</div>
+
+<script>
+  (() => {
+    'use strict';
+
+    const W = 960;
+    const H = 600;
+    const MAX_LEVEL = 10;
+    const START_TARGET = 8;
+    const TARGET_STEP = 3;
+    const HEALTH_MAX = 100;
+    const PLAYER_R = 14;
+    const PLAYER_MAX_R = 42;
+    const ACCEL = 3200;
+    const MAX_SPEED = 380;
+    const DRAG = 0.05;
+    const COMBO_WINDOW = 2.4;
+    const COMBO_MAX = 12;
+    const COLORS = { player: '#22d3ee', good: '#4ade80', bad: '#ef4444' };
+    const K = { best: 'fatpoly:highscores', muted: 'fatpoly:muted', prefs: 'fatpoly:prefs' };
+
+    const DIFF = {
+      easy: { speed: 60, spawn: 1.3, damage: 10, cap: 12, pu: 6.5 },
+      normal: { speed: 95, spawn: 1.0, damage: 16, cap: 16, pu: 9 },
+      hard: { speed: 140, spawn: 0.75, damage: 24, cap: 20, pu: 12 }
+    };
+    const GOOD = ['circle', 'triangle', 'pentagon', 'hexagon', 'star', 'octagon', 'spiral'];
+    const BAD = ['square', 'rectangle', 'diamond', 'trapezoid', 'arrow', 'heptagon', 'gear'];
+    const PU = {
+      clean: { color: '#f97316', tag: 'C', label: 'Clean', w: 14 },
+      slow: { color: '#60a5fa', tag: 'S', label: 'Slow', w: 14 },
+      heal: { color: '#4ade80', tag: 'H', label: 'Heal', w: 16 },
+      magnet: { color: '#fbbf24', tag: 'M', label: 'Magnet', w: 14 },
+      shrink: { color: '#a78bfa', tag: 'X', label: 'Shrink', w: 42 }
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const cv = $('cv');
+    const ctx = cv.getContext('2d');
+    const stage = $('stage');
+
+    const load = (key, fallback) => {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    };
+    const save = (key, value) => {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { }
+    };
+
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const rand = (a, b) => a + Math.random() * (b - a);
+    const irand = (a, b) => Math.floor(rand(a, b + 1));
+    const wdelta = (a, b, size) => {
+      let d = a - b;
+      if (d > size / 2) d -= size;
+      else if (d < -size / 2) d += size;
+      return d;
+    };
+
+    const sound = (() => {
+      let ac = null;
+      let muted = !!load(K.muted, false);
+      const get = () => {
+        if (!ac) {
+          const A = window.AudioContext || window.webkitAudioContext;
+          if (!A) return null;
+          ac = new A();
+        }
+        if (ac.state === 'suspended') ac.resume();
+        return ac;
+      };
+      const tone = (o) => {
+        if (muted) return;
+        const c = get();
+        if (!c) return;
+        const t = c.currentTime + (o.at || 0);
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = o.type || 'sine';
+        osc.frequency.setValueAtTime(o.f, t);
+        if (o.to) osc.frequency.exponentialRampToValueAtTime(Math.max(1, o.to), t + o.d);
+        g.gain.setValueAtTime(o.v || 0.15, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + o.d);
+        osc.connect(g).connect(c.destination);
+        osc.start(t);
+        osc.stop(t + o.d + 0.02);
+      };
+      const seq = (list) => list.forEach(tone);
+      return {
+        get muted() { return muted; },
+        set(v) { muted = v; save(K.muted, v); },
+        unlock: get,
+        eat(n) { const s = Math.min(n, COMBO_MAX); tone({ f: 420 + s * 26, to: 640 + s * 26, d: 0.1, type: 'triangle', v: 0.14 }); },
+        hurt() { tone({ f: 140, to: 55, d: 0.28, type: 'sawtooth', v: 0.15 }); },
+        power(key) {
+          const b = { clean: 300, slow: 260, heal: 380, magnet: 340, shrink: 420 }[key] || 320;
+          seq([{ f: b, d: 0.09, type: 'square', v: 0.12 }, { f: b * 1.26, d: 0.09, type: 'square', v: 0.12, at: 0.07 }, { f: b * 1.5, d: 0.14, type: 'square', v: 0.12, at: 0.14 }]);
+        },
+        level() { seq([{ f: 392, d: 0.12, type: 'triangle' }, { f: 523, d: 0.12, type: 'triangle', at: 0.1 }, { f: 659, d: 0.22, type: 'triangle', at: 0.2 }]); },
+        win() { seq([{ f: 523, d: 0.14, type: 'triangle' }, { f: 659, d: 0.14, type: 'triangle', at: 0.13 }, { f: 784, d: 0.14, type: 'triangle', at: 0.26 }, { f: 1047, d: 0.35, type: 'triangle', at: 0.39 }]); },
+        lose() { tone({ f: 300, to: 90, d: 0.5, type: 'sawtooth', v: 0.16 }); },
+        click() { tone({ f: 320, d: 0.05, type: 'square', v: 0.08 }); }
+      };
+    })();
+
+    const prefs = Object.assign({ diff: 'normal', pups: 'on' }, load(K.prefs, {}));
+    let best = Object.assign({ easy: 0, normal: 0, hard: 0 }, load(K.best, {}));
+    let st = null;
+    let phase = 'ready';
+    let last = 0;
+    const keys = Object.create(null);
+    const touch = { on: false, x: 0, y: 0, id: null, bx: 0, by: 0 };
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = W * dpr;
+    cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const makeState = () => {
+      const cfg = DIFF[$('diff').value];
+      return {
+        cfg,
+        diff: $('diff').value,
+        p: { x: W / 2, y: H / 2, vx: 0, vy: 0, r: PLAYER_R, inv: 1.5, flash: 0 },
+        shapes: [], pups: [], parts: [], pops: [],
+        score: 0, level: 1, health: HEALTH_MAX, eaten: 0, target: START_TARGET,
+        combo: 0, comboT: 0, spawnT: 0.4, puT: cfg.pu * 0.6, slowT: 0, magnetT: 0, shake: 0, time: 0
+      };
+    };
+
+    const pickPower = () => {
+      const total = Object.values(PU).reduce((a, b) => a + b.w, 0);
+      let roll = Math.random() * total;
+      for (const k of Object.keys(PU)) {
+        roll -= PU[k].w;
+        if (roll <= 0) return k;
+      }
+      return 'shrink';
+    };
+
+    const spawnShape = () => {
+      const good = Math.random() < 0.62;
+      const pool = good ? GOOD : BAD;
+      const r = rand(14, 26);
+      const edge = irand(0, 3);
+      let x;
+      let y;
+      if (edge === 0) { x = -r - 20; y = rand(0, H); }
+      else if (edge === 1) { x = W + r + 20; y = rand(0, H); }
+      else if (edge === 2) { x = rand(0, W); y = -r - 20; }
+      else { x = rand(0, W); y = H + r + 20; }
+      const ang = Math.atan2(H / 2 - y, W / 2 - x) + rand(-0.85, 0.85);
+      const sp = st.cfg.speed * rand(0.7, 1.25) * (1 + (st.level - 1) * 0.06);
+      st.shapes.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r, type: pool[irand(0, pool.length - 1)], good, rot: rand(0, 6.28), spin: rand(-1.4, 1.4), pulse: rand(0, 6.28) });
+    };
+
+    const burst = (x, y, color, n, speed) => {
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * 6.283;
+        const sp = speed * rand(0.4, 1.2);
+        const life = rand(0.4, 1);
+        st.parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life, max: life, color, size: rand(2, 5) });
+      }
+    };
+    const popup = (x, y, text, color) => st.pops.push({ x, y, text, color, life: 0.9, max: 0.9 });
+
+    const hud = () => {
+      $('score').textContent = st.score.toLocaleString();
+      $('best').textContent = Math.max(best[st.diff], st.score).toLocaleString();
+      $('lvl').textContent = 'Level ' + st.level + ' of ' + MAX_LEVEL;
+      $('prog').textContent = st.eaten + ' / ' + st.target;
+      const pct = clamp(st.health / HEALTH_MAX, 0, 1) * 100;
+      $('hp').style.width = pct + '%';
+      $('hp').classList.toggle('low', pct < 30);
+      $('combo').textContent = st.combo > 1 ? 'Combo x' + st.combo : '';
+    };
+
+    const showOver = (title, text, button) => {
+      $('over-title').textContent = title;
+      $('over-text').textContent = text;
+      $('go').textContent = button;
+      $('over').classList.add('show');
+    };
+
+    const end = (won) => {
+      phase = 'over';
+      const isBest = st.score > best[st.diff];
+      if (isBest) {
+        best[st.diff] = st.score;
+        save(K.best, best);
+      }
+      if (won) sound.win();
+      else sound.lose();
+      hud();
+      showOver(won ? 'Victory' : 'Game over', 'Score ' + st.score.toLocaleString() + ' on level ' + st.level + '.' + (isBest ? ' New best score.' : ' Best ' + best[st.diff].toLocaleString() + '.'), 'Play again');
+      $('pause').disabled = true;
+    };
+
+    const eatGood = (s) => {
+      const p = st.p;
+      p.r = Math.min(PLAYER_MAX_R, p.r + Math.min(1.6, s.r * 0.06));
+      st.combo++;
+      st.comboT = COMBO_WINDOW;
+      const mult = 1 + Math.min(st.combo - 1, COMBO_MAX) * 0.08;
+      const pts = Math.round((10 + Math.round(s.r * 0.5) + st.level * 2) * mult);
+      st.score += pts;
+      st.eaten++;
+      sound.eat(st.combo);
+      burst(s.x, s.y, COLORS.good, 10, 220);
+      popup(s.x, s.y, '+' + pts, COLORS.good);
+      st.shake = Math.min(st.shake + 2, 5);
+      if (st.eaten >= st.target) levelUp();
+      hud();
+    };
+
+    const eatBad = (s) => {
+      const p = st.p;
+      if (p.inv > 0) return false;
+      st.health = Math.max(0, st.health - (st.cfg.damage + (st.level - 1) * 2));
+      st.score = Math.max(0, st.score - 5);
+      p.inv = 1;
+      p.flash = 0.4;
+      p.r = Math.max(PLAYER_R, p.r - 3);
+      st.combo = 0;
+      st.comboT = 0;
+      sound.hurt();
+      burst(s.x, s.y, COLORS.bad, 14, 260);
+      popup(s.x, s.y, '-5', COLORS.bad);
+      st.shake = Math.min(st.shake + 8, 14);
+      stage.classList.remove('hit');
+      void stage.offsetWidth;
+      stage.classList.add('hit');
+      hud();
+      if (st.health <= 0) end(false);
+      return true;
+    };
+
+    const levelUp = () => {
+      if (st.level >= MAX_LEVEL) return end(true);
+      st.level++;
+      st.eaten = 0;
+      st.target = START_TARGET + (st.level - 1) * TARGET_STEP;
+      st.p.r = Math.max(PLAYER_R + 2, st.p.r - 4);
+      st.score += 100 * st.level;
+      st.health = Math.min(HEALTH_MAX, st.health + 15);
+      st.shake = 12;
+      sound.level();
+      burst(st.p.x, st.p.y, COLORS.player, 30, 340);
+      popup(st.p.x, st.p.y - 30, 'Level ' + st.level, COLORS.player);
+    };
+
+    const applyPower = (key) => {
+      if (key === 'clean') {
+        st.shapes = st.shapes.filter((s) => {
+          if (s.good) return true;
+          burst(s.x, s.y, COLORS.bad, 8, 220);
+          return false;
+        });
+        st.shake = Math.min(st.shake + 6, 12);
+      } else if (key === 'slow') {
+        st.slowT = 6;
+      } else if (key === 'heal') {
+        st.health = Math.min(HEALTH_MAX, st.health + 30);
+      } else if (key === 'magnet') {
+        st.magnetT = 6;
+      } else if (key === 'shrink') {
+        st.p.r = Math.max(PLAYER_R, st.p.r - 14);
+        st.score += 50;
+      }
+      st.score += 15;
+      hud();
+    };
+
+    const update = (dt) => {
+      st.time += dt;
+      const p = st.p;
+      let mx = 0;
+      let my = 0;
+      if (keys.w || keys.arrowup) my -= 1;
+      if (keys.s || keys.arrowdown) my += 1;
+      if (keys.a || keys.arrowleft) mx -= 1;
+      if (keys.d || keys.arrowright) mx += 1;
+      if (touch.on) {
+        mx = touch.x;
+        my = touch.y;
+        const len = Math.hypot(mx, my);
+        if (len > 1) { mx /= len; my /= len; }
+        p.vx += mx * ACCEL * dt;
+        p.vy += my * ACCEL * dt;
+      } else if (mx || my) {
+        const len = Math.hypot(mx, my);
+        p.vx += mx / len * ACCEL * dt;
+        p.vy += my / len * ACCEL * dt;
+      }
+      const drag = Math.pow(DRAG, dt);
+      p.vx *= drag;
+      p.vy *= drag;
+      const sp = Math.hypot(p.vx, p.vy);
+      if (sp > MAX_SPEED) {
+        p.vx *= MAX_SPEED / sp;
+        p.vy *= MAX_SPEED / sp;
+      }
+      p.x = (p.x + p.vx * dt + W) % W;
+      p.y = (p.y + p.vy * dt + H) % H;
+      if (p.inv > 0) p.inv -= dt;
+      if (p.flash > 0) p.flash -= dt;
+
+      const slow = st.slowT > 0 ? 0.4 : 1;
+      for (let i = st.shapes.length - 1; i >= 0; i--) {
+        const s = st.shapes[i];
+        s.x += s.vx * dt * slow;
+        s.y += s.vy * dt * slow;
+        s.rot += s.spin * dt * slow;
+        s.pulse += dt * 2.5;
+        if (st.magnetT > 0 && s.good) {
+          const dx = wdelta(p.x, s.x, W);
+          const dy = wdelta(p.y, s.y, H);
+          const d = Math.hypot(dx, dy) || 1;
+          if (d < 340) {
+            const pull = 280 * (1 - d / 340);
+            s.x += dx / d * pull * dt;
+            s.y += dy / d * pull * dt;
+          }
+        }
+        const m = s.r + 30;
+        if (s.x < -m) s.x = W + m;
+        else if (s.x > W + m) s.x = -m;
+        if (s.y < -m) s.y = H + m;
+        else if (s.y > H + m) s.y = -m;
+        const dist = Math.hypot(wdelta(p.x, s.x, W), wdelta(p.y, s.y, H));
+        if (dist < (p.r + s.r) * 0.9) {
+          if (s.good) {
+            st.shapes.splice(i, 1);
+            eatGood(s);
+            if (phase !== 'playing') return;
+          } else if (eatBad(s)) {
+            st.shapes.splice(i, 1);
+            if (phase !== 'playing') return;
+          }
+        }
+      }
+
+      for (let i = st.pups.length - 1; i >= 0; i--) {
+        const u = st.pups[i];
+        u.life -= dt;
+        u.pulse += dt;
+        if (u.life <= 0) {
+          st.pups.splice(i, 1);
+        } else if (Math.hypot(wdelta(p.x, u.x, W), wdelta(p.y, u.y, H)) < p.r + u.r) {
+          applyPower(u.key);
+          sound.power(u.key);
+          burst(u.x, u.y, u.color, 20, 300);
+          popup(u.x, u.y, PU[u.key].label, u.color);
+          st.pups.splice(i, 1);
+        }
+      }
+
+      if (st.slowT > 0) st.slowT -= dt;
+      if (st.magnetT > 0) st.magnetT -= dt;
+      if (st.comboT > 0) {
+        st.comboT -= dt;
+        if (st.comboT <= 0) {
+          st.combo = 0;
+          hud();
+        }
+      }
+      st.spawnT -= dt;
+      if (st.spawnT <= 0 && st.shapes.length < st.cfg.cap + st.level) {
+        spawnShape();
+        st.spawnT = Math.max(0.35, st.cfg.spawn - (st.level - 1) * 0.06) * rand(0.7, 1.3);
+      }
+      if ($('pups').value === 'on') {
+        st.puT -= dt;
+        if (st.puT <= 0 && st.pups.length < 2) {
+          const key = pickPower();
+          st.pups.push({ x: rand(120, W - 120), y: rand(120, H - 120), r: 20, key, color: PU[key].color, tag: PU[key].tag, life: 12, pulse: 0 });
+          st.puT = st.cfg.pu * rand(0.8, 1.4);
+        }
+      }
+      for (let i = st.parts.length - 1; i >= 0; i--) {
+        const q = st.parts[i];
+        q.x += q.vx * dt;
+        q.y += q.vy * dt;
+        const k = Math.pow(0.15, dt);
+        q.vx *= k;
+        q.vy *= k;
+        q.life -= dt;
+        if (q.life <= 0) st.parts.splice(i, 1);
+      }
+      for (let i = st.pops.length - 1; i >= 0; i--) {
+        st.pops[i].y -= 40 * dt;
+        st.pops[i].life -= dt;
+        if (st.pops[i].life <= 0) st.pops.splice(i, 1);
+      }
+      if (st.shake > 0) st.shake = Math.max(0, st.shake - 24 * dt);
+    };
+
+    const poly = (sides, r) => {
+      for (let i = 0; i < sides; i++) {
+        const a = -Math.PI / 2 + i / sides * Math.PI * 2;
+        const x = Math.cos(a) * r;
+        const y = Math.sin(a) * r;
+        if (i) ctx.lineTo(x, y);
+        else ctx.moveTo(x, y);
+      }
+      ctx.closePath();
+    };
+    const ring = (n, outer, inner) => {
+      for (let i = 0; i < n * 2; i++) {
+        const a = -Math.PI / 2 + i / (n * 2) * Math.PI * 2;
+        const rr = i % 2 ? inner : outer;
+        if (i) ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+        else ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      }
+      ctx.closePath();
+    };
+
+    const path = (type, r) => {
+      ctx.beginPath();
+      switch (type) {
+        case 'circle': ctx.arc(0, 0, r, 0, 6.283); break;
+        case 'triangle': poly(3, r); break;
+        case 'square': poly(4, r); break;
+        case 'rectangle': ctx.rect(-r, -r * 0.68, r * 2, r * 1.36); break;
+        case 'pentagon': poly(5, r); break;
+        case 'hexagon': poly(6, r); break;
+        case 'heptagon': poly(7, r); break;
+        case 'octagon': poly(8, r); break;
+        case 'star': ring(5, r, r * 0.45); break;
+        case 'gear': ring(8, r * 1.08, r * 0.72); break;
+        case 'diamond':
+          ctx.moveTo(0, -r); ctx.lineTo(r, 0); ctx.lineTo(0, r); ctx.lineTo(-r, 0); ctx.closePath();
+          break;
+        case 'trapezoid':
+          ctx.moveTo(-r * 0.85, -r * 0.55); ctx.lineTo(r * 0.85, -r * 0.55); ctx.lineTo(r * 0.55, r * 0.7); ctx.lineTo(-r * 0.55, r * 0.7); ctx.closePath();
+          break;
+        case 'arrow':
+          ctx.moveTo(0, -r); ctx.lineTo(r * 0.85, 0); ctx.lineTo(r * 0.22, 0); ctx.lineTo(r * 0.22, r * 0.85); ctx.lineTo(-r * 0.22, r * 0.85); ctx.lineTo(-r * 0.22, 0); ctx.lineTo(-r * 0.85, 0); ctx.closePath();
+          break;
+        case 'spiral':
+          ctx.moveTo(0, 0);
+          for (let i = 1; i <= 40; i++) ctx.lineTo(Math.cos(i * 0.45) * i / 40 * r, Math.sin(i * 0.45) * i / 40 * r);
+          break;
+        default: ctx.arc(0, 0, r, 0, 6.283);
+      }
+    };
+
+    const drawShape = (s) => {
+      const color = s.good ? COLORS.good : COLORS.bad;
+      const r = s.r * (1 + Math.sin(s.pulse) * 0.05);
+      ctx.save();
+      ctx.translate(s.x, s.y);
+      ctx.rotate(s.rot);
+      ctx.shadowBlur = 16;
+      ctx.shadowColor = color;
+      path(s.type, r);
+      if (s.type !== 'spiral' && s.good) {
+        ctx.globalAlpha = 0.28;
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.4;
+      if (!s.good) ctx.setLineDash([6, 4]);
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    const drawPlayerAt = (x, y) => {
+      const p = st.p;
+      const flashing = p.flash > 0 && Math.floor(p.flash * 20) % 2 === 0;
+      const blink = p.inv > 0 && Math.floor(p.inv * 12) % 2 === 0;
+      if (blink && !flashing) return;
+      const color = flashing ? '#ffffff' : COLORS.player;
+      const r = p.r;
+      const s = r * 0.92;
+      const rad = Math.min(8, r * 0.35);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.shadowBlur = 26;
+      ctx.shadowColor = color;
+      ctx.beginPath();
+      ctx.moveTo(-s + rad, -s);
+      ctx.lineTo(s - rad, -s);
+      ctx.arcTo(s, -s, s, -s + rad, rad);
+      ctx.lineTo(s, s - rad);
+      ctx.arcTo(s, s, s - rad, s, rad);
+      ctx.lineTo(-s + rad, s);
+      ctx.arcTo(-s, s, -s, s - rad, rad);
+      ctx.lineTo(-s, -s + rad);
+      ctx.arcTo(-s, -s, -s + rad, -s, rad);
+      ctx.closePath();
+      ctx.globalAlpha = 0.28;
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(r * 0.28, -r * 0.1, r * 0.16, 0, 6.283);
+      ctx.fill();
+      ctx.fillStyle = '#0b1220';
+      ctx.beginPath();
+      ctx.arc(r * 0.28, -r * 0.1, r * 0.07, 0, 6.283);
+      ctx.fill();
+      ctx.restore();
+    };
+
+    const render = () => {
+      ctx.save();
+      if (st.shake > 0) ctx.translate((Math.random() - 0.5) * st.shake, (Math.random() - 0.5) * st.shake);
+      const bg = ctx.createRadialGradient(W / 2, H / 2, 60, W / 2, H / 2, Math.max(W, H));
+      bg.addColorStop(0, '#0f1420');
+      bg.addColorStop(1, '#050810');
+      ctx.fillStyle = bg;
+      ctx.fillRect(-40, -40, W + 80, H + 80);
+      ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < W; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+      for (let y = 0; y < H; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+      if (st.slowT > 0) { ctx.fillStyle = 'rgba(96,165,250,' + 0.06 * Math.min(1, st.slowT) + ')'; ctx.fillRect(-40, -40, W + 80, H + 80); }
+      if (st.magnetT > 0) { ctx.fillStyle = 'rgba(251,191,36,' + 0.05 * Math.min(1, st.magnetT) + ')'; ctx.fillRect(-40, -40, W + 80, H + 80); }
+
+      st.pups.forEach((u) => {
+        ctx.save();
+        const r = u.r * (1 + Math.sin(u.pulse * 6) * 0.12);
+        if (u.life < 3) ctx.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(u.life * 6));
+        ctx.shadowBlur = 22;
+        ctx.shadowColor = u.color;
+        ctx.strokeStyle = u.color;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(u.x, u.y, r, 0, 6.283);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = u.color;
+        ctx.font = 'bold 15px ui-monospace, Menlo, Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(u.tag, u.x, u.y + 1);
+        ctx.restore();
+      });
+      st.shapes.forEach(drawShape);
+      if (phase !== 'over') {
+        const p = st.p;
+        drawPlayerAt(p.x, p.y);
+        if (p.x < p.r) drawPlayerAt(p.x + W, p.y);
+        else if (p.x > W - p.r) drawPlayerAt(p.x - W, p.y);
+        if (p.y < p.r) drawPlayerAt(p.x, p.y + H);
+        else if (p.y > H - p.r) drawPlayerAt(p.x, p.y - H);
+      }
+      st.parts.forEach((q) => {
+        ctx.globalAlpha = Math.max(0, q.life / q.max);
+        ctx.fillStyle = q.color;
+        ctx.fillRect(q.x - q.size / 2, q.y - q.size / 2, q.size, q.size);
+      });
+      ctx.globalAlpha = 1;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = 'bold 16px ui-monospace, Menlo, Consolas, monospace';
+      st.pops.forEach((q) => {
+        ctx.globalAlpha = Math.max(0, q.life / q.max);
+        ctx.fillStyle = q.color;
+        ctx.fillText(q.text, q.x, q.y);
+      });
+      ctx.globalAlpha = 1;
+      ctx.restore();
+    };
+
+    const frame = (now) => {
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      if (phase === 'playing') update(dt);
+      render();
+      requestAnimationFrame(frame);
+    };
+
+    const setPaused = (v) => {
+      if (v && phase === 'playing') {
+        phase = 'paused';
+        showOver('Paused', 'Take a breath. The shapes will wait.', 'Resume');
+        $('pause').textContent = 'Resume';
+      } else if (!v && phase === 'paused') {
+        phase = 'playing';
+        $('over').classList.remove('show');
+        $('pause').textContent = 'Pause';
+        last = performance.now();
+      }
+    };
+
+    const newGame = (play) => {
+      prefs.diff = $('diff').value;
+      prefs.pups = $('pups').value;
+      save(K.prefs, prefs);
+      st = makeState();
+      for (let i = 0; i < 6; i++) spawnShape();
+      hud();
+      $('pause').disabled = !play;
+      $('pause').textContent = 'Pause';
+      if (play) {
+        phase = 'playing';
+        $('over').classList.remove('show');
+        last = performance.now();
+      } else {
+        phase = 'ready';
+        showOver('FatPoly', 'Reach level ' + MAX_LEVEL + '. Best score on ' + prefs.diff + ': ' + best[prefs.diff].toLocaleString() + '.', 'Start');
+      }
+    };
+
+    const syncMute = () => {
+      $('mute').textContent = sound.muted ? 'Sound off' : 'Sound on';
+      $('mute').setAttribute('aria-pressed', String(sound.muted));
+    };
+
+    $('go').addEventListener('click', () => {
+      sound.unlock();
+      if (phase === 'paused') setPaused(false);
+      else newGame(true);
+    });
+    $('restart').addEventListener('click', () => { sound.unlock(); sound.click(); newGame(true); });
+    $('pause').addEventListener('click', () => setPaused(phase === 'playing'));
+    $('mute').addEventListener('click', () => { sound.set(!sound.muted); syncMute(); sound.click(); });
+    $('diff').addEventListener('change', () => newGame(false));
+    $('pups').addEventListener('change', () => {
+      prefs.pups = $('pups').value;
+      save(K.prefs, prefs);
+      if ($('pups').value === 'off' && st) st.pups = [];
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = e.target.tagName;
+      if (tag === 'SELECT' || tag === 'INPUT') return;
+      const k = e.key.toLowerCase();
+      if (k === 'p' || k === 'escape') {
+        e.preventDefault();
+        setPaused(phase === 'playing');
+        return;
+      }
+      if (k === 'm') {
+        sound.set(!sound.muted);
+        syncMute();
+        return;
+      }
+      if (phase === 'ready' && ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
+        e.preventDefault();
+        sound.unlock();
+        newGame(true);
+      }
+      keys[k] = true;
+      if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
+    });
+    document.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+    window.addEventListener('blur', () => {
+      Object.keys(keys).forEach((k) => { keys[k] = false; });
+      setPaused(true);
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) setPaused(true);
+    });
+
+    const JOY = 44;
+    const local = (e) => {
+      const r = stage.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    };
+    stage.addEventListener('pointerdown', (e) => {
+      if (phase !== 'playing' || touch.id !== null || e.target.closest('button')) return;
+      touch.id = e.pointerId;
+      stage.setPointerCapture(e.pointerId);
+      const p = local(e);
+      touch.bx = p.x;
+      touch.by = p.y;
+      touch.on = true;
+      touch.x = 0;
+      touch.y = 0;
+      $('joy').style.left = p.x + 'px';
+      $('joy').style.top = p.y + 'px';
+      $('joy').classList.add('show');
+      $('knob').style.transform = 'translate(0,0)';
+      sound.unlock();
+    });
+    stage.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== touch.id) return;
+      const p = local(e);
+      let dx = p.x - touch.bx;
+      let dy = p.y - touch.by;
+      const d = Math.hypot(dx, dy);
+      if (d > JOY) {
+        dx = dx / d * JOY;
+        dy = dy / d * JOY;
+      }
+      $('knob').style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      touch.x = dx / JOY;
+      touch.y = dy / JOY;
+    });
+    const release = (e) => {
+      if (e.pointerId !== touch.id) return;
+      touch.id = null;
+      touch.on = false;
+      touch.x = 0;
+      touch.y = 0;
+      $('joy').classList.remove('show');
+    };
+    stage.addEventListener('pointerup', release);
+    stage.addEventListener('pointercancel', release);
+
+    $('diff').value = prefs.diff;
+    $('pups').value = prefs.pups;
+    syncMute();
+    newGame(false);
+    requestAnimationFrame((t) => {
+      last = t;
+      requestAnimationFrame(frame);
+    });
+  })();
+</script>

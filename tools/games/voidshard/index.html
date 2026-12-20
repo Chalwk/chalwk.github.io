@@ -1,0 +1,1053 @@
+---
+layout: app
+title: "Voidshard"
+description:
+  A space shooter. Shatter drifting shards, evade the Void Hunter and survive each wave.
+  Keyboard and touch controls.
+permalink: /tools/games/voidshard/
+---
+
+<style>
+  .g {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: .8rem;
+    width: 100%;
+    max-width: 60rem;
+    margin: 0 auto;
+  }
+
+  .g-intro {
+    margin: 0;
+    color: var(--muted);
+    max-width: 44rem;
+  }
+
+  .g-opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1.2rem;
+    align-items: center;
+  }
+
+  .g-opt {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    font-size: .92rem;
+  }
+
+  .g-opt select {
+    padding: .35rem .55rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--field);
+    color: var(--ink);
+    font: inherit;
+  }
+
+  .g-hud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: .4rem 1.6rem;
+  }
+
+  .g-stat {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+
+  .g-stat span {
+    font-size: .8rem;
+    color: var(--muted);
+  }
+
+  .g-stat b {
+    font-size: 1.25rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .g-status {
+    flex: 1;
+    min-width: 10rem;
+    text-align: right;
+    font-size: .9rem;
+    color: var(--muted);
+    min-height: 1.4em;
+  }
+
+  .g-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    align-items: center;
+  }
+
+  .g-row .btn {
+    margin: 0;
+  }
+
+  .btn:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+  }
+
+  .g-stage {
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    background: #050810;
+    touch-action: none;
+    user-select: none;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 8 / 5;
+  }
+
+  .g-over {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    padding: 1rem;
+    background: rgba(5, 8, 16, .82);
+    color: #e6ebf0;
+    text-align: center;
+  }
+
+  .g-over.show {
+    display: flex;
+  }
+
+  .g-over h2 {
+    margin: 0;
+    font-size: 1.8rem;
+  }
+
+  .g-over p {
+    margin: 0 0 .7rem;
+    color: #9aa6b2;
+    max-width: 28rem;
+  }
+
+  .g-over .btn {
+    margin: 0;
+  }
+
+  .v-touch {
+    display: none;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: .5rem;
+  }
+
+  .v-touch button {
+    padding: .9rem .3rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--rail);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 700;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .v-touch button.down {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  @media (pointer: coarse) {
+    .v-touch {
+      display: grid;
+    }
+  }
+
+  .g-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem 1.2rem;
+    font-size: .88rem;
+    color: var(--muted);
+  }
+
+  .g-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+  }
+
+  .g-legend i {
+    width: .85rem;
+    height: .85rem;
+    border-radius: 50%;
+    background: var(--c);
+  }
+</style>
+
+<div class="g">
+  <p class="g-intro">Pilot a ship through a field of crystal shards. Shoot them into smaller pieces for points, chain
+    hits to multiply your score, and watch for the Void Hunter that stalks you after a while. Edges wrap around.</p>
+
+  <div class="g-opts">
+    <label class="g-opt">Pilot rating
+      <select id="diff">
+        <option value="rookie">Rookie</option>
+        <option value="veteran" selected>Veteran</option>
+        <option value="master">Master</option>
+      </select>
+    </label>
+    <label class="g-opt">Void Hunter
+      <select id="hunter">
+        <option value="on" selected>On</option>
+        <option value="off">Off</option>
+      </select>
+    </label>
+    <label class="g-opt">Shard cores
+      <select id="cores">
+        <option value="on" selected>On</option>
+        <option value="off">Off</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="g-hud">
+    <div class="g-stat"><span>Score</span><b id="score">0</b></div>
+    <div class="g-stat"><span>Best</span><b id="best">0</b></div>
+    <div class="g-stat"><span>Wave</span><b id="wave">1</b></div>
+    <div class="g-stat"><span>Hull</span><b id="hull">3</b></div>
+    <div class="g-stat"><span>Chain</span><b id="chain">x1</b></div>
+    <div class="g-status" id="buffs"></div>
+  </div>
+
+  <div class="g-stage" id="stage">
+    <canvas id="cv" width="960" height="600"></canvas>
+    <div class="g-over show" id="over">
+      <h2 id="over-title">Voidshard</h2>
+      <p id="over-text"></p>
+      <button class="btn" id="go" type="button">Launch</button>
+    </div>
+  </div>
+
+  <div class="v-touch" id="touch">
+    <button type="button" data-k="a">Turn left</button>
+    <button type="button" data-k="w">Thrust</button>
+    <button type="button" data-k="d">Turn right</button>
+    <button type="button" data-k=" ">Fire</button>
+  </div>
+
+  <div class="g-row">
+    <button class="btn btn-small page-btn-outline" id="restart" type="button">New game</button>
+    <button class="btn btn-small page-btn-outline" id="pause" type="button" disabled>Pause</button>
+    <button class="btn btn-small page-btn-outline" id="warp" type="button" disabled>Warp</button>
+  </div>
+
+  <div class="g-legend">
+    <span style="--c:#4ade80">S shield</span>
+    <span style="--c:#fbbf24">R rapid fire</span>
+    <span style="--c:#a78bfa">P spread shot</span>
+    <span style="--c:#60a5fa">L slows time</span>
+    <span style="--c:#f97316">X piercing shots</span>
+  </div>
+  <p class="g-intro">Thrust with W or the up arrow, turn with A and D or the left and right arrows, brake with S, fire
+    with Space, warp with Shift. P pauses.</p>
+</div>
+
+<script>
+  (() => {
+    'use strict';
+
+    const W = 960;
+    const H = 600;
+    const K = { best: 'voidshard:best', prefs: 'voidshard:prefs' };
+    const DIFF = {
+      rookie: { speed: 55, count: 4, aggro: 0.55, fire: 2.4, lives: 4 },
+      veteran: { speed: 88, count: 6, aggro: 1, fire: 1.7, lives: 3 },
+      master: { speed: 130, count: 8, aggro: 1.5, fire: 1.1, lives: 3 }
+    };
+    const PU = {
+      shield: { color: '#4ade80', tag: 'S', time: 0 },
+      rapid: { color: '#fbbf24', tag: 'R', time: 9 },
+      spread: { color: '#a78bfa', tag: 'P', time: 9 },
+      slow: { color: '#60a5fa', tag: 'L', time: 6 },
+      pierce: { color: '#f97316', tag: 'X', time: 7 }
+    };
+    const PU_KEYS = Object.keys(PU);
+    const SHIP = '#22d3ee';
+    const SHARD = '#60a5fa';
+    const HUNTER = '#f43f5e';
+    const BULLET = '#fbbf24';
+    const MAX_CHAIN = 5;
+    const CHAIN_WINDOW = 2.2;
+    const MAX_SPEED = 520;
+    const ACCEL = 1800;
+    const DRAG = 0.12;
+    const TURN = 4.6;
+
+    const $ = (id) => document.getElementById(id);
+    const cv = $('cv');
+    const ctx = cv.getContext('2d');
+
+    const load = (key, fallback) => {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    };
+    const save = (key, value) => {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { }
+    };
+
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const rand = (a, b) => a + Math.random() * (b - a);
+    const wrap = (v, m) => ((v % m) + m) % m;
+    const wdelta = (a, b, size) => {
+      let d = a - b;
+      if (d > size / 2) d -= size;
+      else if (d < -size / 2) d += size;
+      return d;
+    };
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = W * dpr;
+    cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const prefs = Object.assign({ diff: 'veteran', hunter: 'on', cores: 'on' }, load(K.prefs, {}));
+    const best = Object.assign({ rookie: 0, veteran: 0, master: 0 }, load(K.best, {}));
+    const keys = Object.create(null);
+    let g = null;
+    let phase = 'ready';
+    let last = 0;
+
+    const makeStars = () => Array.from({ length: 200 }, () => {
+      const z = Math.random() * 0.85 + 0.15;
+      return { x: Math.random() * W, y: Math.random() * H, r: z * 1.7 + 0.25, z, tw: Math.random() * 6.28 };
+    });
+
+    const shardVerts = (r) => {
+      const n = 9 + Math.floor(Math.random() * 3);
+      return Array.from({ length: n }, (_, i) => {
+        const a = i / n * 6.283;
+        const rr = r * (0.7 + Math.random() * 0.55);
+        return { x: Math.cos(a) * rr, y: Math.sin(a) * rr };
+      });
+    };
+
+    const inPoly = (px, py, v) => {
+      let inside = false;
+      for (let i = 0, j = v.length - 1; i < v.length; j = i++) {
+        if (((v[i].y > py) !== (v[j].y > py)) && (px < (v[j].x - v[i].x) * (py - v[i].y) / (v[j].y - v[i].y) + v[i].x)) inside = !inside;
+      }
+      return inside;
+    };
+    const segDist2 = (px, py, ax, ay, bx, by) => {
+      const abx = bx - ax;
+      const aby = by - ay;
+      const len2 = abx * abx + aby * aby;
+      const t = len2 ? clamp(((px - ax) * abx + (py - ay) * aby) / len2, 0, 1) : 0;
+      const dx = px - (ax + abx * t);
+      const dy = py - (ay + aby * t);
+      return dx * dx + dy * dy;
+    };
+    const circleHitsShard = (cx, cy, cr, s) => {
+      const cos = Math.cos(-s.rot);
+      const sin = Math.sin(-s.rot);
+      const dx = cx - s.x;
+      const dy = cy - s.y;
+      const lx = dx * cos - dy * sin;
+      const ly = dx * sin + dy * cos;
+      if (inPoly(lx, ly, s.verts)) return true;
+      for (let i = 0; i < s.verts.length; i++) {
+        const a = s.verts[i];
+        const b = s.verts[(i + 1) % s.verts.length];
+        if (segDist2(lx, ly, a.x, a.y, b.x, b.y) < cr * cr) return true;
+      }
+      return false;
+    };
+
+    const makeGame = () => {
+      const cfg = DIFF[$('diff').value];
+      return {
+        cfg, diff: $('diff').value,
+        ship: { x: W / 2, y: H / 2, vx: 0, vy: 0, angle: -Math.PI / 2, r: 13, cd: 0, inv: 2.6, shield: 0, rapid: 0, spread: 0, pierce: 0, warp: 0, thrust: 0 },
+        bullets: [], shards: [], hunters: [], parts: [], pups: [], stars: makeStars(),
+        score: 0, lives: cfg.lives, wave: 1, chain: 1, chainT: 0, slowT: 0, hunterT: 14, shake: 0, time: 0, px: 0, py: 0
+      };
+    };
+
+    const burst = (x, y, n, color, speed, life) => {
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * 6.283;
+        const s = speed * rand(0.35, 1.25);
+        const l = life * rand(0.6, 1.2);
+        g.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: l, max: l, color, size: rand(1.5, 3.5) });
+      }
+    };
+
+    const spawnShard = () => {
+      const large = Math.random() < 0.65;
+      const r = large ? 42 : 24;
+      const edge = Math.floor(Math.random() * 4);
+      let x;
+      let y;
+      if (edge === 0) { x = -r; y = Math.random() * H; }
+      else if (edge === 1) { x = W + r; y = Math.random() * H; }
+      else if (edge === 2) { x = Math.random() * W; y = -r; }
+      else { x = Math.random() * W; y = H + r; }
+      const a = Math.atan2(H / 2 - y, W / 2 - x) + rand(-0.8, 0.8);
+      const sp = g.cfg.speed * rand(0.6, 1.2);
+      g.shards.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r, size: large ? 'large' : 'medium', rot: Math.random() * 6.28, spin: rand(-1.2, 1.2), verts: shardVerts(r) });
+    };
+
+    const childShard = (p, size) => {
+      const r = size === 'medium' ? 24 : 13;
+      const a = Math.random() * 6.283;
+      const sp = g.cfg.speed * rand(0.9, 1.6) * (size === 'small' ? 1.4 : 1);
+      g.shards.push({ x: p.x + rand(-8, 8), y: p.y + rand(-8, 8), vx: Math.cos(a) * sp + p.vx * 0.3, vy: Math.sin(a) * sp + p.vy * 0.3, r, size, rot: Math.random() * 6.28, spin: rand(-2.5, 2.5), verts: shardVerts(r) });
+    };
+
+    const spawnWave = () => {
+      const n = g.cfg.count + Math.floor((g.wave - 1) * 1.3);
+      for (let i = 0; i < n; i++) spawnShard();
+    };
+
+    const spawnHunter = () => {
+      let x = W / 2;
+      let y = 60;
+      for (let i = 0; i < 24; i++) {
+        const edge = Math.floor(Math.random() * 4);
+        if (edge === 0) { x = 60; y = Math.random() * H; }
+        else if (edge === 1) { x = W - 60; y = Math.random() * H; }
+        else if (edge === 2) { x = Math.random() * W; y = 60; }
+        else { x = Math.random() * W; y = H - 60; }
+        if (Math.hypot(x - g.ship.x, y - g.ship.y) > 280) break;
+      }
+      g.hunters.push({ x, y, vx: 0, vy: 0, r: 18, angle: 0, target: { x, y }, retarget: 0, cd: 1.6, hp: 3, max: 3, pulse: 1 });
+      burst(x, y, 26, HUNTER, 200, 1.1);
+      g.shake = Math.min(g.shake + 6, 12);
+    };
+
+    const hud = () => {
+      $('score').textContent = g.score.toLocaleString();
+      $('best').textContent = Math.max(best[g.diff], g.score).toLocaleString();
+      $('wave').textContent = g.wave;
+      $('hull').textContent = g.lives;
+      $('chain').textContent = 'x' + g.chain;
+      const s = g.ship;
+      const b = [];
+      if (s.shield) b.push('Shield ' + s.shield);
+      if (s.rapid > 0) b.push('Rapid ' + Math.ceil(s.rapid) + 's');
+      if (s.spread > 0) b.push('Spread ' + Math.ceil(s.spread) + 's');
+      if (s.pierce > 0) b.push('Pierce ' + Math.ceil(s.pierce) + 's');
+      if (g.slowT > 0) b.push('Slow ' + Math.ceil(g.slowT) + 's');
+      $('buffs').textContent = b.join(', ');
+      $('warp').disabled = phase !== 'playing' || s.warp > 0;
+      $('warp').textContent = s.warp > 0 ? 'Warp in ' + Math.ceil(s.warp) + 's' : 'Warp';
+    };
+
+    const dropPower = (x, y) => {
+      const key = PU_KEYS[Math.floor(Math.random() * PU_KEYS.length)];
+      g.pups.push({ x, y, r: 16, key, color: PU[key].color, tag: PU[key].tag, pulse: 0, life: 14 });
+    };
+
+    const destroyShard = (i, award = true) => {
+      const s = g.shards[i];
+      if (!s) return;
+      if (award) {
+        g.score += (s.size === 'large' ? 20 : s.size === 'medium' ? 50 : 100) * g.chain;
+        g.chainT = CHAIN_WINDOW;
+        g.chain = Math.min(g.chain + 1, MAX_CHAIN);
+      }
+      burst(s.x, s.y, s.size === 'small' ? 8 : 16, SHARD, s.size === 'small' ? 160 : 220, 0.65);
+      if (s.size === 'large') for (let k = 0; k < 2; k++) childShard(s, 'medium');
+      else if (s.size === 'medium') for (let k = 0; k < 2; k++) childShard(s, 'small');
+      g.shards.splice(i, 1);
+      g.shake = Math.min(g.shake + 2.5, 10);
+      if ($('cores').value === 'on' && Math.random() < (s.size === 'small' ? 0.1 : 0.06)) dropPower(s.x, s.y);
+    };
+
+    const endGame = () => {
+      phase = 'over';
+      const isBest = g.score > best[g.diff];
+      if (isBest) {
+        best[g.diff] = g.score;
+        save(K.best, best);
+      }
+      $('over-title').textContent = 'Hull lost';
+      $('over-text').textContent = 'Score ' + g.score.toLocaleString() + ' on wave ' + g.wave + '.' + (isBest ? ' New best score.' : ' Best ' + best[g.diff].toLocaleString() + '.');
+      $('go').textContent = 'Launch again';
+      $('over').classList.add('show');
+      $('pause').disabled = true;
+      hud();
+    };
+
+    const damage = () => {
+      const s = g.ship;
+      if (s.inv > 0) return;
+      if (s.shield > 0) {
+        s.shield--;
+        s.inv = 1.4;
+        burst(s.x, s.y, 26, '#4ade80', 260, 0.9);
+        g.shake = Math.min(g.shake + 8, 14);
+        return hud();
+      }
+      g.lives--;
+      s.inv = 2.4;
+      burst(s.x, s.y, 46, SHIP, 360, 1.2);
+      g.shake = Math.min(g.shake + 16, 20);
+      g.chain = 1;
+      g.chainT = 0;
+      hud();
+      if (g.lives <= 0) return endGame();
+      s.x = W / 2;
+      s.y = H / 2;
+      s.vx = 0;
+      s.vy = 0;
+    };
+
+    const fire = () => {
+      const s = g.ship;
+      const offs = s.spread > 0 ? [-0.24, 0, 0.24] : [0];
+      offs.forEach((o) => {
+        const a = s.angle + o;
+        g.bullets.push({ x: s.x + Math.cos(a) * (s.r + 4), y: s.y + Math.sin(a) * (s.r + 4), vx: Math.cos(a) * 720 + s.vx * 0.35, vy: Math.sin(a) * 720 + s.vy * 0.35, life: 1.1, r: s.pierce > 0 ? 5 : 3, pierce: s.pierce > 0, hostile: false });
+      });
+      s.vx -= Math.cos(s.angle) * 14;
+      s.vy -= Math.sin(s.angle) * 14;
+      burst(s.x + Math.cos(s.angle) * (s.r + 4), s.y + Math.sin(s.angle) * (s.r + 4), 5, BULLET, 130, 0.35);
+      s.cd = s.rapid > 0 ? 0.1 : 0.21;
+      g.shake = Math.min(g.shake + 1.2, 5);
+    };
+
+    const warp = () => {
+      const s = g.ship;
+      if (phase !== 'playing' || s.warp > 0) return;
+      s.warp = 4;
+      burst(s.x, s.y, 26, SHIP, 280, 0.9);
+      let nx = rand(80, W - 80);
+      let ny = rand(80, H - 80);
+      for (let i = 0; i < 12 && Math.hypot(nx - s.x, ny - s.y) < 220; i++) {
+        nx = rand(80, W - 80);
+        ny = rand(80, H - 80);
+      }
+      s.x = nx;
+      s.y = ny;
+      s.vx = 0;
+      s.vy = 0;
+      s.inv = Math.max(s.inv, 1.2);
+      burst(s.x, s.y, 26, SHIP, 280, 0.9);
+      g.shake = Math.min(g.shake + 6, 12);
+    };
+
+    const hunterShot = (h) => {
+      const s = g.ship;
+      const a = Math.atan2(s.y - h.y, s.x - h.x) + rand(-1, 1) * (1 / g.cfg.aggro) * 0.35;
+      g.bullets.push({ x: h.x + Math.cos(a) * (h.r + 4), y: h.y + Math.sin(a) * (h.r + 4), vx: Math.cos(a) * 340, vy: Math.sin(a) * 340, life: 2.2, r: 4, pierce: false, hostile: true });
+      burst(h.x, h.y, 6, HUNTER, 150, 0.4);
+    };
+
+    const update = (dt) => {
+      g.time += dt;
+      const s = g.ship;
+      let turn = 0;
+      if (keys.a || keys.arrowleft) turn -= 1;
+      if (keys.d || keys.arrowright) turn += 1;
+      s.angle += turn * TURN * dt;
+      let th = 0;
+      if (keys.w || keys.arrowup) th += 1;
+      if (keys.s || keys.arrowdown) th -= 0.55;
+      s.thrust = th > 0 ? 1 : Math.max(0, s.thrust - dt * 4);
+      s.vx += Math.cos(s.angle) * th * ACCEL * dt;
+      s.vy += Math.sin(s.angle) * th * ACCEL * dt;
+      const fr = Math.pow(DRAG, dt);
+      s.vx *= fr;
+      s.vy *= fr;
+      const sp = Math.hypot(s.vx, s.vy);
+      if (sp > MAX_SPEED) {
+        s.vx *= MAX_SPEED / sp;
+        s.vy *= MAX_SPEED / sp;
+      }
+      s.x = wrap(s.x + s.vx * dt, W);
+      s.y = wrap(s.y + s.vy * dt, H);
+      s.cd -= dt;
+      if (keys[' '] && s.cd <= 0) fire();
+      ['inv', 'rapid', 'spread', 'pierce', 'warp'].forEach((k) => { if (s[k] > 0) s[k] -= dt; });
+      if (keys.shift) warp();
+
+      for (let i = g.bullets.length - 1; i >= 0; i--) {
+        const b = g.bullets[i];
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.life -= dt;
+        if (b.hostile) {
+          b.x = wrap(b.x, W);
+          b.y = wrap(b.y, H);
+        } else if (b.x < -4 || b.x > W + 4 || b.y < -4 || b.y > H + 4) {
+          g.bullets.splice(i, 1);
+          continue;
+        }
+        if (b.life <= 0) {
+          g.bullets.splice(i, 1);
+          continue;
+        }
+        if (b.hostile) {
+          if (Math.hypot(b.x - s.x, b.y - s.y) < s.r + b.r) {
+            g.bullets.splice(i, 1);
+            damage();
+            if (phase !== 'playing') return;
+          }
+          continue;
+        }
+        let remove = false;
+        for (let j = g.shards.length - 1; j >= 0; j--) {
+          const sh = g.shards[j];
+          if (Math.hypot(b.x - sh.x, b.y - sh.y) < sh.r + b.r) {
+            destroyShard(j);
+            if (!b.pierce) { remove = true; break; }
+          }
+        }
+        if (!remove) {
+          for (let j = g.hunters.length - 1; j >= 0; j--) {
+            const h = g.hunters[j];
+            if (Math.hypot(b.x - h.x, b.y - h.y) < h.r + b.r) {
+              h.hp--;
+              burst(b.x, b.y, 8, HUNTER, 160, 0.5);
+              if (h.hp <= 0) {
+                g.score += 250 * g.chain;
+                burst(h.x, h.y, 42, HUNTER, 340, 1.15);
+                burst(h.x, h.y, 20, '#ffffff', 200, 0.7);
+                g.shake = Math.min(g.shake + 12, 18);
+                if ($('cores').value === 'on') dropPower(h.x, h.y);
+                g.hunters.splice(j, 1);
+                g.hunterT = rand(14, 22);
+              }
+              if (!b.pierce) { remove = true; break; }
+            }
+          }
+        }
+        if (remove) g.bullets.splice(i, 1);
+      }
+
+      const slow = g.slowT > 0 ? 0.45 : 1;
+      g.shards.forEach((sh) => {
+        sh.x += sh.vx * dt * slow;
+        sh.y += sh.vy * dt * slow;
+        sh.rot += sh.spin * dt * slow;
+        const m = sh.r + 4;
+        if (sh.x < -m) sh.x = W + m;
+        if (sh.x > W + m) sh.x = -m;
+        if (sh.y < -m) sh.y = H + m;
+        if (sh.y > H + m) sh.y = -m;
+      });
+      for (let i = g.shards.length - 1; i >= 0; i--) {
+        const sh = g.shards[i];
+        const dx = wdelta(s.x, sh.x, W);
+        const dy = wdelta(s.y, sh.y, H);
+        if (!circleHitsShard(sh.x + dx, sh.y + dy, s.r * 0.85, sh) || s.inv > 0) continue;
+        burst(sh.x, sh.y, 18, SHARD, 240, 0.7);
+        destroyShard(i, false);
+        g.shake = Math.min(g.shake + 9, 16);
+        const d = Math.hypot(dx, dy) || 1;
+        s.vx -= dx / d * 150;
+        s.vy -= dy / d * 150;
+        damage();
+        if (phase !== 'playing') return;
+      }
+
+      const hs = g.slowT > 0 ? 0.55 : 1;
+      g.hunters.forEach((h) => {
+        if (h.pulse > 0) h.pulse = Math.max(0, h.pulse - dt);
+        h.retarget -= dt;
+        if (h.retarget <= 0) {
+          h.target.x = clamp(s.x + rand(-70, 70), 40, W - 40);
+          h.target.y = clamp(s.y + rand(-70, 70), 40, H - 40);
+          h.retarget = rand(0.9, 1.6);
+        }
+        const dx = h.target.x - h.x;
+        const dy = h.target.y - h.y;
+        const d = Math.hypot(dx, dy) || 1;
+        h.vx += dx / d * 260 * g.cfg.aggro * dt * hs;
+        h.vy += dy / d * 260 * g.cfg.aggro * dt * hs;
+        const f = Math.pow(0.08, dt);
+        h.vx *= f;
+        h.vy *= f;
+        const hsp = Math.hypot(h.vx, h.vy);
+        const cap = 200 + 60 * g.cfg.aggro;
+        if (hsp > cap) {
+          h.vx *= cap / hsp;
+          h.vy *= cap / hsp;
+        }
+        h.x = wrap(h.x + h.vx * dt * hs, W);
+        h.y = wrap(h.y + h.vy * dt * hs, H);
+        h.angle = Math.atan2(s.y - h.y, s.x - h.x);
+        h.cd -= dt * hs;
+        if (h.cd <= 0) {
+          h.cd = g.cfg.fire * rand(0.8, 1.2);
+          hunterShot(h);
+        }
+        const ox = wdelta(s.x, h.x, W);
+        const oy = wdelta(s.y, h.y, H);
+        if (ox * ox + oy * oy < (s.r + h.r) * (s.r + h.r)) {
+          damage();
+          const dn = Math.hypot(ox, oy) || 1;
+          h.x -= ox / dn * 30;
+          h.y -= oy / dn * 30;
+        }
+      });
+      if (phase !== 'playing') return;
+      if (prefs.hunter === 'on') {
+        g.hunterT -= dt;
+        if (g.hunterT <= 0 && !g.hunters.length) spawnHunter();
+      }
+
+      for (let i = g.pups.length - 1; i >= 0; i--) {
+        const p = g.pups[i];
+        p.pulse += dt;
+        p.life -= dt;
+        if (p.life <= 0) {
+          g.pups.splice(i, 1);
+          continue;
+        }
+        const dx = s.x - p.x;
+        const dy = s.y - p.y;
+        const d = Math.hypot(dx, dy);
+        if (d > 0 && d < 180) {
+          p.x += dx / d * 90 * dt;
+          p.y += dy / d * 90 * dt;
+        }
+        if (d < p.r + s.r + 4) {
+          if (p.key === 'shield') s.shield = Math.min(s.shield + 1, 3);
+          else if (p.key === 'slow') g.slowT = PU.slow.time;
+          else s[p.key] = PU[p.key].time;
+          g.score += 15;
+          burst(p.x, p.y, 22, p.color, 220, 0.8);
+          g.pups.splice(i, 1);
+        }
+      }
+
+      if (g.chainT > 0) {
+        g.chainT -= dt;
+        if (g.chainT <= 0) g.chain = 1;
+      }
+      if (g.slowT > 0) g.slowT -= dt;
+      if (!g.shards.length) {
+        g.wave++;
+        g.score += 100 * g.wave;
+        spawnWave();
+      }
+      for (let i = g.parts.length - 1; i >= 0; i--) {
+        const p = g.parts[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        const k = Math.pow(0.15, dt);
+        p.vx *= k;
+        p.vy *= k;
+        p.life -= dt;
+        if (p.life <= 0) g.parts.splice(i, 1);
+      }
+      g.px += s.vx * dt * 0.22;
+      g.py += s.vy * dt * 0.22;
+      if (g.shake > 0) g.shake = Math.max(0, g.shake - 24 * dt);
+      hud();
+    };
+
+    const drawRings = (s) => {
+      for (let i = 0; i < s.shield; i++) {
+        ctx.save();
+        ctx.strokeStyle = '#4ade80';
+        ctx.shadowBlur = 14;
+        ctx.shadowColor = '#4ade80';
+        ctx.lineWidth = 2;
+        ctx.globalAlpha = 0.75 - i * 0.18;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r + 9 + i * 5, 0, 6.283);
+        ctx.stroke();
+        ctx.restore();
+      }
+    };
+
+    const drawShip = () => {
+      const s = g.ship;
+      if (s.inv > 0 && Math.floor(g.time * 12) % 2 === 0) return drawRings(s);
+      ctx.save();
+      ctx.translate(s.x, s.y);
+      ctx.rotate(s.angle);
+      if (s.thrust > 0) {
+        const f = 0.7 + Math.random() * 0.5;
+        ctx.beginPath();
+        ctx.moveTo(-s.r - 1, -5);
+        ctx.lineTo(-s.r - 1 - 16 * f * s.thrust, 0);
+        ctx.lineTo(-s.r - 1, 5);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(251,146,60,0.85)';
+        ctx.shadowBlur = 16;
+        ctx.shadowColor = '#fb923c';
+        ctx.fill();
+      }
+      ctx.shadowBlur = 18;
+      ctx.shadowColor = SHIP;
+      ctx.fillStyle = SHIP;
+      ctx.beginPath();
+      ctx.moveTo(s.r, 0);
+      ctx.lineTo(-s.r * 0.8, -s.r * 0.75);
+      ctx.lineTo(-s.r * 0.35, 0);
+      ctx.lineTo(-s.r * 0.8, s.r * 0.75);
+      ctx.closePath();
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#0f1420';
+      ctx.beginPath();
+      ctx.arc(s.r * 0.1, 0, s.r * 0.28, 0, 6.283);
+      ctx.fill();
+      ctx.restore();
+      drawRings(s);
+    };
+
+    const drawHunter = (h) => {
+      ctx.save();
+      ctx.translate(h.x, h.y);
+      ctx.rotate(h.angle);
+      ctx.shadowBlur = 22;
+      ctx.shadowColor = HUNTER;
+      ctx.fillStyle = 'rgba(244,63,94,0.88)';
+      ctx.beginPath();
+      for (let i = 0; i < 16; i++) {
+        const a = i / 16 * 6.283;
+        const r = i % 2 ? h.r * 0.65 : h.r;
+        if (i) ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        else ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#0f1420';
+      ctx.beginPath();
+      ctx.arc(0, 0, h.r * 0.55, 0, 6.283);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(h.r * 0.25, -h.r * 0.28, 2.6, 0, 6.283);
+      ctx.arc(h.r * 0.25, h.r * 0.28, 2.6, 0, 6.283);
+      ctx.fill();
+      if (h.pulse > 0) {
+        ctx.strokeStyle = HUNTER;
+        ctx.globalAlpha = h.pulse * 0.7;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, h.r + 22 * (1 - h.pulse) + 6, 0, 6.283);
+        ctx.stroke();
+      }
+      ctx.restore();
+      ctx.save();
+      ctx.translate(h.x, h.y);
+      for (let i = 0; i < h.max; i++) {
+        ctx.fillStyle = i < h.hp ? HUNTER : 'rgba(244,63,94,0.25)';
+        ctx.fillRect(-(h.max * 9 - 3) / 2 + i * 9, h.r + 12, 6, 3);
+      }
+      ctx.restore();
+    };
+
+    const render = () => {
+      ctx.save();
+      if (g.shake > 0) ctx.translate((Math.random() - 0.5) * g.shake, (Math.random() - 0.5) * g.shake);
+      const bg = ctx.createRadialGradient(W / 2, H / 2, 60, W / 2, H / 2, Math.max(W, H));
+      bg.addColorStop(0, '#0f1420');
+      bg.addColorStop(1, '#050810');
+      ctx.fillStyle = bg;
+      ctx.fillRect(-40, -40, W + 80, H + 80);
+      g.stars.forEach((s) => {
+        ctx.globalAlpha = s.z * (0.6 + 0.4 * Math.sin(g.time * 1.2 + s.tw));
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(wrap(s.x - g.px * s.z, W), wrap(s.y - g.py * s.z, H), s.r, s.r);
+      });
+      ctx.globalAlpha = 1;
+      g.pups.forEach((p) => {
+        ctx.save();
+        const r = p.r * (1 + Math.sin(p.pulse * 6) * 0.12);
+        if (p.life < 3) ctx.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(p.life * 6));
+        ctx.shadowBlur = 22;
+        ctx.shadowColor = p.color;
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r, 0, 6.283);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = p.color;
+        ctx.font = 'bold 15px ui-monospace, Menlo, Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(p.tag, p.x, p.y + 1);
+        ctx.restore();
+      });
+      g.shards.forEach((sh) => {
+        ctx.save();
+        ctx.translate(sh.x, sh.y);
+        ctx.rotate(sh.rot);
+        ctx.beginPath();
+        sh.verts.forEach((v, i) => (i ? ctx.lineTo(v.x, v.y) : ctx.moveTo(v.x, v.y)));
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(96,165,250,0.14)';
+        ctx.fill();
+        ctx.shadowBlur = 14;
+        ctx.shadowColor = SHARD;
+        ctx.strokeStyle = SHARD;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      });
+      g.hunters.forEach(drawHunter);
+      g.bullets.forEach((b) => {
+        ctx.save();
+        const c = b.hostile ? HUNTER : BULLET;
+        ctx.shadowBlur = 14;
+        ctx.shadowColor = c;
+        ctx.fillStyle = c;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, 6.283);
+        ctx.fill();
+        if (b.pierce || b.hostile) {
+          ctx.strokeStyle = '#fff';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
+        ctx.restore();
+      });
+      if (phase !== 'over') drawShip();
+      g.parts.forEach((p) => {
+        ctx.globalAlpha = Math.max(0, p.life / p.max);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+      });
+      ctx.globalAlpha = 1;
+      if (g.slowT > 0) {
+        ctx.fillStyle = 'rgba(96,165,250,' + 0.06 * Math.min(1, g.slowT) + ')';
+        ctx.fillRect(-40, -40, W + 80, H + 80);
+      }
+      ctx.restore();
+    };
+
+    const frame = (now) => {
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      if (phase === 'playing') update(dt);
+      render();
+      requestAnimationFrame(frame);
+    };
+
+    const showOver = (title, text, button) => {
+      $('over-title').textContent = title;
+      $('over-text').textContent = text;
+      $('go').textContent = button;
+      $('over').classList.add('show');
+    };
+
+    const newGame = (play) => {
+      prefs.diff = $('diff').value;
+      prefs.hunter = $('hunter').value;
+      prefs.cores = $('cores').value;
+      save(K.prefs, prefs);
+      g = makeGame();
+      spawnWave();
+      $('pause').disabled = !play;
+      $('pause').textContent = 'Pause';
+      if (play) {
+        phase = 'playing';
+        $('over').classList.remove('show');
+        last = performance.now();
+      } else {
+        phase = 'ready';
+        showOver('Voidshard', 'Best score on ' + prefs.diff + ': ' + best[prefs.diff].toLocaleString() + '.', 'Launch');
+      }
+      hud();
+    };
+
+    const setPaused = (v) => {
+      if (v && phase === 'playing') {
+        phase = 'paused';
+        showOver('Paused', 'The void will wait.', 'Resume');
+        $('pause').textContent = 'Resume';
+      } else if (!v && phase === 'paused') {
+        phase = 'playing';
+        $('over').classList.remove('show');
+        $('pause').textContent = 'Pause';
+        last = performance.now();
+      }
+    };
+
+    $('go').addEventListener('click', () => (phase === 'paused' ? setPaused(false) : newGame(true)));
+    $('restart').addEventListener('click', () => newGame(true));
+    $('pause').addEventListener('click', () => setPaused(phase === 'playing'));
+    $('warp').addEventListener('click', warp);
+    $('diff').addEventListener('change', () => newGame(false));
+    $('hunter').addEventListener('change', () => {
+      prefs.hunter = $('hunter').value;
+      save(K.prefs, prefs);
+      if (!g) return;
+      if (prefs.hunter === 'off') g.hunters = [];
+      else g.hunterT = Math.min(g.hunterT, 6);
+    });
+    $('cores').addEventListener('change', () => {
+      prefs.cores = $('cores').value;
+      save(K.prefs, prefs);
+      if (g && prefs.cores === 'off') g.pups = [];
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = e.target.tagName;
+      if (tag === 'SELECT' || tag === 'INPUT') return;
+      const k = e.key.toLowerCase();
+      if (k === 'p' || k === 'escape') {
+        e.preventDefault();
+        return setPaused(phase === 'playing');
+      }
+      if (phase === 'ready' && (k === ' ' || k === 'enter')) {
+        e.preventDefault();
+        return newGame(true);
+      }
+      if (tag === 'BUTTON' && (k === ' ' || k === 'enter')) return;
+      keys[k] = true;
+      if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
+    });
+    document.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+    window.addEventListener('blur', () => {
+      Object.keys(keys).forEach((k) => { keys[k] = false; });
+      setPaused(true);
+    });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) setPaused(true); });
+
+    document.querySelectorAll('#touch button').forEach((b) => {
+      const k = b.dataset.k;
+      const on = (e) => { e.preventDefault(); keys[k] = true; b.classList.add('down'); };
+      const off = () => { keys[k] = false; b.classList.remove('down'); };
+      b.addEventListener('pointerdown', on);
+      b.addEventListener('pointerup', off);
+      b.addEventListener('pointercancel', off);
+      b.addEventListener('pointerleave', off);
+    });
+
+    $('diff').value = prefs.diff;
+    $('hunter').value = prefs.hunter;
+    $('cores').value = prefs.cores;
+    newGame(false);
+    requestAnimationFrame((t) => {
+      last = t;
+      requestAnimationFrame(frame);
+    });
+  })();
+</script>

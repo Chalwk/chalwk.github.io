@@ -1,0 +1,739 @@
+---
+layout: app
+title: "Minesweeper"
+description: >
+  Classic Minesweeper with three preset boards, a custom size, chording, flag mode for touch
+  screens, hints and saved best times.
+permalink: /tools/games/minesweeper/
+---
+
+<style>
+  .g {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: .9rem;
+    width: 100%;
+    max-width: 70rem;
+    margin: 0 auto;
+  }
+
+  .g-intro {
+    margin: 0;
+    color: var(--muted);
+    max-width: 46rem;
+  }
+
+  .g-opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1.1rem;
+    align-items: flex-end;
+  }
+
+  .g-opt {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+    font-size: .85rem;
+    color: var(--muted);
+  }
+
+  .g-opt select,
+  .g-opt input {
+    width: 100%;
+    padding: .4rem .6rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--field);
+    color: var(--ink);
+    font: inherit;
+    font-size: .95rem;
+    box-sizing: border-box;
+  }
+
+  .g-opt input {
+    width: 5.5rem;
+  }
+
+  .g-hud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: .4rem 1.6rem;
+  }
+
+  .g-stat {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+
+  .g-stat span {
+    font-size: .8rem;
+    color: var(--muted);
+  }
+
+  .g-stat b {
+    font-size: 1.25rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .g-msg {
+    flex: 1;
+    min-width: 10rem;
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .g-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    align-items: center;
+  }
+
+  .g-row .btn {
+    margin: 0;
+  }
+
+  .btn:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+  }
+
+  .btn.on {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .g-stage {
+    position: relative;
+    align-self: flex-start;
+    max-width: 100%;
+  }
+
+  .s-scroll {
+    max-width: 100%;
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+
+  canvas {
+    display: block;
+    touch-action: manipulation;
+    outline: none;
+  }
+
+  canvas:focus-visible {
+    box-shadow: inset 0 0 0 3px var(--accent);
+  }
+
+  .g-over {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    padding: 1rem;
+    border-radius: 8px;
+    background: var(--glass);
+    text-align: center;
+  }
+
+  .g-over.show {
+    display: flex;
+  }
+
+  .g-over h2 {
+    margin: 0;
+    font-size: 1.7rem;
+  }
+
+  .g-over p {
+    margin: 0 0 .7rem;
+    color: var(--muted);
+  }
+
+  .g-note {
+    margin: 0;
+    color: var(--muted);
+    font-size: .88rem;
+  }
+
+  .g-dlg {
+    width: calc(100% - 2rem);
+    max-width: 24rem;
+    padding: 1.2rem 1.3rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .g-dlg::backdrop {
+    background: rgba(0, 0, 0, .55);
+  }
+
+  .g-dlg h2 {
+    margin: 0 0 .6rem;
+    font-size: 1.25rem;
+  }
+
+  .g-dlg h3 {
+    margin: .9rem 0 .3rem;
+    font-size: 1rem;
+  }
+
+  .g-dlg ol {
+    margin: 0;
+    padding-left: 1.4rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .g-dlg form {
+    margin: 1rem 0 0;
+    text-align: right;
+  }
+</style>
+
+<div class="g">
+  <p class="g-intro">Reveal every safe square without touching a mine. A number counts the mines in the eight squares
+    around it. Your first reveal is always safe.</p>
+
+  <div class="g-opts">
+    <label class="g-opt">Board
+      <select id="level">
+        <option value="beginner">Beginner, 9 x 9, 10 mines</option>
+        <option value="intermediate">Intermediate, 16 x 16, 40 mines</option>
+        <option value="expert">Expert, 30 x 16, 99 mines</option>
+        <option value="custom">Custom</option>
+      </select>
+    </label>
+    <div class="g-opts" id="custom" hidden>
+      <label class="g-opt">Columns<input type="number" id="cc" min="5" max="60" value="12"></label>
+      <label class="g-opt">Rows<input type="number" id="cr" min="5" max="40" value="12"></label>
+      <label class="g-opt">Mines<input type="number" id="cm" min="1" value="20"></label>
+      <button class="btn btn-small" id="apply" type="button">Apply</button>
+    </div>
+  </div>
+
+  <div class="g-hud">
+    <div class="g-stat"><span>Mines left</span><b id="left">10</b></div>
+    <div class="g-stat"><span>Time</span><b id="time">0</b></div>
+    <div class="g-stat"><span>Best time</span><b id="best">none</b></div>
+    <div class="g-msg" id="msg" role="status" aria-live="polite">Click a square to begin</div>
+  </div>
+
+  <div class="g-stage">
+    <div class="s-scroll"><canvas id="cv" tabindex="0" aria-label="Minesweeper board"></canvas></div>
+    <div class="g-over" id="over">
+      <h2 id="over-title"></h2>
+      <p id="over-text"></p>
+      <button class="btn" id="again" type="button">Play again</button>
+    </div>
+  </div>
+
+  <div class="g-row">
+    <button class="btn btn-small page-btn-outline" id="new" type="button">New game</button>
+    <button class="btn btn-small page-btn-outline" id="flagmode" type="button" aria-pressed="false">Flag mode
+      off</button>
+    <button class="btn btn-small page-btn-outline" id="hint" type="button">Hint (3)</button>
+    <button class="btn btn-small page-btn-outline" id="giveup" type="button">Give up</button>
+    <button class="btn btn-small page-btn-outline" id="times" type="button">Best times</button>
+  </div>
+  <p class="g-note">Right click, or press and hold on a touch screen, to flag. Click a number that has enough flags to
+    reveal its neighbours. Keyboard: arrows move, Space reveals, F flags, N starts a new game.</p>
+</div>
+
+<dialog class="g-dlg" id="dlg">
+  <h2>Best times</h2>
+  <div id="dlg-body"></div>
+  <form method="dialog"><button class="btn btn-small">Close</button></form>
+</dialog>
+
+<script>
+  (() => {
+    'use strict';
+
+    const PRESETS = { beginner: [9, 9, 10], intermediate: [16, 16, 40], expert: [30, 16, 99] };
+    const K = { best: 'minesweeper:best', prefs: 'minesweeper:prefs' };
+    const HINTS = 3;
+    const $ = (id) => document.getElementById(id);
+    const cv = $('cv');
+    const ctx = cv.getContext('2d');
+
+    const load = (key, fallback) => {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    };
+    const save = (key, value) => {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { }
+    };
+
+    const prefs = Object.assign({ level: 'beginner', cols: 12, rows: 12, mines: 20 }, load(K.prefs, {}));
+    let cols = 9;
+    let rows = 9;
+    let mines = 10;
+    let cells = [];
+    let first = true;
+    let over = false;
+    let flags = 0;
+    let revealed = 0;
+    let seconds = 0;
+    let clock = 0;
+    let hints = HINTS;
+    let hintCell = null;
+    let hintTimer = 0;
+    let flagMode = false;
+    let cur = { x: 0, y: 0 };
+    let size = 32;
+    let dpr = 1;
+    let lost = null;
+
+    const colour = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+    const fmt = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const levelKey = () => $('level').value === 'custom' ? 'custom' + cols + 'x' + rows + 'm' + mines : $('level').value;
+
+    const around = (x, y, fn) => {
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          if (!dx && !dy) continue;
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx >= 0 && ny >= 0 && nx < cols && ny < rows) fn(cells[ny][nx], nx, ny);
+        }
+      }
+    };
+
+    const layout = () => {
+      const room = document.querySelector('.g').clientWidth || 600;
+      size = clamp(Math.floor(room / cols), 26, 40);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.style.width = cols * size + 'px';
+      cv.style.height = rows * size + 'px';
+      cv.width = cols * size * dpr;
+      cv.height = rows * size * dpr;
+    };
+
+    const NUM = ['', '--tab', '--accent', '--bad', '--warn', '--bad', '--accent', '--ink', '--muted'];
+
+    const draw = () => {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const c = { rail: colour('--rail'), field: colour('--field'), line: colour('--line'), ink: colour('--ink'), bad: colour('--bad'), accent: colour('--accent'), paper: colour('--paper') };
+      ctx.clearRect(0, 0, cols * size, rows * size);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '800 ' + Math.round(size * 0.6) + 'px ' + colour('--sans');
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const s = cells[y][x];
+          const px = x * size;
+          const py = y * size;
+          const wrong = over && s.flag && !s.mine;
+          const boom = lost && lost.x === x && lost.y === y;
+          ctx.fillStyle = boom ? c.bad : s.open ? c.field : c.rail;
+          ctx.fillRect(px, py, size, size);
+          ctx.strokeStyle = c.line;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(px + 0.5, py + 0.5, size - 1, size - 1);
+          if (!s.open && !(over && s.mine && !s.flag)) {
+            ctx.fillStyle = c.paper;
+            ctx.globalAlpha = 0.5;
+            ctx.fillRect(px + 2, py + 2, size - 4, 3);
+            ctx.fillRect(px + 2, py + 2, 3, size - 4);
+            ctx.globalAlpha = 1;
+          }
+          if (s.open && !s.mine && s.n) {
+            ctx.fillStyle = colour(NUM[s.n]);
+            ctx.fillText(s.n, px + size / 2, py + size / 2 + 1);
+          }
+          if (s.flag && !wrong) {
+            ctx.fillStyle = c.ink;
+            ctx.fillRect(px + size * 0.45, py + size * 0.2, size * 0.08, size * 0.6);
+            ctx.fillRect(px + size * 0.3, py + size * 0.76, size * 0.4, size * 0.08);
+            ctx.fillStyle = c.bad;
+            ctx.beginPath();
+            ctx.moveTo(px + size * 0.53, py + size * 0.2);
+            ctx.lineTo(px + size * 0.78, py + size * 0.34);
+            ctx.lineTo(px + size * 0.53, py + size * 0.48);
+            ctx.closePath();
+            ctx.fill();
+          }
+          if (over && s.mine && !s.flag) {
+            ctx.fillStyle = boom ? c.paper : c.ink;
+            ctx.beginPath();
+            ctx.arc(px + size / 2, py + size / 2, size * 0.2, 0, 6.283);
+            ctx.fill();
+            ctx.strokeStyle = ctx.fillStyle;
+            ctx.lineWidth = Math.max(2, size * 0.07);
+            for (let i = 0; i < 4; i++) {
+              const a = i * Math.PI / 4;
+              ctx.beginPath();
+              ctx.moveTo(px + size / 2 + Math.cos(a) * size * 0.3, py + size / 2 + Math.sin(a) * size * 0.3);
+              ctx.lineTo(px + size / 2 - Math.cos(a) * size * 0.3, py + size / 2 - Math.sin(a) * size * 0.3);
+              ctx.stroke();
+            }
+          }
+          if (wrong) {
+            ctx.strokeStyle = c.bad;
+            ctx.lineWidth = Math.max(2, size * 0.09);
+            ctx.beginPath();
+            ctx.moveTo(px + size * 0.25, py + size * 0.25);
+            ctx.lineTo(px + size * 0.75, py + size * 0.75);
+            ctx.moveTo(px + size * 0.75, py + size * 0.25);
+            ctx.lineTo(px + size * 0.25, py + size * 0.75);
+            ctx.stroke();
+          }
+        }
+      }
+      if (hintCell) {
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 4;
+        ctx.strokeRect(hintCell.x * size + 3, hintCell.y * size + 3, size - 6, size - 6);
+      }
+      if (document.activeElement === cv && !over) {
+        ctx.strokeStyle = c.ink;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 3]);
+        ctx.strokeRect(cur.x * size + 2, cur.y * size + 2, size - 4, size - 4);
+        ctx.setLineDash([]);
+      }
+    };
+
+    const hud = () => {
+      $('left').textContent = mines - flags;
+      $('time').textContent = seconds;
+      const t = load(K.best, {})[levelKey()];
+      $('best').textContent = t && t.length ? fmt(t[0]) : 'none';
+      $('hint').textContent = 'Hint (' + hints + ')';
+      $('hint').disabled = over || first || hints <= 0;
+      $('giveup').disabled = over || first;
+    };
+
+    const say = (t) => { $('msg').textContent = t; };
+
+    const reset = () => {
+      clearInterval(clock);
+      clearTimeout(hintTimer);
+      clock = 0;
+      hintCell = null;
+      lost = null;
+      const v = $('level').value;
+      if (PRESETS[v]) {
+        [cols, rows, mines] = PRESETS[v];
+      } else {
+        cols = clamp(Number($('cc').value) || 12, 5, 60);
+        rows = clamp(Number($('cr').value) || 12, 5, 40);
+        mines = clamp(Number($('cm').value) || 20, 1, cols * rows - 9);
+        $('cc').value = cols;
+        $('cr').value = rows;
+        $('cm').value = mines;
+      }
+      prefs.level = v;
+      prefs.cols = cols;
+      prefs.rows = rows;
+      prefs.mines = mines;
+      save(K.prefs, prefs);
+      cells = Array.from({ length: rows }, () => Array.from({ length: cols }, () => ({ mine: false, open: false, flag: false, n: 0 })));
+      first = true;
+      over = false;
+      flags = 0;
+      revealed = 0;
+      seconds = 0;
+      hints = HINTS;
+      cur = { x: Math.floor(cols / 2), y: Math.floor(rows / 2) };
+      $('over').classList.remove('show');
+      say('Click a square to begin');
+      layout();
+      hud();
+      draw();
+    };
+
+    const plant = (sx, sy) => {
+      const banned = new Set();
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) banned.add((sy + dy) + ',' + (sx + dx));
+      const pool = [];
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (!banned.has(y + ',' + x)) pool.push([x, y]);
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      pool.slice(0, Math.min(mines, pool.length)).forEach(([x, y]) => { cells[y][x].mine = true; });
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          let n = 0;
+          around(x, y, (c) => { if (c.mine) n++; });
+          cells[y][x].n = n;
+        }
+      }
+    };
+
+    const startClock = () => {
+      clock = setInterval(() => {
+        if (document.hidden || over) return;
+        seconds = Math.min(seconds + 1, 9999);
+        $('time').textContent = seconds;
+      }, 1000);
+    };
+
+    const flood = (x, y) => {
+      const stack = [[x, y]];
+      while (stack.length) {
+        const [cx, cy] = stack.pop();
+        const s = cells[cy][cx];
+        if (s.open || s.flag) continue;
+        s.open = true;
+        revealed++;
+        if (!s.n) around(cx, cy, (c, nx, ny) => { if (!c.open && !c.flag) stack.push([nx, ny]); });
+      }
+    };
+
+    const lose = (x, y) => {
+      over = true;
+      lost = { x, y };
+      clearInterval(clock);
+      say('Boom');
+      $('over-title').textContent = 'You hit a mine';
+      $('over-text').textContent = 'You cleared ' + revealed + ' of ' + (cols * rows - mines) + ' safe squares.';
+      $('over').classList.add('show');
+    };
+
+    const win = () => {
+      over = true;
+      clearInterval(clock);
+      for (const row of cells) for (const s of row) if (s.mine && !s.flag) { s.flag = true; flags++; }
+      const all = load(K.best, {});
+      const prev = all[levelKey()] || [];
+      const record = !prev.length || seconds < prev[0];
+      all[levelKey()] = prev.concat(seconds).sort((a, b) => a - b).slice(0, 10);
+      save(K.best, all);
+      say('Cleared');
+      $('over-title').textContent = 'Board cleared';
+      $('over-text').textContent = 'Finished in ' + fmt(seconds) + (record ? '. A new best time.' : '.');
+      $('over').classList.add('show');
+    };
+
+    const reveal = (x, y) => {
+      if (over) return;
+      const s = cells[y][x];
+      if (s.flag || s.open) return;
+      if (first) {
+        plant(x, y);
+        first = false;
+        startClock();
+        say('Good luck');
+      }
+      if (s.mine) {
+        s.open = true;
+        lose(x, y);
+      } else {
+        flood(x, y);
+        if (revealed === cols * rows - mines) win();
+      }
+      hintCell = null;
+      hud();
+      draw();
+    };
+
+    const toggleFlag = (x, y) => {
+      if (over || first) return;
+      const s = cells[y][x];
+      if (s.open) return;
+      s.flag = !s.flag;
+      flags += s.flag ? 1 : -1;
+      hud();
+      draw();
+    };
+
+    const chord = (x, y) => {
+      const s = cells[y][x];
+      if (over || !s.open || !s.n) return;
+      let f = 0;
+      around(x, y, (c) => { if (c.flag) f++; });
+      if (f !== s.n) return;
+      around(x, y, (c, nx, ny) => { if (!c.flag && !c.open && !over) reveal(nx, ny); });
+    };
+
+    const deduce = () => {
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const s = cells[y][x];
+          if (!s.open || !s.n) continue;
+          let f = 0;
+          const unknown = [];
+          around(x, y, (c, nx, ny) => {
+            if (c.flag) f++;
+            else if (!c.open) unknown.push({ x: nx, y: ny });
+          });
+          if (unknown.length && f === s.n) return unknown[0];
+        }
+      }
+      const safe = [];
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const s = cells[y][x];
+          if (s.mine || s.open || s.flag) continue;
+          let touching = false;
+          around(x, y, (c) => { if (c.open) touching = true; });
+          if (touching) safe.push({ x, y });
+        }
+      }
+      if (safe.length) return safe[Math.floor(Math.random() * safe.length)];
+      return null;
+    };
+
+    const useHint = () => {
+      if (over || first || hints <= 0) return;
+      const c = deduce();
+      if (!c) return say('No hint available');
+      hints--;
+      hintCell = c;
+      say('The outlined square is safe');
+      clearTimeout(hintTimer);
+      hintTimer = setTimeout(() => { hintCell = null; draw(); }, 3000);
+      hud();
+      draw();
+    };
+
+    const giveUp = () => {
+      if (over || first) return;
+      over = true;
+      clearInterval(clock);
+      say('Mines revealed');
+      $('over-title').textContent = 'Board revealed';
+      $('over-text').textContent = 'Better luck next time.';
+      $('over').classList.add('show');
+      hud();
+      draw();
+    };
+
+    const cellAt = (e) => {
+      const r = cv.getBoundingClientRect();
+      return { x: clamp(Math.floor((e.clientX - r.left) / size), 0, cols - 1), y: clamp(Math.floor((e.clientY - r.top) / size), 0, rows - 1) };
+    };
+
+    let press = null;
+    cv.addEventListener('contextmenu', (e) => e.preventDefault());
+    cv.addEventListener('pointerdown', (e) => {
+      cv.focus({ preventScroll: true });
+      const p = cellAt(e);
+      cur = p;
+      press = { p, button: e.button, long: false, id: e.pointerId, t: 0 };
+      if (e.pointerType !== 'mouse') {
+        press.t = setTimeout(() => {
+          if (!press) return;
+          press.long = true;
+          toggleFlag(p.x, p.y);
+          if (navigator.vibrate) navigator.vibrate(20);
+        }, 450);
+      }
+    });
+    cv.addEventListener('pointerup', (e) => {
+      if (!press || press.id !== e.pointerId) return;
+      clearTimeout(press.t);
+      const { p, button, long } = press;
+      press = null;
+      if (long) return;
+      const s = cells[p.y][p.x];
+      if (button === 2) toggleFlag(p.x, p.y);
+      else if (button === 1) chord(p.x, p.y);
+      else if (flagMode && !s.open) toggleFlag(p.x, p.y);
+      else if (s.open) chord(p.x, p.y);
+      else reveal(p.x, p.y);
+    });
+    cv.addEventListener('pointercancel', () => {
+      if (press) clearTimeout(press.t);
+      press = null;
+    });
+    cv.addEventListener('pointermove', (e) => {
+      if (press && press.p) {
+        const p = cellAt(e);
+        if (p.x !== press.p.x || p.y !== press.p.y) {
+          clearTimeout(press.t);
+          press = null;
+        }
+      }
+    });
+    cv.addEventListener('focus', draw);
+    cv.addEventListener('blur', draw);
+    cv.addEventListener('keydown', (e) => {
+      const k = e.key;
+      if (k === 'ArrowLeft') cur.x = Math.max(0, cur.x - 1);
+      else if (k === 'ArrowRight') cur.x = Math.min(cols - 1, cur.x + 1);
+      else if (k === 'ArrowUp') cur.y = Math.max(0, cur.y - 1);
+      else if (k === 'ArrowDown') cur.y = Math.min(rows - 1, cur.y + 1);
+      else if (k === ' ' || k === 'Enter') cells[cur.y][cur.x].open ? chord(cur.x, cur.y) : reveal(cur.x, cur.y);
+      else if (k === 'f' || k === 'F') toggleFlag(cur.x, cur.y);
+      else return;
+      e.preventDefault();
+      draw();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = e.target.tagName;
+      if (tag === 'SELECT' || tag === 'INPUT' || tag === 'CANVAS') return;
+      if (e.key === 'n' || e.key === 'N') reset();
+      else if (e.key === 'h' || e.key === 'H') useHint();
+    });
+
+    $('level').addEventListener('change', () => {
+      $('custom').hidden = $('level').value !== 'custom';
+      if ($('level').value !== 'custom') reset();
+    });
+    $('apply').addEventListener('click', reset);
+    $('new').addEventListener('click', reset);
+    $('again').addEventListener('click', reset);
+    $('hint').addEventListener('click', useHint);
+    $('giveup').addEventListener('click', giveUp);
+    $('flagmode').addEventListener('click', () => {
+      flagMode = !flagMode;
+      $('flagmode').textContent = flagMode ? 'Flag mode on' : 'Flag mode off';
+      $('flagmode').classList.toggle('on', flagMode);
+      $('flagmode').setAttribute('aria-pressed', String(flagMode));
+    });
+    $('times').addEventListener('click', () => {
+      const all = load(K.best, {});
+      const body = $('dlg-body');
+      body.replaceChildren();
+      const keys = Object.keys(all).filter((k) => all[k].length);
+      if (!keys.length) {
+        const p = document.createElement('p');
+        p.textContent = 'No finished games yet.';
+        body.appendChild(p);
+      }
+      keys.forEach((k) => {
+        const h = document.createElement('h3');
+        h.textContent = PRESETS[k] ? k.charAt(0).toUpperCase() + k.slice(1) : k.replace(/^custom(\d+)x(\d+)m(\d+)$/, 'Custom $1 x $2, $3 mines');
+        body.appendChild(h);
+        const ol = document.createElement('ol');
+        all[k].forEach((t) => {
+          const li = document.createElement('li');
+          li.textContent = fmt(t);
+          ol.appendChild(li);
+        });
+        body.appendChild(ol);
+      });
+      if (typeof $('dlg').showModal === 'function') $('dlg').showModal();
+      else $('dlg').setAttribute('open', '');
+    });
+
+    window.addEventListener('resize', () => { layout(); draw(); });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+
+    $('level').value = prefs.level;
+    $('cc').value = prefs.cols;
+    $('cr').value = prefs.rows;
+    $('cm').value = prefs.mines;
+    $('custom').hidden = prefs.level !== 'custom';
+    reset();
+  })();
+</script>
