@@ -166,9 +166,15 @@ permalink: /tools/games/raptor-dash/
 
 <div class="g">
   <p class="g-intro">Run as far as you can. Jump spikes and barrels, duck under drones, and press jump again in the air
-    for a boost. Levels are generated fresh every run.</p>
+    for a boost. Grab amber in a row to build a combo, and catch a blue shield to survive one hit.</p>
 
   <div class="g-opts">
+    <label class="g-opt">Run
+      <select id="mode">
+        <option value="endless">Endless</option>
+        <option value="daily">Daily</option>
+      </select>
+    </label>
     <label class="g-opt">Difficulty
       <select id="diff">
         <option value="easy">Easy</option>
@@ -181,6 +187,7 @@ permalink: /tools/games/raptor-dash/
         <option value="day" selected>Day</option>
         <option value="dusk">Dusk</option>
         <option value="night">Night</option>
+        <option value="cycle">Day and night cycle</option>
       </select>
     </label>
   </div>
@@ -197,6 +204,7 @@ permalink: /tools/games/raptor-dash/
       <h2 id="over-title">Raptor Dash</h2>
       <p id="over-text">Press Space, tap, or use the button to start running.</p>
       <button class="btn" id="go" type="button">Start</button>
+      <button class="btn btn-small" id="share" type="button" hidden>Copy result</button>
     </div>
   </div>
 
@@ -209,7 +217,8 @@ permalink: /tools/games/raptor-dash/
     <button class="btn btn-small page-btn-outline" id="pause" type="button" disabled>Pause</button>
     <button class="btn btn-small page-btn-outline" id="snd" type="button" aria-pressed="true">Sound on</button>
   </div>
-  <p class="g-note">Jump with Space, W or the up arrow. Duck with S or the down arrow. P pauses. On a touch screen, tap
+  <p class="g-note">Jump with Space, W or the up arrow. Duck with S or the down arrow. Hold jump to go higher. Duck in
+    mid-air to drop fast. P pauses. The daily run uses the same obstacle order all day. On a touch screen, tap
     the top of the scene to jump and hold the bottom to duck.</p>
 </div>
 
@@ -321,6 +330,23 @@ permalink: /tools/games/raptor-dash/
     let stars = [];
     const pl = { x: 140, y: GROUND - 60, vy: 0, w: 52, h: 60, ground: true, jumping: false, duck: false, boost: false, frame: 0, ft: 0 };
 
+    let mode = prefs.mode === 'daily' ? 'daily' : 'endless';
+    let today = '';
+    let lrng = Math.random;
+    let eggs = [];
+    let pops = [];
+    let combo = 0;
+    let bonus = 0;
+    let got = 0;
+    let shield = false;
+    let buffer = 0;
+    let ducking = false;
+    let shake = 0;
+    let overAt = 0;
+    const bestKey = () => (mode === 'daily' ? 'daily:' + today + ':' : '') + prefs.diff;
+    const themeNow = () => THEMES[prefs.theme === 'cycle' ? ['day', 'dusk', 'night'][Math.floor((level - 1) / 3) % 3] : prefs.theme] || THEMES.day;
+    const pop = (text, x, y) => pops.push({ text, x, y, t: 0.9 });
+
     const mkCloud = () => {
       const layer = Math.floor(rng() * 3);
       const size = [180 + rng() * 200, 120 + rng() * 150, 80 + rng() * 100][layer];
@@ -352,6 +378,7 @@ permalink: /tools/games/raptor-dash/
     const jump = () => {
       if (phase !== 'playing') return;
       if (pl.ground && !pl.duck) {
+        buffer = 0;
         pl.vy = JUMP;
         pl.ground = false;
         pl.jumping = true;
@@ -362,16 +389,24 @@ permalink: /tools/games/raptor-dash/
         pl.boost = false;
         sfx.tone(620, 0.09, 'triangle', 0.035);
         puff(pl.x + pl.w / 2, pl.y + pl.h, theme.dino, 10, 140);
+      } else {
+        buffer = 0.13;
       }
     };
     const duckOn = () => {
-      if (phase !== 'playing' || !pl.ground) return;
+      if (phase !== 'playing') return;
+      ducking = true;
+      if (!pl.ground) { pl.vy = Math.max(pl.vy, 700); return; }
       pl.duck = true;
       pl.w = 66;
       pl.h = 36;
       pl.y = GROUND - pl.h;
     };
+    const jumpOff = () => {
+      if (!pl.ground && pl.vy < -380) pl.vy = -380;
+    };
     const duckOff = () => {
+      ducking = false;
       if (!pl.duck) return;
       pl.duck = false;
       pl.w = 52;
@@ -380,22 +415,29 @@ permalink: /tools/games/raptor-dash/
     };
 
     const spawn = () => {
-      const r = rng();
+      const r = lrng();
       const type = level < 2 ? (r < 0.65 ? 'spike' : 'barrel') : r < cfg.spike ? 'spike' : r < cfg.spike + cfg.barrel ? 'barrel' : 'drone';
       let o;
       if (type === 'spike') {
-        const h = 48 + Math.round(rng() * 40);
-        o = { type, x: W + 80, y: GROUND - h, w: 30 + Math.round(rng() * 16), h };
+        const h = 48 + Math.round(lrng() * 40);
+        o = { type, x: W + 80, y: GROUND - h, w: 30 + Math.round(lrng() * 16), h };
       } else if (type === 'barrel') {
-        const h = 40 + Math.round(rng() * 26);
-        o = { type, x: W + 80, y: GROUND - h, w: 46 + Math.round(rng() * 30), h };
+        const h = 40 + Math.round(lrng() * 26);
+        o = { type, x: W + 80, y: GROUND - h, w: 46 + Math.round(lrng() * 30), h };
       } else {
-        const y = GROUND - (55 + Math.round(rng() * 40)) - 38;
-        o = { type, x: W + 80, y, w: 62, h: 38, base: y, osc: rng() * 6.28, amp: 4 + rng() * 5, os: 2.5 + rng() * 1.5 };
+        const y = GROUND - (40 + Math.round(lrng() * 5)) - 38;
+        o = { type, x: W + 80, y, w: 62, h: 38, base: y, osc: lrng() * 6.28, amp: 2 + lrng(), os: 2.5 + lrng() * 1.5 };
       }
       obstacles.push(o);
-      nextGap = cfg.gap + rng() * cfg.gapVar + o.w;
-      sinceSpawn = 0;
+      sinceSpawn -= nextGap;
+      nextGap = Math.max(cfg.gap, speed * 0.85) + lrng() * cfg.gapVar + o.w;
+      const treat = lrng();
+      const power = lrng() < 0.06;
+      if (treat < 0.55) {
+        for (let i = 0; i < 3; i++) {
+          eggs.push({ x: o.x + o.w / 2 + (i - 1) * 55, y: type === 'drone' ? GROUND - 18 : o.y - (i === 1 ? 75 : 50), power: power && i === 1 });
+        }
+      }
     };
 
     const hitbox = (o) => {
@@ -406,17 +448,21 @@ permalink: /tools/games/raptor-dash/
     const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
     const crash = () => {
+      shake = 0.4;
+      overAt = performance.now();
       phase = 'over';
       sfx.tone(120, 0.18, 'square', 0.06);
       puff(pl.x + pl.w / 2, pl.y + pl.h / 2, '#ff6b6b', 26, 460);
-      const isBest = score > best[prefs.diff];
+      const isBest = score > (best[bestKey()] || 0);
       if (isBest) {
-        best[prefs.diff] = score;
+        best[bestKey()] = score;
         save(K.best, best);
       }
-      $('best').textContent = best[prefs.diff];
+      $('best').textContent = best[bestKey()] || 0;
+      $('share').hidden = false;
+      $('share').textContent = 'Copy result';
       $('over-title').textContent = 'Extinct';
-      $('over-text').textContent = 'Score ' + score + ' on level ' + level + '.' + (isBest ? ' New best score.' : ' Best ' + best[prefs.diff] + '.');
+      $('over-text').textContent = 'Score ' + score + ' on level ' + level + ' with ' + got + ' amber.' + (isBest ? ' New best score.' : ' Best ' + (best[bestKey()] || 0) + '.');
       $('go').textContent = 'Run again';
       $('over').classList.add('show');
       $('pause').disabled = true;
@@ -430,10 +476,13 @@ permalink: /tools/games/raptor-dash/
         level = lv;
         $('level').textContent = level;
         sfx.tone(700, 0.1, 'triangle', 0.03);
+        theme = themeNow();
+        pop('Level ' + level, W / 2, 140);
       }
       speed = Math.min(cfg.max, cfg.start + (level - 1) * cfg.ramp);
       pl.vy += GRAVITY * dt;
       pl.y += pl.vy * dt;
+      buffer -= dt;
       if (pl.y + pl.h >= GROUND) {
         pl.y = GROUND - pl.h;
         pl.vy = 0;
@@ -441,13 +490,12 @@ permalink: /tools/games/raptor-dash/
         pl.ground = true;
         pl.jumping = false;
         pl.boost = false;
+        if (ducking && !pl.duck) duckOn();
+        else if (buffer > 0) jump();
       }
       if (pl.ground && !pl.duck) {
         pl.ft += dt;
-        if (pl.ft > 0.1) {
-          pl.ft = 0;
-          pl.frame ^= 1;
-        }
+        pl.frame += dt * speed * 0.055;
       }
       const scroll = speed * dt;
       obstacles.forEach((o) => {
@@ -460,7 +508,29 @@ permalink: /tools/games/raptor-dash/
       obstacles = obstacles.filter((o) => o.x + o.w > -60);
       sinceSpawn += scroll;
       if (sinceSpawn >= nextGap) spawn();
-      score = Math.floor(distance / 10) + level * 25;
+      eggs.forEach((e) => {
+        e.x -= scroll;
+        const box = hitboxPlayer();
+        if (overlap(box, { x: e.x - 14, y: e.y - 16, w: 28, h: 32 })) {
+          e.done = true;
+          if (e.power) {
+            shield = true;
+            pop('Shield', e.x, e.y);
+          } else {
+            got++;
+            combo++;
+            const points = 20 * Math.min(combo, 5);
+            bonus += points;
+            pop('+' + points, e.x, e.y);
+          }
+          sfx.tone(800 + Math.min(combo, 8) * 80, 0.09, 'triangle', 0.04);
+        } else if (e.x < pl.x - 30) {
+          e.done = true;
+          combo = 0;
+        }
+      });
+      eggs = eggs.filter((e) => !e.done);
+      score = Math.floor(distance / 10) + level * 25 + bonus;
       $('score').textContent = score;
       clouds.forEach((c) => { c.x -= (c.spd + speed * 0.15) * dt * [0.25, 0.5, 0.85][c.layer]; });
       clouds = clouds.filter((c) => c.x + c.w > -220);
@@ -471,7 +541,14 @@ permalink: /tools/games/raptor-dash/
       specks.forEach((t) => { t.x -= scroll * 0.55; if (t.x < -20) t.x += W * 2; });
       tufts.forEach((g) => { g.x -= scroll * 0.9; if (g.x < -20) g.x += W * 2; });
       const p = hitboxPlayer();
-      if (obstacles.some((o) => overlap(p, hitbox(o)))) crash();
+      const hit = obstacles.find((o) => overlap(p, hitbox(o)));
+      if (hit && shield) {
+        shield = false;
+        shake = 0.2;
+        obstacles = obstacles.filter((o) => o !== hit);
+        puff(hit.x + hit.w / 2, hit.y + hit.h / 2, '#7cc8ff', 24, 300);
+        sfx.tone(220, 0.2, 'sawtooth', 0.04);
+      } else if (hit) crash();
     };
 
     const hitboxPlayer = () => (pl.duck
@@ -497,8 +574,8 @@ permalink: /tools/games/raptor-dash/
       ctx.fillStyle = theme.dino;
       ctx.beginPath();
       ctx.moveTo(-w * 0.35, -h * 0.55);
-      ctx.lineTo(-w * 0.85, -h * 0.35);
-      ctx.lineTo(-w * 0.75, -h * 0.15);
+      ctx.lineTo(-w * 0.95, -h * 0.4 + Math.sin(pl.frame * 0.5) * 5);
+      ctx.lineTo(-w * 0.75, -h * 0.2 + Math.sin(pl.frame * 0.5) * 3);
       ctx.lineTo(-w * 0.3, -h * 0.3);
       ctx.closePath();
       ctx.fill();
@@ -529,13 +606,18 @@ permalink: /tools/games/raptor-dash/
       ctx.arc(w * 0.505, -h * 0.998, 1.1, 0, 6.283);
       ctx.fill();
       ctx.fillStyle = theme.dino;
-      const ph = pl.ground && !pl.duck ? pl.frame : 0;
-      const back = ph === 0 ? 0 : 4;
-      const front = ph === 0 ? 4 : 0;
-      ctx.fillRect(-w * 0.2, -h * 0.28 + back, 7, h * 0.3 - back);
-      ctx.fillRect(-w * 0.24, -h * 0.02, 12, 4);
-      ctx.fillRect(w * 0.02, -h * 0.28 + front, 7, h * 0.3 - front);
-      ctx.fillRect(0, -h * 0.02, 12, 4);
+      const swing = pl.ground ? Math.sin(pl.frame) : 0.7;
+      [[-w * 0.16, swing], [w * 0.06, -swing]].forEach(([hip, v]) => {
+        const lift = pl.ground ? Math.max(0, v) * 6 : 7;
+        ctx.strokeStyle = theme.dino;
+        ctx.lineWidth = 7;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(hip, -h * 0.3);
+        ctx.lineTo(hip + v * 9, -lift - 2);
+        ctx.lineTo(hip + v * 9 + 8, -lift - 2);
+        ctx.stroke();
+      });
       ctx.fillRect(w * 0.22, -h * 0.52, 8, 4);
       ctx.restore();
     };
@@ -688,22 +770,57 @@ permalink: /tools/games/raptor-dash/
     };
 
     const render = () => {
+      ctx.save();
       drawScene();
+      if (shake > 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        ctx.translate((Math.random() - 0.5) * shake * 30, (Math.random() - 0.5) * shake * 30);
+      }
       obstacles.forEach(drawObstacle);
+      eggs.forEach((e) => {
+        ctx.fillStyle = e.power ? '#38bdf8' : '#f59e0b';
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(e.x, e.y + Math.sin(elapsed * 5 + e.x * 0.02) * 3, e.power ? 14 : 9, e.power ? 14 : 12, 0, 0, 6.283);
+        ctx.fill();
+        ctx.stroke();
+      });
       drawRaptor();
+      if (shield) {
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(pl.x + pl.w / 2 + 4, pl.y + pl.h / 2 - 4, 52, 0, 6.283);
+        ctx.stroke();
+      }
       particles.forEach((p) => {
         ctx.globalAlpha = Math.max(0, p.life / p.max);
         ctx.fillStyle = p.color;
         ctx.fillRect(p.x, p.y, p.size, p.size);
       });
-      ctx.globalAlpha = 1;
+      ctx.font = '700 24px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+      ctx.fillStyle = '#fff';
+      pops.forEach((t) => {
+        ctx.globalAlpha = Math.min(1, t.t * 2);
+        ctx.strokeText(t.text, t.x, t.y - (0.9 - t.t) * 50);
+        ctx.fillText(t.text, t.x, t.y - (0.9 - t.t) * 50);
+      });
+      ctx.restore();
     };
 
     const frame = (now) => {
       const dt = Math.min((now - last) / 1000, 0.033);
       last = now;
       if (phase === 'playing') update(dt);
-      for (let i = particles.length - 1; i >= 0; i--) {
+      if (phase !== 'paused') {
+        shake = Math.max(0, shake - dt);
+        pops.forEach((t) => { t.t -= dt; });
+        pops = pops.filter((t) => t.t > 0);
+      }
+      for (let i = phase === 'paused' ? -1 : particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.vy += 900 * dt;
         p.x += p.vx * dt;
@@ -718,7 +835,17 @@ permalink: /tools/games/raptor-dash/
     const reset = () => {
       rng = mkRng(Date.now());
       cfg = DIFF[prefs.diff];
-      theme = THEMES[prefs.theme];
+      today = new Date().toLocaleDateString('en-CA');
+      lrng = mode === 'daily' ? mkRng(Number(today.replace(/-/g, ''))) : mkRng(Date.now() + 1);
+      eggs = [];
+      pops = [];
+      combo = bonus = got = 0;
+      shield = ducking = false;
+      buffer = shake = 0;
+      level = 1;
+      theme = themeNow();
+      pl.frame = 0;
+      $('share').hidden = true;
       pl.y = GROUND - 60;
       pl.vy = 0;
       pl.w = 52;
@@ -742,7 +869,7 @@ permalink: /tools/games/raptor-dash/
       nextGap = 420;
       $('score').textContent = '0';
       $('level').textContent = '1';
-      $('best').textContent = best[prefs.diff];
+      $('best').textContent = best[bestKey()] || 0;
     };
 
     const start = () => {
@@ -757,6 +884,7 @@ permalink: /tools/games/raptor-dash/
     const setPaused = (v) => {
       if (v && phase === 'playing') {
         phase = 'paused';
+        $('share').hidden = true;
         $('over-title').textContent = 'Paused';
         $('over-text').textContent = 'Press P or Resume to carry on.';
         $('go').textContent = 'Resume';
@@ -787,8 +915,35 @@ permalink: /tools/games/raptor-dash/
     $('theme').addEventListener('change', () => {
       prefs.theme = $('theme').value;
       save(K.prefs, prefs);
-      theme = THEMES[prefs.theme];
+      theme = themeNow();
     });
+
+    $('mode').addEventListener('change', () => {
+      mode = prefs.mode = $('mode').value;
+      save(K.prefs, prefs);
+      reset();
+      phase = 'ready';
+      $('pause').disabled = true;
+      $('over-title').textContent = 'Raptor Dash';
+      $('over-text').textContent = mode === 'daily' ? 'Daily run. Same obstacle order all day.' : 'Press Space, tap, or use the button to start running.';
+      $('go').textContent = 'Start';
+      $('over').classList.add('show');
+    });
+    $('share').addEventListener('click', async () => {
+      const text = 'Raptor Dash ' + (mode === 'daily' ? 'daily ' + today : 'endless') + ' (' + prefs.diff + '): ' +
+        score + ' points, level ' + level + ', ' + got + ' amber';
+      try {
+        await navigator.clipboard.writeText(text);
+        $('share').textContent = 'Copied';
+      } catch (e) {
+        $('share').textContent = 'Copy failed';
+      }
+    });
+    const press = () => {
+      if (phase === 'paused') setPaused(false);
+      else if (phase === 'playing') jump();
+      else if (performance.now() - overAt > 600) start();
+    };
 
     document.addEventListener('keydown', (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -798,8 +953,7 @@ permalink: /tools/games/raptor-dash/
       if (k === ' ' || k === 'arrowup' || k === 'w') {
         if (tag === 'BUTTON' && k === ' ') return;
         e.preventDefault();
-        if (phase === 'ready' || phase === 'over') start();
-        else jump();
+        if (!e.repeat) press();
       } else if (k === 'arrowdown' || k === 's') {
         e.preventDefault();
         duckOn();
@@ -814,19 +968,21 @@ permalink: /tools/games/raptor-dash/
     document.addEventListener('keyup', (e) => {
       const k = e.key.toLowerCase();
       if (k === 'arrowdown' || k === 's') duckOff();
+      else if (k === ' ' || k === 'arrowup' || k === 'w') jumpOff();
     });
 
     $('stage').addEventListener('pointerdown', (e) => {
       if (e.target.closest('button')) return;
-      if (phase === 'ready' || phase === 'over') return;
+      if (phase !== 'playing') { if (phase !== 'paused') press(); return; }
       const r = cv.getBoundingClientRect();
       if ((e.clientY - r.top) / r.height > 0.65) duckOn();
       else jump();
     });
     const stopDuck = () => duckOff();
+    ['pointerup', 'pointercancel'].forEach((t) => { $('stage').addEventListener(t, jumpOff); $('tj').addEventListener(t, jumpOff); });
     $('stage').addEventListener('pointerup', stopDuck);
     $('stage').addEventListener('pointercancel', stopDuck);
-    $('tj').addEventListener('pointerdown', (e) => { e.preventDefault(); if (phase === 'ready' || phase === 'over') start(); else jump(); });
+    $('tj').addEventListener('pointerdown', (e) => { e.preventDefault(); press(); });
     $('td').addEventListener('pointerdown', (e) => { e.preventDefault(); duckOn(); });
     $('td').addEventListener('pointerup', stopDuck);
     $('td').addEventListener('pointercancel', stopDuck);
@@ -840,6 +996,7 @@ permalink: /tools/games/raptor-dash/
     document.querySelectorAll('.btn, .r-touch button').forEach((b) => b.addEventListener('click', () => b.blur()));
     $('diff').value = prefs.diff;
     $('theme').value = prefs.theme;
+    $('mode').value = mode;
     syncSound();
     reset();
     requestAnimationFrame((t) => {
