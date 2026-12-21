@@ -582,7 +582,7 @@ permalink: /tools/games/recall/
             card.innerHTML = `
             <div class="card-inner">
                 <div class="card-face card-front"></div>
-                <div class="card-face card-back"><i class="fas ${icon}"></i></div>
+                <div class="card-face card-back"><svg class="shape" viewBox="0 0 24 24" aria-hidden="true" style="--shape: ${shapeColor(icon)}">${SHAPES[icon]}</svg></div>
             </div>`;
             card.addEventListener('click', () => handleCardClick(index));
             gameBoard.appendChild(card);

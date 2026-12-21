@@ -193,11 +193,26 @@ permalink: /tools/games/maze-solver/
     color: var(--muted);
     font-size: .88rem;
   }
+
+  .g-over {
+    z-index: 1;
+  }
+
+  canvas {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .m-pad button {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
 </style>
 
 <div class="g">
   <p class="g-intro">Walk the maze with the arrow keys, WASD, the buttons or by dragging on the maze. Gems unlock the
-    exit. Fewer moves and a faster time beat your best.</p>
+    exit. Tap a square you have already visited to walk back to it. Match par for three stars.</p>
 
   <div class="g-opts">
     <label class="g-opt">Size
@@ -206,6 +221,7 @@ permalink: /tools/games/maze-solver/
         <option value="15" selected>15 x 15</option>
         <option value="21">21 x 21</option>
         <option value="31">31 x 31</option>
+        <option value="41">41 x 41</option>
       </select>
     </label>
     <label class="g-opt">Difficulty
@@ -216,10 +232,12 @@ permalink: /tools/games/maze-solver/
       </select>
     </label>
     <label class="g-check"><input type="checkbox" id="fog"> Fog of war</label>
+    <label class="g-check"><input type="checkbox" id="glide"> Glide to junctions</label>
   </div>
 
   <div class="g-hud">
     <div class="g-stat"><span>Moves</span><b id="moves">0</b></div>
+    <div class="g-stat"><span>Par</span><b id="par">0</b></div>
     <div class="g-stat"><span>Gems</span><b id="gems">0 / 0</b></div>
     <div class="g-stat"><span>Time</span><b id="time">0:00</b></div>
     <div class="g-stat"><span>Best moves</span><b id="best">none</b></div>
@@ -231,7 +249,11 @@ permalink: /tools/games/maze-solver/
     <div class="g-over" id="over">
       <h2>Maze solved</h2>
       <p id="over-text"></p>
-      <button class="btn" id="again" type="button">New maze</button>
+      <div class="g-row">
+        <button class="btn" id="again" type="button">New maze</button>
+        <button class="btn page-btn-outline" id="view" type="button">Show par route</button>
+        <button class="btn page-btn-outline" id="share" type="button">Copy result</button>
+      </div>
     </div>
   </div>
 
@@ -245,9 +267,12 @@ permalink: /tools/games/maze-solver/
   <div class="g-row">
     <button class="btn btn-small page-btn-outline" id="new" type="button">New maze</button>
     <button class="btn btn-small page-btn-outline" id="hint" type="button">Hint</button>
+    <button class="btn btn-small page-btn-outline" id="retry" type="button">Restart</button>
+    <button class="btn btn-small page-btn-outline" id="daily" type="button">Daily maze</button>
     <button class="btn btn-small page-btn-outline" id="snd" type="button" aria-pressed="true">Sound on</button>
   </div>
-  <p class="g-note">The hint flashes the shortest route to the nearest gem, or to the exit once it is unlocked.</p>
+  <p class="g-note">The hint flashes the shortest route to the nearest gem, or to the exit once it is unlocked. Keys: H
+    hint, R restart, N new maze, M sound. The daily maze is the same all day for each size and difficulty.</p>
 </div>
 
 <script>
@@ -332,21 +357,46 @@ permalink: /tools/games/maze-solver/
     let pad = 1;
     let cell = 20;
 
+    let rnd = Math.random;
+    const seeded = (text) => {
+      let h = 2166136261;
+      for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+      return () => {
+        h = (h + 0x6D2B79F5) | 0;
+        let t = Math.imul(h ^ (h >>> 15), 1 | h);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    };
+    let seed = '';
+    let daily = '';
+    let par = 0;
+    let parRoute = [];
+    let hints = 0;
+    let fogRun = false;
+    let walker = 0;
+    let frame = 0;
+    let shown = { x: 1, y: 0 };
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const same = (a, b) => a.x === b.x && a.y === b.y;
+    const isOpen = (x, y) => maze[y] !== undefined && maze[y][x] === 0;
+    const gotCount = () => gems.filter((g) => g.got).length;
+
     const shuffle = (a) => {
       for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
+        const j = Math.floor(rnd() * (i + 1));
         [a[i], a[j]] = [a[j], a[i]];
       }
       return a;
     };
     const fmt = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
     const key = (x, y) => x + ',' + y;
-    const bestKey = () => size + ':' + $('diff').value;
+    const bestKey = () => (daily ? daily + ':' : '') + size + ':' + $('diff').value + (fogRun ? ':fog' : '');
 
     const generate = (n, loops) => {
       const g = Array.from({ length: n }, () => Array(n).fill(1));
-      const sx = (Math.floor(Math.random() * ((n - 1) / 2)) * 2) + 1;
-      const sy = (Math.floor(Math.random() * ((n - 1) / 2)) * 2) + 1;
+      const sx = (Math.floor(rnd() * ((n - 1) / 2)) * 2) + 1;
+      const sy = (Math.floor(rnd() * ((n - 1) / 2)) * 2) + 1;
       g[sy][sx] = 0;
       const steps = [[0, -2], [2, 0], [0, 2], [-2, 0]];
       const front = [];
@@ -359,7 +409,7 @@ permalink: /tools/games/maze-solver/
       };
       push(sx, sy);
       while (front.length) {
-        const f = front.splice(Math.floor(Math.random() * front.length), 1)[0];
+        const f = front.splice(Math.floor(rnd() * front.length), 1)[0];
         if (g[f.y][f.x] === 1) {
           g[f.y][f.x] = 0;
           g[f.py][f.px] = 0;
@@ -367,8 +417,8 @@ permalink: /tools/games/maze-solver/
         }
       }
       for (let i = 0; i < loops * n; i++) {
-        const x = 1 + Math.floor(Math.random() * (n - 2));
-        const y = 1 + Math.floor(Math.random() * (n - 2));
+        const x = 1 + Math.floor(rnd() * (n - 2));
+        const y = 1 + Math.floor(rnd() * (n - 2));
         if (g[y][x] !== 1) continue;
         let open = 0;
         DIRS.forEach(([dx, dy]) => { if (g[y + dy] && g[y + dy][x + dx] === 0) open++; });
@@ -379,7 +429,7 @@ permalink: /tools/games/maze-solver/
       return g;
     };
 
-    const bfs = (from) => {
+    const bfs = (from, allow) => {
       const dist = Array.from({ length: size }, () => Array(size).fill(-1));
       const prev = Array.from({ length: size }, () => Array(size).fill(null));
       const q = [from];
@@ -391,7 +441,7 @@ permalink: /tools/games/maze-solver/
         DIRS.forEach(([dx, dy]) => {
           const nx = c.x + dx;
           const ny = c.y + dy;
-          if (nx < 0 || ny < 0 || nx >= size || ny >= size || maze[ny][nx] || dist[ny][nx] >= 0) return;
+          if (nx < 0 || ny < 0 || nx >= size || ny >= size || maze[ny][nx] || dist[ny][nx] >= 0 || (allow && !allow.has(key(nx, ny)))) return;
           dist[ny][nx] = dist[c.y][c.x] + 1;
           prev[ny][nx] = c;
           q.push({ x: nx, y: ny });
@@ -400,15 +450,35 @@ permalink: /tools/games/maze-solver/
       return { dist, prev, far };
     };
 
-    const routeTo = (target) => {
-      const { prev } = bfs(player);
+    const routeTo = (target, from = player, allow) => {
+      const { prev } = bfs(from, allow);
       const out = [];
       let c = target;
-      while (c && !(c.x === player.x && c.y === player.y)) {
+      while (c && !same(c, from)) {
         out.push(c);
         c = prev[c.y][c.x];
       }
-      return out.reverse();
+      return c ? out.reverse() : [];
+    };
+
+    const solve = () => {
+      const points = [{ x: 1, y: 0 }, ...gems, exit];
+      const dists = points.map((p) => bfs(p).dist);
+      const last = points.length - 1;
+      let best = Infinity;
+      let order = [];
+      const visit = (at, left, total, path) => {
+        if (total >= best) return;
+        if (!left.length) {
+          const all = total + dists[at][exit.y][exit.x];
+          if (all < best) { best = all; order = [0, ...path, last]; }
+          return;
+        }
+        left.forEach((i) => visit(i, left.filter((j) => j !== i), total + dists[at][points[i].y][points[i].x], [...path, i]));
+      };
+      visit(0, gems.map((_, i) => i + 1), 0, []);
+      par = best;
+      parRoute = order.slice(1).flatMap((i, n) => routeTo(points[i], points[order[n]]));
     };
 
     const radius = () => Math.max(3, Math.ceil(size / 6));
@@ -436,8 +506,19 @@ permalink: /tools/games/maze-solver/
         for (let x = 0; x < size; x++) {
           const fx = fogged(x, y);
           const unseen = fx && !seen.has(key(x, y));
-          ctx.fillStyle = unseen ? c.rail : maze[y][x] ? c.wall : c.floor;
+          ctx.fillStyle = unseen ? c.rail : c.floor;
           ctx.fillRect(x * cell, y * cell, Math.ceil(cell), Math.ceil(cell));
+          if (maze[y][x] && !unseen) {
+            const m = cell * 0.14;
+            const w = cell - 2 * m;
+            ctx.fillStyle = c.wall;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(x * cell + m, y * cell + m, w, w, w * 0.25);
+            else ctx.rect(x * cell + m, y * cell + m, w, w);
+            ctx.fill();
+            if (x + 1 < size && maze[y][x + 1]) ctx.fillRect((x + 0.5) * cell, y * cell + m, cell, w);
+            if (y + 1 < size && maze[y + 1][x]) ctx.fillRect(x * cell + m, (y + 0.5) * cell, w, cell);
+          }
           if (!maze[y][x] && !fx && trail.has(key(x, y))) {
             ctx.globalAlpha = 0.18;
             ctx.fillStyle = c.trail;
@@ -497,13 +578,14 @@ permalink: /tools/games/maze-solver/
       ctx.strokeStyle = c.ink;
       ctx.lineWidth = Math.max(1.5, cell * 0.07);
       ctx.beginPath();
-      ctx.arc((player.x + 0.5) * cell, (player.y + 0.5) * cell, cell * 0.33, 0, 6.283);
+      ctx.arc((shown.x + 0.5) * cell, (shown.y + 0.5) * cell, cell * 0.33, 0, 6.283);
       ctx.fill();
       ctx.stroke();
     };
 
     const updateHud = () => {
       $('moves').textContent = moves;
+      $('par').textContent = par;
       $('time').textContent = fmt(seconds);
       const got = gems.filter((g) => g.got).length;
       $('gems').textContent = got + ' / ' + gems.length;
@@ -528,7 +610,14 @@ permalink: /tools/games/maze-solver/
       hint = [];
     };
 
-    const newMaze = () => {
+    const build = () => {
+      rnd = seeded(seed);
+      clearTimeout(walker);
+      cancelAnimationFrame(frame);
+      hints = 0;
+      fogRun = $('fog').checked;
+      $('view').textContent = 'Show par route';
+      $('share').textContent = 'Copy result';
       stopClock();
       clearHint();
       $('over').classList.remove('show');
@@ -548,6 +637,8 @@ permalink: /tools/games/maze-solver/
         }
       }
       gems = shuffle(spots).slice(0, cfg.gems);
+      solve();
+      shown = { ...player };
       trail = new Set([key(1, 0)]);
       seen = new Set();
       reveal();
@@ -560,9 +651,40 @@ permalink: /tools/games/maze-solver/
       draw();
     };
 
+    const newMaze = () => {
+      daily = '';
+      seed = String(Math.random());
+      build();
+    };
+
+    const dailyMaze = () => {
+      daily = new Date().toLocaleDateString('en-CA');
+      seed = daily + ':' + size + ':' + $('diff').value;
+      build();
+    };
+
+    const animate = () => {
+      cancelAnimationFrame(frame);
+      const tick = () => {
+        const k = calm.matches ? 1 : 0.4;
+        shown.x += (player.x - shown.x) * k;
+        shown.y += (player.y - shown.y) * k;
+        const done = Math.abs(player.x - shown.x) + Math.abs(player.y - shown.y) < 0.03;
+        if (done) shown = { ...player };
+        draw();
+        if (!done) frame = requestAnimationFrame(tick);
+      };
+      tick();
+    };
+
+    const stars = () => (moves <= par * 1.1 && !hints ? 3 : moves <= par * 1.5 ? 2 : 1);
+    const summary = () => moves + ' moves (par ' + par + ') in ' + fmt(seconds) + ', ' + stars() + ' of 3 stars, ' +
+      hints + (hints === 1 ? ' hint' : ' hints');
+
     const finish = () => {
       active = false;
       stopClock();
+      clearTimeout(walker);
       sfx.win();
       const all = load(K.best, {});
       const prev = all[bestKey()];
@@ -571,7 +693,7 @@ permalink: /tools/games/maze-solver/
         all[bestKey()] = { moves, time: seconds };
         save(K.best, all);
       }
-      $('over-text').textContent = moves + ' moves in ' + fmt(seconds) + (better ? '. New best for this size and difficulty.' : '.');
+      $('over-text').textContent = summary() + (better ? '. New best.' : '.');
       $('over').classList.add('show');
       updateHud();
       draw();
@@ -581,7 +703,7 @@ permalink: /tools/games/maze-solver/
       if (!active) return;
       const nx = player.x + dx;
       const ny = player.y + dy;
-      if (nx < 0 || ny < 0 || nx >= size || ny >= size || maze[ny][nx]) return sfx.bump();
+      if (nx < 0 || ny < 0 || nx >= size || ny >= size || maze[ny][nx]) { sfx.bump(); return false; }
       player = { x: nx, y: ny };
       moves++;
       trail.add(key(nx, ny));
@@ -606,13 +728,43 @@ permalink: /tools/games/maze-solver/
         }
       }
       updateHud();
-      draw();
+      animate();
       if (unlocked && nx === exit.x && ny === exit.y) finish();
+      return true;
+    };
+
+    const glide = (from) => {
+      if (!active || !$('glide').checked) return;
+      const ways = DIRS.map(([dx, dy]) => ({ x: player.x + dx, y: player.y + dy }))
+        .filter((c) => isOpen(c.x, c.y) && !same(c, from));
+      if (ways.length !== 1) return;
+      walker = setTimeout(() => {
+        const here = { ...player };
+        const had = gotCount();
+        step(ways[0].x - here.x, ways[0].y - here.y);
+        if (gotCount() === had) glide(here);
+      }, 70);
+    };
+
+    const move = (dx, dy) => {
+      clearTimeout(walker);
+      const from = { ...player };
+      const had = gotCount();
+      if (step(dx, dy) && gotCount() === had) glide(from);
+    };
+
+    const follow = (path) => {
+      clearTimeout(walker);
+      const next = path.shift();
+      if (!next || !step(next.x - player.x, next.y - player.y)) return;
+      walker = setTimeout(() => follow(path), 55);
     };
 
     const showHint = () => {
       if (!active) return;
       sfx.hint();
+      hints++;
+      clearTimeout(walker);
       let best = null;
       if (unlocked) {
         best = routeTo(exit);
@@ -639,9 +791,11 @@ permalink: /tools/games/maze-solver/
       const k = e.key.toLowerCase();
       if (MAP[k]) {
         e.preventDefault();
-        step(MAP[k][0], MAP[k][1]);
+        move(MAP[k][0], MAP[k][1]);
       } else if (k === 'h') {
         showHint();
+      } else if (k === 'r') {
+        build();
       } else if (k === 'n') {
         newMaze();
       } else if (k === 'm') {
@@ -651,9 +805,20 @@ permalink: /tools/games/maze-solver/
     });
 
     const NAMES = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+    let hold = 0;
+    const release = () => { clearTimeout(hold); clearInterval(hold); };
+    $('pad').addEventListener('pointerdown', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      release();
+      const go = () => move(...NAMES[b.dataset.d]);
+      go();
+      hold = setTimeout(() => { hold = setInterval(go, 110); }, 300);
+    });
+    ['pointerup', 'pointercancel', 'pointerout'].forEach((t) => $('pad').addEventListener(t, release));
     $('pad').addEventListener('click', (e) => {
       const b = e.target.closest('button');
-      if (b) step(NAMES[b.dataset.d][0], NAMES[b.dataset.d][1]);
+      if (b && e.detail === 0) move(...NAMES[b.dataset.d]);
     });
 
     let drag = null;
@@ -667,13 +832,22 @@ permalink: /tools/games/maze-solver/
       const dy = e.clientY - drag.y;
       const unit = cv.clientWidth / size;
       if (Math.max(Math.abs(dx), Math.abs(dy)) < unit * 0.7) return;
-      if (Math.abs(dx) > Math.abs(dy)) step(dx > 0 ? 1 : -1, 0);
-      else step(0, dy > 0 ? 1 : -1);
+      drag.moved = true;
+      if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 1 : -1, 0);
+      else move(0, dy > 0 ? 1 : -1);
       drag.x = e.clientX;
       drag.y = e.clientY;
     });
     const endDrag = () => { drag = null; };
-    cv.addEventListener('pointerup', endDrag);
+    cv.addEventListener('pointerup', (e) => {
+      if (drag && !drag.moved && active) {
+        const box = cv.getBoundingClientRect();
+        const x = Math.floor((e.clientX - box.left) / box.width * size);
+        const y = Math.floor((e.clientY - box.top) / box.height * size);
+        if (trail.has(key(x, y))) follow(routeTo({ x, y }, player, trail));
+      }
+      endDrag();
+    });
     cv.addEventListener('pointercancel', endDrag);
 
     const syncSound = () => {
@@ -683,13 +857,32 @@ permalink: /tools/games/maze-solver/
 
     $('new').addEventListener('click', newMaze);
     $('again').addEventListener('click', newMaze);
+    $('retry').addEventListener('click', build);
+    $('daily').addEventListener('click', dailyMaze);
+    $('view').addEventListener('click', () => {
+      hint = parRoute;
+      $('over').classList.remove('show');
+      draw();
+    });
+    $('share').addEventListener('click', async () => {
+      const name = daily ? 'Daily maze ' + daily : 'Maze Solver';
+      const text = name + ' (' + size + ' x ' + size + ', ' + $('diff').value + (fogRun ? ', fog' : '') + '): ' + summary();
+      try {
+        await navigator.clipboard.writeText(text);
+        $('share').textContent = 'Copied';
+      } catch (e) {
+        $('share').textContent = 'Copy failed';
+      }
+    });
     $('hint').addEventListener('click', showHint);
     $('snd').addEventListener('click', () => { sfx.set(!sfx.on); syncSound(); });
     $('size').addEventListener('change', () => { size = Number($('size').value); newMaze(); });
     $('diff').addEventListener('change', newMaze);
     $('fog').addEventListener('change', () => {
       prefs.fog = $('fog').checked;
+      if (!prefs.fog) fogRun = false;
       save(K.prefs, prefs);
+      updateHud();
       draw();
     });
     if (window.ResizeObserver) new ResizeObserver(draw).observe(cv);
@@ -700,6 +893,12 @@ permalink: /tools/games/maze-solver/
     $('size').value = String(size);
     $('diff').value = prefs.diff;
     $('fog').checked = prefs.fog;
+    $('glide').checked = Boolean(prefs.glide);
+    $('glide').addEventListener('change', () => {
+      prefs.glide = $('glide').checked;
+      clearTimeout(walker);
+      save(K.prefs, prefs);
+    });
     syncSound();
     newMaze();
   })();
