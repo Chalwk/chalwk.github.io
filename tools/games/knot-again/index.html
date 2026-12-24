@@ -152,7 +152,7 @@ permalink: /tools/games/knot-again/
         max-width: 720px;
         height: auto;
         display: block;
-        touch-action: none;
+        touch-action: pan-y pinch-zoom;
         -webkit-tap-highlight-color: transparent;
         user-select: none;
         -webkit-user-select: none;
@@ -444,6 +444,22 @@ permalink: /tools/games/knot-again/
         background: var(--field);
         color: var(--ink);
         font: inherit;
+    }
+
+    @media (max-width: 600px) and (orientation: portrait) {
+        .layout-app .app-main {
+            padding-left: 0.5rem;
+            padding-right: 0.5rem;
+        }
+
+        #game-container {
+            padding-left: 0.25rem;
+            padding-right: 0.25rem;
+        }
+
+        .knot-node-label {
+            font-size: 22px;
+        }
     }
 </style>
 
@@ -739,7 +755,7 @@ permalink: /tools/games/knot-again/
                 y: p.y,
                 baseX: basePositions[p.baseIndex].x,
                 baseY: basePositions[p.baseIndex].y,
-                radius: 18,
+                radius: state.h > state.w ? 24 : 18,
             }));
 
             const pins = daily ? 1 : level >= 4 ? Math.min(3, Math.floor((level - 1) / 3)) : 0;
@@ -803,7 +819,7 @@ permalink: /tools/games/knot-again/
                 label.textContent = n.id + 1;
 
                 if (n.pinned) g.classList.add('pinned');
-                g.appendChild(makeSvg('circle', { r: 34, class: 'knot-hit' }));
+                g.appendChild(makeSvg('circle', { r: n.radius * 1.8, class: 'knot-hit' }));
                 g.appendChild(circle);
                 g.appendChild(label);
                 svg.appendChild(g);
@@ -887,6 +903,10 @@ permalink: /tools/games/knot-again/
             }
             activeDrag = null;
         }
+
+        svg.addEventListener('touchstart', (e) => {
+            if (e.target.closest('.knot-node')) e.preventDefault();
+        }, { passive: false });
 
         document.addEventListener('pointermove', onDragMove);
         document.addEventListener('pointerup', endDrag);
@@ -1287,10 +1307,9 @@ permalink: /tools/games/knot-again/
         }
 
         function adjustForMobile() {
-            const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-            if (isMobile && window.innerHeight > window.innerWidth) {
+            if (window.matchMedia('(max-width: 600px) and (orientation: portrait)').matches) {
+                state.w = 700;
                 state.h = 900;
-                state.w = Math.min(1000, (window.innerWidth / window.innerHeight) * 900);
             }
         }
 
