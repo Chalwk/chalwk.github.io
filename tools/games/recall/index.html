@@ -1,7 +1,9 @@
 ---
 layout: app
 title: "Recall"
-description: "Flip two cards, find the match. Most pairs wins."
+description: >
+Memory matching with flags, capitals, animals, maths and more. Play solo, against the AI,
+or with a friend.
 permalink: /tools/games/recall/
 ---
 
@@ -9,817 +11,602 @@ permalink: /tools/games/recall/
     .app-main>* {
         width: 100%;
         max-width: 46rem;
-        margin-left: auto;
-        margin-right: auto;
+        margin: 0 auto;
     }
 
-    .btn {
+    .r h2 {
+        font-size: .95rem;
+        margin: 1rem 0 .4rem;
+    }
+
+    .r button {
         font: inherit;
-        font-weight: 600;
-        line-height: 1.2;
-    }
-
-    .btn-secondary {
-        background: transparent;
-        color: var(--accent);
-    }
-
-    .btn-secondary:hover {
-        background: var(--accent);
-        color: var(--on-accent);
-        opacity: 1;
-    }
-
-    #game-container {
-        --accent: #5cc3cb;
-        --on-accent: #0b1418;
-        --warn: #f2a93b;
-        --ink: #e6ebf0;
-        --muted: #9aa6b2;
-        --line: #2a3541;
-        --field: #1b232c;
         color: var(--ink);
+        touch-action: manipulation;
     }
 
-    .win-message {
-        color: #f2a93b;
-    }
-
-    .tie-message {
-        color: #9aa6b2;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-
-        *,
-        *::before,
-        *::after {
-            animation-duration: 0.01ms !important;
-            animation-iteration-count: 1 !important;
-            transition-duration: 0.01ms !important;
-        }
-    }
-
-    #mode-selection {
-        margin-bottom: 1rem;
-        display: flex;
-        gap: 1rem;
-        justify-content: center;
-    }
-
-    #game-settings {
-        margin-bottom: 1.5rem;
+    .chips {
         display: flex;
         flex-wrap: wrap;
-        gap: 1.5rem;
-        justify-content: center;
-        align-items: center;
+        gap: .4rem;
     }
 
-    #game-settings label {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        gap: 0.5rem;
-        color: var(--ink);
-        font-weight: 500;
-        font-size: 0.9rem;
-        white-space: nowrap;
-    }
-
-    #game-settings select {
-        padding: 0.5rem 0.75rem;
+    .chip {
+        min-height: 2.75rem;
+        padding: .35rem .8rem;
         border: 1px solid var(--line);
-        border-radius: 8px;
+        border-radius: 10px;
         background: var(--field);
-        color: var(--ink);
-        font-family: var(--sans);
-        min-width: 140px;
-    }
-
-    #difficulty-label.hidden {
-        display: none !important;
-    }
-
-    #game-container {
-        position: relative;
-        margin-bottom: 1.5rem;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 0.85rem;
-        background: #131a21;
-        border-radius: 8px;
-        padding: 1rem 0.75rem;
-    }
-
-    .game-stats {
-        display: grid;
-        grid-template-columns: 1fr auto 1fr;
-        grid-template-areas: "p1 status p2";
-        align-items: center;
-        width: 100%;
-        gap: 0.5rem 0.75rem;
-        padding: 0.25rem 0.5rem;
-    }
-
-    .stat-block {
-        display: flex;
-        flex-direction: column;
-        gap: 0.15rem;
-        line-height: 1.1;
-    }
-
-    .stat-block.player1 {
-        grid-area: p1;
-        align-items: flex-start;
-    }
-
-    .stat-block.player2 {
-        grid-area: p2;
-        align-items: flex-end;
-    }
-
-    .stat-block strong {
-        color: rgba(255, 255, 255, 0.65);
-        font-size: 0.7rem;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-    }
-
-    .stat-block .score {
-        font-family: var(--mono);
-        font-weight: 700;
-        font-size: 1.2rem;
-    }
-
-    .stat-block .moves {
-        font-family: var(--mono);
-        font-size: 0.7rem;
-        font-weight: 600;
-        color: rgba(255, 255, 255, 0.5);
-        letter-spacing: 0.02em;
-    }
-
-    .score-player-1 {
-        color: #ef4444;
-    }
-
-    .score-player-2 {
-        color: #4ade80;
-    }
-
-    .status-block {
-        grid-area: status;
-        justify-self: center;
-        min-width: 0;
-    }
-
-    #status {
-        font-weight: bold;
-        font-size: 0.95rem;
-        text-align: center;
-        color: #fff;
-        white-space: nowrap;
-    }
-
-    .board-wrap {
-        position: relative;
-        display: flex;
-        justify-content: center;
-        width: 100%;
-    }
-
-    #game-board {
-        display: grid;
-        gap: 0.45rem;
-        width: 100%;
-        max-width: min(100%, calc(var(--cols, 4) * 5.5rem));
-    }
-
-    .mcard {
-        aspect-ratio: 3 / 4;
         cursor: pointer;
-        perspective: 800px;
     }
 
-    .card-inner {
-        position: relative;
-        width: 100%;
-        height: 100%;
-        transition: transform 0.45s ease;
-        transform-style: preserve-3d;
+    .decks {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+        gap: .4rem;
     }
 
-    .mcard.flipped .card-inner,
-    .mcard.matched .card-inner {
-        transform: rotateY(180deg);
+    .decks .chip {
+        text-align: left;
     }
 
-    .mcard.matched {
-        cursor: default;
-    }
-
-    .card-face {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 4px;
-        backface-visibility: hidden;
-        font-size: 1.1rem;
-    }
-
-    .card-front {
-        background: #0d6b72;
-        color: #fff;
-        font-size: 1.4rem;
+    .r .chip[aria-pressed="true"],
+    .r .go {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--on-accent);
         font-weight: 700;
-        border: 2px solid rgba(255, 255, 255, 0.15);
-        transition: background 0.2s ease;
     }
 
-    .mcard:not(.flipped):not(.matched):hover .card-front {
-        background: #128a93;
+    .go {
+        position: sticky;
+        bottom: max(.5rem, env(safe-area-inset-bottom));
+        width: 100%;
+        min-height: 3.2rem;
+        margin-top: 1rem;
+        border-radius: 12px;
+        border: 0;
+        cursor: pointer;
     }
 
-    .card-back {
-        background: #e6ebf0;
-        color: #16202a;
-        border: 2px solid #cfd6dd;
-        transform: rotateY(180deg);
-    }
-
-    .mcard.mismatch .card-front {
-        background: #ef4444;
-        animation: cardShake 0.4s ease;
-    }
-
-    @keyframes cardShake {
-
-        0%,
-        100% {
-            transform: translateX(0);
-        }
-
-        25% {
-            transform: translateX(-4px);
-        }
-
-        75% {
-            transform: translateX(4px);
-        }
-    }
-
-    .mcard.matched.owner-1 .card-back {
-        border-color: #ef4444;
-        box-shadow: 0 0 10px rgba(239, 68, 68, 0.45);
-        color: #ef4444;
-    }
-
-    .mcard.matched.owner-2 .card-back {
-        border-color: #4ade80;
-        box-shadow: 0 0 10px rgba(74, 222, 128, 0.45);
-        color: #4ade80;
-    }
-
-    .game-over-overlay {
-        position: absolute;
-        inset: 0;
+    .hud {
         display: flex;
-        align-items: center;
-        justify-content: center;
-        background: rgba(0, 0, 0, 0.7);
+        justify-content: space-between;
+        gap: .5rem;
+        font-weight: 700;
+    }
+
+    .hud span {
+        padding: .2rem .6rem;
+        border: 2px solid transparent;
         border-radius: 8px;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.35s ease;
+    }
+
+    .hud .turn {
+        border-color: var(--accent);
+    }
+
+    #msg {
+        min-height: 1.6rem;
+        margin: .3rem 0;
         text-align: center;
-        padding: 1rem;
+        color: var(--muted);
     }
 
-    .game-over-overlay.show {
-        opacity: 1;
-        pointer-events: auto;
+    #board {
+        display: grid;
+        gap: .35rem;
+        justify-content: center;
     }
 
-    .game-over-content {
-        animation: celebrate 0.5s ease;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 0.5rem;
-    }
-
-    .game-over-message {
-        color: #fff;
-        font-weight: 800;
-        font-size: 1.6rem;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-    }
-
-    .game-over-score {
-        font-family: var(--mono);
-        font-weight: 600;
-        font-size: 0.95rem;
-        color: rgba(255, 255, 255, 0.85);
-        margin-bottom: 0.5rem;
-        line-height: 1.4;
-    }
-
-    @keyframes celebrate {
-        0% {
-            transform: scale(1);
-        }
-
-        50% {
-            transform: scale(1.1);
-        }
-
-        100% {
-            transform: scale(1);
-        }
-    }
-
-    @media (max-width: 768px) {
-        #game-settings {
-            flex-direction: row;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 0.75rem 1.25rem;
-        }
-
-        #game-board {
-            gap: 0.35rem;
-        }
-
-        .card-face {
-            font-size: 0.95rem;
-        }
-    }
-
-    @media (max-width: 480px) {
-        #game-container {
-            padding: 0.75rem 0.5rem;
-        }
-
-        #game-settings {
-            gap: 0.5rem 0.75rem;
-        }
-
-        #game-settings select {
-            min-width: 0;
-            padding: 0.4rem 0.5rem;
-            font-size: 0.85rem;
-        }
-
-        #game-board {
-            gap: 0.3rem;
-        }
-
-        .card-face {
-            font-size: 0.85rem;
-        }
-    }
-
-    @media (max-width: 420px) {
-        .game-stats {
-            grid-template-columns: 1fr 1fr;
-            grid-template-areas:
-                "p1 p2"
-                "status status";
-        }
-
-        .status-block {
-            margin-top: 0.15rem;
-        }
-
-        .game-over-message {
-            font-size: 1.3rem;
-        }
-    }
-
-    .mcard {
+    .c {
         padding: 0;
         border: 0;
         background: none;
-        font: inherit;
+        perspective: 700px;
+        cursor: pointer;
     }
 
-    .shape {
-        width: 55%;
-        height: 55%;
-        fill: var(--shape);
+    .in {
+        display: block;
+        position: relative;
+        height: 100%;
+        transform-style: preserve-3d;
+        transition: transform .35s;
     }
 
-    .mcard.matched .shape {
-        fill: currentColor;
+    .c.up .in {
+        transform: rotateY(180deg);
+    }
+
+    .f {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2px;
+        border-radius: 8px;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        overflow: hidden;
+        text-align: center;
+        line-height: 1.15;
+    }
+
+    .front {
+        background: var(--accent);
+    }
+
+    .front::after {
+        content: "";
+        width: 35%;
+        aspect-ratio: 1;
+        border: 3px solid var(--on-accent);
+        border-radius: 50%;
+        opacity: .45;
+    }
+
+    .back {
+        transform: rotateY(180deg);
+        background: var(--field);
+        border: 2px solid var(--line);
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .c.p1 .back {
+        border: 4px solid #dc4c4c;
+    }
+
+    .c.p2 .back {
+        border: 4px dashed #2f9e5b;
+    }
+
+    .c.hint .in {
+        outline: 4px solid #f2a93b;
+        border-radius: 8px;
+    }
+
+    .bar2 {
+        display: flex;
+        justify-content: center;
+        gap: .4rem;
+        margin-top: .7rem;
+    }
+
+    #end {
+        margin-top: .8rem;
+        padding: 1rem;
+        border: 2px solid var(--accent);
+        border-radius: 12px;
+        text-align: center;
+    }
+
+    #end ul {
+        padding: 0;
+        list-style: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .in {
+            transition: none;
+        }
     }
 </style>
 
-<div id="mode-selection">
-    <button class="btn btn-secondary" id="pvp">Player vs Player</button>
-    <button class="btn" id="pvai">Player vs AI</button>
-</div>
-
-<div id="game-settings">
-    <label for="board-size">Board Size
-        <select id="board-size">
-            <option value="12">4 x 3 (6 pairs)</option>
-            <option value="16" selected>4 x 4 (8 pairs)</option>
-            <option value="24">6 x 4 (12 pairs)</option>
-        </select>
-    </label>
-    <label for="difficulty" id="difficulty-label">AI Memory
-        <select id="difficulty">
-            <option value="forgetful">Forgetful</option>
-            <option value="sharp" selected>Sharp</option>
-            <option value="perfect">Perfect</option>
-        </select>
-    </label>
-</div>
-
-<div id="game-container">
-    <div class="game-stats">
-        <div class="stat-block player1">
-            <strong>Player 1</strong>
-            <span id="score-1" class="score score-player-1">0</span>
-            <span id="moves-1" class="moves">Moves: 0</span>
+<div class="r">
+    <section id="setup">
+        <h2>Players</h2>
+        <div class="chips" id="o-mode"></div>
+        <h2>Deck</h2>
+        <div class="decks" id="o-deck"></div>
+        <h2>Pairs</h2>
+        <div class="chips" id="o-size"></div>
+        <div id="aiBox">
+            <h2>AI memory</h2>
+            <div class="chips" id="o-ai"></div>
         </div>
-        <div class="status-block">
-            <span id="status">Player 1's turn</span>
+        <h2>Extras</h2>
+        <div class="chips">
+            <div class="chips" id="o-peek"></div>
+            <div class="chips" id="o-sound"></div>
         </div>
-        <div class="stat-block player2">
-            <strong id="player-2-label">Player 2</strong>
-            <span id="score-2" class="score score-player-2">0</span>
-            <span id="moves-2" class="moves">Moves: 0</span>
+        <button class="go" id="start">Play</button>
+    </section>
+
+    <section id="game" hidden>
+        <div class="hud"><span id="h1"></span><span id="h2"></span></div>
+        <p id="msg" role="status"></p>
+        <div id="board"></div>
+        <div id="end" hidden></div>
+        <div class="bar2">
+            <button class="chip" id="back">Menu</button>
+            <button class="chip" id="hint">Hint</button>
+            <button class="chip" id="again">New game</button>
         </div>
-    </div>
-
-    <div class="board-wrap">
-        <div id="game-board"></div>
-
-        <div class="game-over-overlay" id="game-over-overlay">
-            <div class="game-over-content">
-                <div id="game-over-message" class="game-over-message"></div>
-                <div id="game-over-score" class="game-over-score"></div>
-                <button class="btn btn-secondary" id="play-again">Play Again</button>
-            </div>
-        </div>
-    </div>
-
-    <button class="btn btn-secondary" id="reset">
-        New Game
-    </button>
+    </section>
 </div>
 
 <script>
-    const gameBoard = document.getElementById('game-board');
-    const status = document.getElementById('status');
-    const resetBtn = document.getElementById('reset');
-    const playAgainBtn = document.getElementById('play-again');
-    const pvpBtn = document.getElementById('pvp');
-    const pvaiBtn = document.getElementById('pvai');
-    const boardSizeSelect = document.getElementById('board-size');
-    const difficultySelect = document.getElementById('difficulty');
-    const difficultyLabel = document.getElementById('difficulty-label');
-    const score1Display = document.getElementById('score-1');
-    const score2Display = document.getElementById('score-2');
-    const moves1Display = document.getElementById('moves-1');
-    const moves2Display = document.getElementById('moves-2');
-    const player2Label = document.getElementById('player-2-label');
-    const overlay = document.getElementById('game-over-overlay');
-    const overlayMessage = document.getElementById('game-over-message');
-    const overlayScore = document.getElementById('game-over-score');
+    (() => {
+        'use strict';
+        const $ = id => document.getElementById(id);
+        const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]]; } return a; };
+        const flag = code => String.fromCodePoint(...[...code].map(c => 127397 + c.charCodeAt(0)));
 
-    const SHAPES = {
-        circle: '<circle cx="12" cy="12" r="8"/>',
-        square: '<rect x="4" y="4" width="16" height="16" rx="2"/>',
-        triangle: '<path d="M12 3 22 20H2z"/>',
-        diamond: '<path d="M12 2 22 12 12 22 2 12z"/>',
-        star: '<path d="M12 2 15 9 22 9.5 16.5 14.3 18.2 21.5 12 17.7 5.8 21.5 7.5 14.3 2 9.5 9 9z"/>',
-        hexagon: '<path d="M12 2 20.7 7v10L12 22 3.3 17V7z"/>',
-        plus: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
-        heart: '<path d="M12 21C5 15 2 11.5 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 3.5-3 7-10 13z"/>',
-        moon: '<path d="M20 14.5A9 9 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
-        bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
-        ring: '<path fill-rule="evenodd" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 5a4 4 0 1 1 0 8 4 4 0 0 1 0-8z"/>',
-        cross: '<path d="M5 3 12 10 19 3 21 5 14 12 21 19 19 21 12 14 5 21 3 19 10 12 3 5z"/>',
-        drop: '<path d="M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-3-7-7-13z"/>',
-        shield: '<path d="M12 2 21 9 17.5 21h-11L3 9z"/>',
-        arrow: '<path d="M12 3 21 12h-6v9H9v-9H3z"/>',
-        bar: '<rect x="3" y="9" width="18" height="6" rx="1"/>'
-    };
+        const REGIONS = {
+            Oceania:
+                'NZ:New Zealand:Wellington,' +
+                'AU:Australia:Canberra,' +
+                'FJ:Fiji:Suva,' +
+                'WS:Samoa:Apia,' +
+                'TO:Tonga:Nuku alofa,' +
+                'PG:Papua New Guinea:Port Moresby,' +
+                'VU:Vanuatu:Port Vila,' +
+                'SB:Solomon Islands:Honiara,' +
+                'KI:Kiribati:Tarawa,' +
+                'CK:Cook Islands:Avarua,' +
+                'NU:Niue:Alofi,' +
+                'PW:Palau:Ngerulmud',
 
-    const ICONS = Object.keys(SHAPES);
+            Asia:
+                'JP:Japan:Tokyo,' +
+                'CN:China:Beijing,' +
+                'IN:India:New Delhi,' +
+                'KR:South Korea:Seoul,' +
+                'TH:Thailand:Bangkok,' +
+                'VN:Vietnam:Hanoi,' +
+                'PH:Philippines:Manila,' +
+                'NP:Nepal:Kathmandu,' +
+                'MN:Mongolia:Ulaanbaatar,' +
+                'PK:Pakistan:Islamabad,' +
+                'BD:Bangladesh:Dhaka,' +
+                'KH:Cambodia:Phnom Penh,' +
+                'KZ:Kazakhstan:Astana',
 
-    const shapeColor = (name) => `hsl(${(ICONS.indexOf(name) * 137) % 360} 65% 38%)`;
+            Europe:
+                'GB:United Kingdom:London,' +
+                'FR:France:Paris,' +
+                'DE:Germany:Berlin,' +
+                'IT:Italy:Rome,' +
+                'ES:Spain:Madrid,' +
+                'PT:Portugal:Lisbon,' +
+                'SE:Sweden:Stockholm,' +
+                'NO:Norway:Oslo,' +
+                'FI:Finland:Helsinki,' +
+                'GR:Greece:Athens,' +
+                'CH:Switzerland:Bern,' +
+                'PL:Poland:Warsaw,' +
+                'AT:Austria:Vienna,' +
+                'IS:Iceland:Reykjavík',
 
-    const COLUMN_MAP = { 12: 4, 16: 4, 24: 6 };
+            Africa:
+                'EG:Egypt:Cairo,' +
+                'KE:Kenya:Nairobi,' +
+                'NG:Nigeria:Abuja,' +
+                'GH:Ghana:Accra,' +
+                'MA:Morocco:Rabat,' +
+                'ET:Ethiopia:Addis Ababa,' +
+                'NA:Namibia:Windhoek,' +
+                'BW:Botswana:Gaborone,' +
+                'SN:Senegal:Dakar,' +
+                'TN:Tunisia:Tunis,' +
+                'UG:Uganda:Kampala,' +
+                'MG:Madagascar:Antananarivo,' +
+                'AO:Angola:Luanda',
 
-    const FORGET_CHANCE = { forgetful: 0.65, sharp: 0.25, perfect: 0 };
+            Americas:
+                'CA:Canada:Ottawa,' +
+                'US:United States:Washington, D.C.,' +
+                'MX:Mexico:Mexico City,' +
+                'BR:Brazil:Brasília,' +
+                'AR:Argentina:Buenos Aires,' +
+                'CL:Chile:Santiago,' +
+                'PE:Peru:Lima,' +
+                'CO:Colombia:Bogotá,' +
+                'CU:Cuba:Havana,' +
+                'JM:Jamaica:Kingston,' +
+                'UY:Uruguay:Montevideo,' +
+                'PA:Panama:Panama City,' +
+                'GY:Guyana:Georgetown'
+        };
+        const lands = text => text.replace(', D.C.', ' D.C.').split(',').map(s => s.split(':'));
+        const WORLD = Object.values(REGIONS).flatMap(lands);
 
-    const timers = new Set();
-    const later = (fn, ms) => {
-        const id = window.setTimeout(() => {
-            timers.delete(id);
-            fn();
-        }, ms);
-        timers.add(id);
-    };
+        // Each deck returns a list of [first card, matching card]
+        const same = text => () => text.split(' ').map(x => [x, x]);
+        const twos = text => () => text.split(',').map(x => x.split(':'));
+        const DECKS = {
+            'World flags': () =>
+                WORLD.map(([c, n]) => [
+                    flag(c) + '\n' + n,
+                    flag(c) + '\n' + n
+                ]),
 
-    let deck = [];
-    let cardEls = [];
-    let flippedIndices = [];
-    let matchedIndices = new Set();
-    let lockBoard = false;
-    let currentPlayer = 1;
-    let scores = { 1: 0, 2: 0 };
-    let moves = { 1: 0, 2: 0 };
-    let gameMode = 'pvai';
-    let gameActive = true;
-    let aiMemory = {};
-    let boardSize = 16;
-    let difficulty = 'sharp';
+            'Flag to country': () =>
+                WORLD.map(([c, n]) => [
+                    flag(c),
+                    n
+                ]),
 
-    function shuffle(array) {
-        const a = array.slice();
-        for (let i = a.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [a[i], a[j]] = [a[j], a[i]];
+            'Capital cities': () =>
+                WORLD.map(([, n, cap]) => [
+                    n,
+                    cap
+                ]),
+
+            ...Object.fromEntries(
+                Object.entries(REGIONS).map(([r, t]) => [
+                    r + ' flags',
+                    () => lands(t).map(([c, n]) => [
+                        flag(c),
+                        n
+                    ])
+                ])
+            ),
+
+            'Animals': same(
+                '🐱 🐶 🦊 🐼 🐨 🐸 🦉 🐙 🦋 🐢 🦔 🐧 🦕 🐝 🦦 🐘'
+            ),
+
+            'Planes, trains and more': same(
+                '✈️ 🚂 🚀 🚁 🚢 🚋 🚄 🚜 🚲 🛸 🚒 🚑 🛶 🚠 🎈 🚌'
+            ),
+
+            'Food': same(
+                '🍎 🍌 🥝 🍕 🍔 🌮 🍣 🍩 🍪 🍓 🥑 🥕 🍿 🧀 🍉 🥞'
+            ),
+
+            'Shapes and colours': same(
+                '🔴 🟠 🟡 🟢 🔵 🟣 🟥 🟧 🟨 🟩 🟦 🟪 🔺 🔶 ⭐ 💜'
+            ),
+
+            'Times tables': () => {
+                const seen = new Map();
+                mix([...Array(121).keys()]).forEach(i => {
+                    const a = i % 11 + 2;
+                    const b = (i / 11 | 0) + 2;
+                    seen.set(a * b, [
+                        a + ' × ' + b,
+                        String(a * b)
+                    ]);
+                });
+
+                return [...seen.values()];
+            },
+
+            'NATO alphabet': twos(
+                'A:Alfa,B:Bravo,C:Charlie,D:Delta,E:Echo,' +
+                'F:Foxtrot,G:Golf,H:Hotel,I:India,J:Juliett,' +
+                'K:Kilo,L:Lima,M:Mike,N:November,O:Oscar,' +
+                'P:Papa,Q:Quebec,R:Romeo,S:Sierra,T:Tango,' +
+                'U:Uniform,V:Victor,W:Whiskey,X:Xray,' +
+                'Y:Yankee,Z:Zulu'
+            ),
+
+            'File types': twos(
+                '.java:Java,.py:Python,.js:JavaScript,' +
+                '.rb:Ruby,.lua:Lua,.kt:Kotlin,.rs:Rust,' +
+                '.cs:C#,.md:Markdown,.yml:YAML,.scss:Sass,' +
+                '.sh:Shell,.ts:TypeScript,.go:Go'
+            )
+        };
+
+        const KEY = 'recall-v2:';
+        const load = (k, d) => { try { return JSON.parse(localStorage.getItem(KEY + k)) ?? d; } catch (e) { return d; } };
+        const save = (k, v) => { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch (e) { } };
+        const opt = Object.assign({ mode: 'Solo', deck: 'World flags', size: 8, ai: 'Sharp', peek: 'No peek', sound: 'Sound on' }, load('opt', {}));
+        const CHOICES = {
+            mode: ['Solo', 'Versus AI', 'Two players'],
+            deck: Object.keys(DECKS),
+            size: [6, 8, 10, 12],
+            ai: ['Forgetful', 'Sharp', 'Perfect'],
+            peek: ['No peek', 'Peek first'],
+            sound: ['Sound on', 'Sound off']
+        };
+
+        function menu() {
+            for (const k in CHOICES) $('o-' + k).replaceChildren(...CHOICES[k].map(v => {
+                const b = document.createElement('button');
+                b.className = 'chip';
+                b.textContent = v;
+                b.setAttribute('aria-pressed', opt[k] === v);
+                b.onclick = () => { opt[k] = v; save('opt', opt); menu(); $('o-' + k).querySelector('[aria-pressed="true"]').focus(); };
+                return b;
+            }));
+            $('aiBox').hidden = opt.mode !== 'Versus AI';
         }
-        return a;
-    }
 
-    function pickRandomIcons(count) {
-        if (count > ICONS.length) {
-            throw new Error(`Board needs ${count} pairs but only ${ICONS.length} icons are available.`);
-        }
-        return shuffle(ICONS).slice(0, count);
-    }
-
-    function buildDeck(size) {
-        const pairCount = size / 2;
-        const icons = pickRandomIcons(pairCount);
-        return shuffle([...icons, ...icons]);
-    }
-
-    function renderBoard() {
-        gameBoard.innerHTML = '';
-        gameBoard.style.gridTemplateColumns = `repeat(${COLUMN_MAP[boardSize]}, 1fr)`;
-        gameBoard.style.setProperty('--cols', COLUMN_MAP[boardSize]);
-
-        cardEls = deck.map((icon, index) => {
-            const card = document.createElement('button');
-            card.type = 'button';
-            card.setAttribute('aria-label', `Card ${index + 1}`);
-            card.className = 'mcard';
-            card.dataset.index = index;
-            card.dataset.icon = icon;
-            card.innerHTML = `
-            <div class="card-inner">
-                <div class="card-face card-front"></div>
-                <div class="card-face card-back"><svg class="shape" viewBox="0 0 24 24" aria-hidden="true" style="--shape: ${shapeColor(icon)}">${SHAPES[icon]}</svg></div>
-            </div>`;
-            card.addEventListener('click', () => handleCardClick(index));
-            gameBoard.appendChild(card);
-            return card;
-        });
-    }
-
-    function handleCardClick(index) {
-        if (!gameActive || lockBoard) return;
-        if (matchedIndices.has(index)) return;
-        if (flippedIndices.includes(index)) return;
-        if (gameMode === 'pvai' && currentPlayer === 2) return;
-
-        flipCard(index);
-    }
-
-    function flipCard(index) {
-        const card = cardEls[index];
-        card.classList.add('flipped');
-        flippedIndices.push(index);
-
-        if (gameMode === 'pvai') {
-            aiMemory[index] = card.dataset.icon;
+        let audio;
+        function beep(...notes) {
+            if (opt.sound !== 'Sound on') return;
+            try {
+                audio = audio || new AudioContext();
+                audio.resume();
+                notes.forEach((f, i) => {
+                    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * .09;
+                    o.frequency.value = f;
+                    g.gain.setValueAtTime(.05, t);
+                    g.gain.exponentialRampToValueAtTime(.001, t + .12);
+                    o.connect(g).connect(audio.destination);
+                    o.start(t);
+                    o.stop(t + .12);
+                });
+            } catch (e) { }
         }
 
-        if (flippedIndices.length === 2) {
-            moves[currentPlayer]++;
-            updateMoves();
-            lockBoard = true;
-            later(evaluateMatch, 600);
+        let cards, open, turn, score, moves, hints, secs, locked, streak, memory, clock;
+        let waits = [];
+        const later = (fn, ms) => waits.push(setTimeout(fn, ms));
+        const stop = () => { waits.forEach(clearTimeout); waits = []; clearInterval(clock); clock = null; };
+        const solo = () => opt.mode === 'Solo';
+        const aiTurn = () => opt.mode === 'Versus AI' && turn === 1;
+        const time = () => Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0');
+
+        function hud() {
+            const names = solo() ? ['Moves ' + moves, time()] : ['You', 'AI'].map((n, i) => (opt.mode === 'Versus AI' ? n : 'Player ' + (i + 1)) + ': ' + score[i]);
+            [$('h1'), $('h2')].forEach((el, i) => { el.textContent = names[i]; el.classList.toggle('turn', !solo() && turn === i); });
         }
-    }
 
-    function evaluateMatch() {
-        const [i1, i2] = flippedIndices;
-        const card1 = cardEls[i1];
-        const card2 = cardEls[i2];
-
-        if (card1.dataset.icon === card2.dataset.icon) {
-            matchedIndices.add(i1);
-            matchedIndices.add(i2);
-            card1.classList.add('matched', `owner-${currentPlayer}`);
-            card2.classList.add('matched', `owner-${currentPlayer}`);
-            delete aiMemory[i1];
-            delete aiMemory[i2];
-
-            scores[currentPlayer]++;
-            updateScores();
-            flippedIndices = [];
-            lockBoard = false;
-
-            if (matchedIndices.size === deck.length) {
-                endGame();
-                return;
+        function fit() {
+            if (!cards) return;
+            const board = $('board'), n = cards.length, gap = 6;
+            const width = board.clientWidth;
+            const height = Math.max(300, innerHeight - (board.getBoundingClientRect().top + scrollY) - 70);
+            let best = { w: 0 };
+            for (let cols = 2; cols <= 8; cols++) {
+                const rows = Math.ceil(n / cols);
+                const w = Math.floor(Math.min((width - gap * (cols - 1)) / cols, (height - gap * (rows - 1)) / rows / 1.25, 130));
+                if (w > best.w) best = { w, cols };
             }
+            board.style.gridTemplateColumns = `repeat(${best.cols}, ${best.w}px)`;
+            board.style.gridAutoRows = best.w * 1.25 + 'px';
+            cards.forEach(c => {
+                const longest = Math.max(...c.text.split(/\s/).map(s => s.length));
+                c.back.style.fontSize = (c.text.includes('\n') ? best.w * .15 : longest <= 3 ? best.w * .36 : Math.max(10, Math.min(18, best.w * 1.5 / longest))) + 'px';
+                c.back.style.whiteSpace = 'pre-line';
+                // Picture line of a labelled flag stays large
+                if (c.pic) c.pic.style.fontSize = best.w * .42 + 'px';
+            });
+        }
 
-            updateStatus();
-            if (gameMode === 'pvai' && currentPlayer === 2 && gameActive) {
-                later(makeAIMove, 600);
+        function start() {
+            stop();
+            const pairs = mix(DECKS[opt.deck]()).slice(0, opt.size);
+            open = []; turn = 0; score = [0, 0]; moves = hints = secs = streak = 0; memory = new Map(); locked = false;
+            $('setup').hidden = true;
+            $('game').hidden = false;
+            $('end').hidden = true;
+            $('hint').hidden = !solo();
+            $('msg').textContent = opt.deck;
+            cards = mix(pairs.flatMap(([a, b], id) => [{ id, text: a }, { id, text: b }]));
+            $('board').replaceChildren(...cards.map((c, i) => {
+                c.el = document.createElement('button');
+                c.el.className = 'c';
+                c.el.innerHTML = '<span class="in"><span class="f front"></span><span class="f back"></span></span>';
+                c.back = c.el.querySelector('.back');
+                const [top, label] = c.text.split('\n');
+                if (label) {
+                    c.pic = document.createElement('span');
+                    c.pic.textContent = top;
+                    c.back.append(c.pic, '\n' + label);
+                    c.back.style.flexDirection = 'column';
+                } else c.back.textContent = c.text;
+                show(c, false, i);
+                c.el.onclick = () => { if (!aiTurn()) flip(i); };
+                return c.el;
+            }));
+            hud();
+            fit();
+            if (opt.peek === 'Peek first') {
+                locked = true;
+                cards.forEach((c, i) => show(c, true, i));
+                later(() => { cards.forEach((c, i) => show(c, false, i)); locked = false; }, 3000);
             }
-        } else {
-            card1.classList.add('mismatch');
-            card2.classList.add('mismatch');
+            scrollTo(0, 0);
+        }
 
-            later(() => {
-                card1.classList.remove('flipped', 'mismatch');
-                card2.classList.remove('flipped', 'mismatch');
-                flippedIndices = [];
-                lockBoard = false;
+        function show(c, up, i) {
+            c.el.classList.toggle('up', up);
+            c.el.setAttribute('aria-label', up ? c.text : 'Card ' + (i + 1) + ', face down');
+        }
 
-                maybeForget(i1);
-                maybeForget(i2);
-                switchPlayer();
+        function flip(i) {
+            const c = cards[i];
+            if (locked || c.done || open.includes(i)) return;
+            if (solo() && !clock) clock = setInterval(() => { if (!document.hidden) { secs++; hud(); } }, 1000);
+            show(c, true, i);
+            beep(360);
+            open.push(i);
+            memory.set(i, c.id);
+            if (open.length < 2) return;
+            locked = true;
+            moves++;
+            hud();
+            later(check, 500);
+        }
 
-                if (gameMode === 'pvai' && currentPlayer === 2 && gameActive) {
-                    later(makeAIMove, 500);
+        function check() {
+            const [a, b] = open;
+            if (cards[a].id === cards[b].id) {
+                for (const i of open) {
+                    cards[i].done = true;
+                    cards[i].el.classList.add(solo() || turn === 0 ? 'p1' : 'p2');
+                    cards[i].el.classList.remove('hint');
+                    memory.delete(i);
                 }
-            }, 500);
-        }
-    }
-
-    function maybeForget(index) {
-        if (gameMode !== 'pvai' || difficulty === 'perfect') return;
-        if (matchedIndices.has(index)) return;
-        if (Math.random() < FORGET_CHANCE[difficulty]) {
-            delete aiMemory[index];
-        }
-    }
-
-    function switchPlayer() {
-        currentPlayer = currentPlayer === 1 ? 2 : 1;
-        updateStatus();
-    }
-
-    function updateScores() {
-        score1Display.textContent = scores[1];
-        score2Display.textContent = scores[2];
-    }
-
-    function updateMoves() {
-        moves1Display.textContent = `Moves: ${moves[1]}`;
-        moves2Display.textContent = `Moves: ${moves[2]}`;
-    }
-
-    function updateStatus() {
-        if (!gameActive) return;
-        if (gameMode === 'pvai' && currentPlayer === 2) {
-            status.textContent = "AI's turn";
-        } else {
-            status.textContent = `Player ${currentPlayer}'s turn`;
-        }
-    }
-
-    function findKnownPair() {
-        const entries = Object.entries(aiMemory).filter(([idx]) => !matchedIndices.has(Number(idx)));
-        for (let i = 0; i < entries.length; i++) {
-            for (let j = i + 1; j < entries.length; j++) {
-                if (entries[i][1] === entries[j][1]) {
-                    return [Number(entries[i][0]), Number(entries[j][0])];
-                }
-            }
-        }
-        return null;
-    }
-
-    function makeAIMove() {
-        if (!gameActive) return;
-
-        const knownPair = findKnownPair();
-        if (knownPair) {
-            flipCard(knownPair[0]);
-            later(() => flipCard(knownPair[1]), 550);
-            return;
-        }
-
-        const available = cardEls
-            .map((_, i) => i)
-            .filter((i) => !matchedIndices.has(i) && !flippedIndices.includes(i));
-
-        const first = available[Math.floor(Math.random() * available.length)];
-        flipCard(first);
-
-        later(() => {
-            const icon = cardEls[first].dataset.icon;
-            const knownMatch = Object.entries(aiMemory).find(
-                ([idx, ic]) => Number(idx) !== first && ic === icon && !matchedIndices.has(Number(idx))
-            );
-
-            let second;
-            if (knownMatch) {
-                second = Number(knownMatch[0]);
+                score[turn]++;
+                streak++;
+                $('msg').textContent = streak > 1 ? streak + ' in a row!' : 'Match!';
+                beep(523, 784);
+                open = []; locked = false;
+                hud();
+                if (cards.every(c => c.done)) return finish();
+                if (aiTurn()) later(ai, 700);
             } else {
-                const remaining = available.filter((i) => i !== first);
-                second = remaining[Math.floor(Math.random() * remaining.length)];
+                $('msg').textContent = 'Not a match';
+                later(() => {
+                    open.forEach(i => show(cards[i], false, i));
+                    open = []; locked = false; streak = 0;
+                    const forget = { Forgetful: .5, Sharp: .15, Perfect: 0 }[opt.ai];
+                    for (const i of [...memory.keys()]) if (Math.random() < forget) memory.delete(i);
+                    if (!solo()) turn = 1 - turn;
+                    hud();
+                    if (aiTurn()) later(ai, 600);
+                }, 900);
             }
-
-            flipCard(second);
-        }, 550);
-    }
-
-    function endGame() {
-        gameActive = false;
-
-        const opponentName = gameMode === 'pvai' ? 'AI' : 'Player 2';
-        let message;
-
-        if (scores[1] > scores[2]) {
-            message = 'Player 1 Wins!';
-            status.textContent = message;
-            status.className = 'win-message';
-        } else if (scores[2] > scores[1]) {
-            message = `${opponentName} Wins!`;
-            status.textContent = message;
-            status.className = 'win-message';
-        } else {
-            message = "It's a Tie!";
-            status.textContent = message;
-            status.className = 'tie-message';
         }
 
-        overlayMessage.textContent = message;
-        overlayScore.textContent =
-            `Player 1: ${scores[1]} pairs (${moves[1]} moves), ` +
-            `${opponentName}: ${scores[2]} pairs (${moves[2]} moves)`;
-        overlay.classList.add('show');
-    }
+        function ai() {
+            const left = mix(cards.map((c, i) => i).filter(i => !cards[i].done));
+            const known = i => [...memory.keys()].find(j => j !== i && memory.get(j) === memory.get(i));
+            const first = [...memory.keys()].find(i => known(i) !== undefined) ?? left.find(i => !memory.has(i)) ?? left[0];
+            flip(first);
+            later(() => flip(known(first) ?? left.find(i => i !== first && !memory.has(i)) ?? left.find(i => i !== first)), 600);
+        }
 
-    function hideOverlay() {
-        overlay.classList.remove('show');
-    }
+        function finish() {
+            stop();
+            beep(523, 659, 784, 1047);
+            let title, detail;
+            if (solo()) {
+                const stars = !hints && moves <= opt.size * 1.5 ? 3 : moves <= opt.size * 2.2 ? 2 : 1;
+                const id = 'best:' + opt.deck + ':' + opt.size + ':' + opt.peek;
+                const old = load(id, null);
+                const better = !old || moves < old.moves || (moves === old.moves && secs < old.secs);
+                if (better) save(id, { moves, secs });
+                title = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+                detail = `${moves} moves in ${time()}. ` + (better ? 'New best!' : `Best: ${old.moves} moves.`);
+            } else {
+                title = score[0] === score[1] ? 'It\'s a tie!' : (score[0] > score[1] ? (opt.mode === 'Versus AI' ? 'You win!' : 'Player 1 wins!') : (opt.mode === 'Versus AI' ? 'AI wins!' : 'Player 2 wins!'));
+                detail = score.join(' to ');
+            }
+            const end = $('end');
+            end.innerHTML = '<h2></h2><p></p><details><summary>Pairs in this round</summary><ul></ul></details>';
+            end.querySelector('h2').textContent = title;
+            end.querySelector('p').textContent = detail;
+            for (let id = 0; id < cards.length / 2; id++) {
+                const li = document.createElement('li');
+                li.textContent = [...new Set(cards.filter(c => c.id === id).map(c => c.text.replace('\n', ' ')))].join(' = ');
+                end.querySelector('ul').append(li);
+            }
+            end.hidden = false;
+            end.scrollIntoView({ block: 'nearest' });
+        }
 
-    function resetGame() {
-        timers.forEach(clearTimeout);
-        timers.clear();
-        hideOverlay();
-        deck = buildDeck(boardSize);
-        matchedIndices = new Set();
-        flippedIndices = [];
-        lockBoard = false;
-        currentPlayer = 1;
-        scores = { 1: 0, 2: 0 };
-        moves = { 1: 0, 2: 0 };
-        gameActive = true;
-        aiMemory = {};
-        status.className = '';
-
-        renderBoard();
-        updateScores();
-        updateMoves();
-        updateStatus();
-    }
-
-    function setGameMode(mode) {
-        gameMode = mode;
-
-        pvpBtn.className = mode === 'pvp' ? 'btn' : 'btn btn-secondary';
-        pvaiBtn.className = mode === 'pvai' ? 'btn' : 'btn btn-secondary';
-        player2Label.textContent = mode === 'pvai' ? 'AI' : 'Player 2';
-        difficultyLabel.classList.toggle('hidden', mode !== 'pvai');
-
-        resetGame();
-    }
-
-    boardSizeSelect.addEventListener('change', () => {
-        boardSize = Number(boardSizeSelect.value);
-        resetGame();
-    });
-
-    difficultySelect.addEventListener('change', () => {
-        difficulty = difficultySelect.value;
-        resetGame();
-    });
-
-    resetBtn.addEventListener('click', resetGame);
-    playAgainBtn.addEventListener('click', resetGame);
-    pvpBtn.addEventListener('click', () => setGameMode('pvp'));
-    pvaiBtn.addEventListener('click', () => setGameMode('pvai'));
-
-    setGameMode('pvai');
+        $('hint').onclick = () => {
+            if (locked || open.length || cards.some(c => c.el.classList.contains('hint'))) return;
+            const c = mix(cards.filter(x => !x.done))[0];
+            if (!c) return;
+            hints++;
+            const two = cards.filter(x => x.id === c.id);
+            two.forEach(x => x.el.classList.add('hint'));
+            later(() => two.forEach(x => x.el.classList.remove('hint')), 1500);
+        };
+        $('start').onclick = $('again').onclick = start;
+        $('back').onclick = () => { stop(); cards = null; $('game').hidden = true; $('setup').hidden = false; };
+        addEventListener('resize', fit);
+        menu();
+    })();
 </script>
