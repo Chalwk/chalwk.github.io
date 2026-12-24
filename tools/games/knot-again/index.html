@@ -446,6 +446,25 @@ permalink: /tools/games/knot-again/
         font: inherit;
     }
 
+    .line-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        min-height: 2.5rem;
+        cursor: pointer;
+    }
+
+    .line-toggle input {
+        width: 1.15rem;
+        height: 1.15rem;
+        accent-color: var(--accent);
+    }
+
+    #game-board.hide-crossing .knot-edge.crossing,
+    #game-board.hide-clear .knot-edge:not(.crossing) {
+        visibility: hidden;
+    }
+
     @media (max-width: 600px) and (orientation: portrait) {
         .layout-app .app-main {
             padding-left: 0.5rem;
@@ -470,7 +489,8 @@ permalink: /tools/games/knot-again/
             <option value="timed">Timed</option>
             <option value="relaxed">Relaxed (no limit)</option>
         </select>
-        <button class="btn btn-secondary" id="dailyBtn">Daily puzzle</button>
+        <label class="line-toggle"><input type="checkbox" id="showCrossing" checked> Red lines</label>
+        <label class="line-toggle"><input type="checkbox" id="showClear" checked> Other lines</label>
     </div>
     <div class="game-stats">
         <div class="stat-block level-stat">
@@ -632,7 +652,6 @@ permalink: /tools/games/knot-again/
         let moves = 0;
         let elapsedSeconds = 0;
         let timerInterval = null;
-        let daily = '';
         let pairs = 0;
 
         function segmentsIntersect(p1, p2, p3, p4) {
@@ -701,7 +720,7 @@ permalink: /tools/games/knot-again/
         }
 
         function generateLevel(level) {
-            rnd = seeded(daily ? 'daily:' + daily : 'level:' + level);
+            rnd = seeded('level:' + level);
             for (let attempt = 0; attempt < 40; attempt++) {
                 const spec = buildSpec(level);
                 if (hasCrossing(spec)) return spec;
@@ -710,7 +729,7 @@ permalink: /tools/games/knot-again/
         }
 
         function buildSpec(level) {
-            const nodeCount = daily ? 14 : Math.min(6 + level, 22);
+            const nodeCount = Math.min(6 + level, 22);
             const maxEdges = Math.floor(nodeCount * 1.6);
 
             const cx = state.w / 2;
@@ -758,7 +777,7 @@ permalink: /tools/games/knot-again/
                 radius: state.h > state.w ? 24 : 18,
             }));
 
-            const pins = daily ? 1 : level >= 4 ? Math.min(3, Math.floor((level - 1) / 3)) : 0;
+            const pins = level >= 4 ? Math.min(3, Math.floor((level - 1) / 3)) : 0;
             shuffleArray(nodes).slice(0, pins).forEach(n => {
                 const other = nodes.find(m => m.x === n.baseX && m.y === n.baseY);
                 if (other.pinned) return;
@@ -1000,7 +1019,7 @@ permalink: /tools/games/knot-again/
         }
 
         function updateCounts() {
-            levelLabel.textContent = daily ? 'Daily' : state.level;
+            levelLabel.textContent = state.level;
         }
 
         function incrementMoves() {
@@ -1041,7 +1060,7 @@ permalink: /tools/games/knot-again/
         const read = (k, d) => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY + ':' + k)) ?? d; } catch (e) { return d; } };
         const write = (k, v) => { try { localStorage.setItem(STORAGE_KEY + ':' + k, JSON.stringify(v)); } catch (e) { } };
         let mode = read('mode', 'timed');
-        const bestKey = () => (daily || state.level) + ':' + mode;
+        const bestKey = () => state.level + ':' + mode;
         const limit = () => Math.round(state.nodes.length ** 2 * 0.8 / 5) * 5 + 30;
         const snapshot = () => state.nodes.map(n => ({ id: n.id, x: n.x, y: n.y }));
 
@@ -1105,7 +1124,7 @@ permalink: /tools/games/knot-again/
         function refreshButtons() {
             undoBtn.disabled = !undoStack.length;
             $('redoBtn').disabled = !redoStack.length;
-            $('prevBtn').disabled = !daily && state.level === 1;
+            $('prevBtn').disabled = state.level === 1;
         }
 
         function travel(from, to) {
@@ -1153,7 +1172,7 @@ permalink: /tools/games/knot-again/
                 write('best', all);
             }
             showBest();
-            overlay('won', 'Puzzle solved!', `${stars} of 3 stars. ${moves} moves, ${formatTime(elapsedSeconds)}.`, daily ? 'Back to levels' : 'Next level');
+            overlay('won', 'Puzzle solved!', `${stars} of 3 stars. ${moves} moves, ${formatTime(elapsedSeconds)}.`, 'Next level');
             Sound.win();
             if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
             burstConfetti();
@@ -1203,7 +1222,7 @@ permalink: /tools/games/knot-again/
 
         function startLevel(level) {
             state.level = level;
-            levelLabel.textContent = daily ? 'Daily' : level;
+            levelLabel.textContent = level;
             buildScene(generateLevel(level));
             start = snapshot();
             restart();
@@ -1212,9 +1231,7 @@ permalink: /tools/games/knot-again/
 
         function go(delta) {
             Sound.click();
-            const level = daily ? state.level : Math.max(1, state.level + delta);
-            daily = '';
-            startLevel(level);
+            startLevel(Math.max(1, state.level + delta));
         }
 
         function hint() {
@@ -1277,10 +1294,6 @@ permalink: /tools/games/knot-again/
             Sound.click();
             checkCrossings();
         });
-        $('dailyBtn').addEventListener('click', () => {
-            daily = new Date().toLocaleDateString('en-CA');
-            startLevel(state.level);
-        });
         $('modeSelect').addEventListener('change', (e) => {
             mode = e.target.value;
             write('mode', mode);
@@ -1301,6 +1314,16 @@ permalink: /tools/games/knot-again/
         }
         muteBtn.addEventListener('click', () => { Sound.toggleMute(); refreshMuteButton(); Sound.click(); });
 
+        function setupLineToggle(id, key, hideClass) {
+            const box = $(id);
+            box.checked = read(key, true);
+            svg.classList.toggle(hideClass, !box.checked);
+            box.addEventListener('change', () => {
+                write(key, box.checked);
+                svg.classList.toggle(hideClass, !box.checked);
+            });
+        }
+
         function loadProgress() {
             const n = Number(read('level', 1));
             return Number.isInteger(n) && n > 0 ? n : 1;
@@ -1317,6 +1340,8 @@ permalink: /tools/games/knot-again/
             adjustForMobile();
             svg.setAttribute('viewBox', `0 0 ${state.w} ${state.h}`);
             refreshMuteButton();
+            setupLineToggle('showCrossing', 'showCrossing', 'hide-crossing');
+            setupLineToggle('showClear', 'showClear', 'hide-clear');
             $('modeSelect').value = mode;
             state.level = loadProgress();
             startLevel(state.level);
